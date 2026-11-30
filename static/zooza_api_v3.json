@@ -1932,7 +1932,7 @@
                     "Sessions"
                 ],
                 "summary": "Create sessions",
-                "description": "Creates sessions from `events`. Each item needs `date_string`, `time_string`, `course_id`, `schedule_id`, `trainer_id` and `place_id`; items missing any of them are skipped without an error, so compare the number of sessions returned with the number sent. New sessions are `scheduled`, and no client is notified.\n\nAccess group: `core_write` · Cost: 5 points.",
+                "description": "Creates sessions from `events`. Each item needs `date_string`, `time_string`, `course_id`, `schedule_id`, `trainer_id` and `place_id`; items missing any of them are skipped without an error, so compare the number of sessions returned with the number sent. New sessions are `scheduled`, and no client is notified. A session created without `billable` is billable.\n\nAccess group: `core_write` · Cost: 5 points.",
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -1980,7 +1980,8 @@
                                                     "type": "integer"
                                                 },
                                                 "billable": {
-                                                    "type": "boolean"
+                                                    "type": "boolean",
+                                                    "description": "Whether the company charges for the session. Default `true` when omitted; send `false` for a session that is not charged for."
                                                 },
                                                 "segment": {
                                                     "type": "string"
@@ -2833,7 +2834,7 @@
                     "Sessions"
                 ],
                 "summary": "Update several sessions",
-                "description": "Each item in `events` identifies a session by `id` and carries the fields to change, as in `PUT /events/{ID}` (the summary fields are not read here).\n\nAccess group: `core_write` · Cost: 5 points.",
+                "description": "Each item in `events` identifies a session by `id` and carries the fields to change, as in `PUT /events/{ID}` (the summary fields are not read here). Cancelling a session and creating its make-up session treat `billable` as described there.\n\nAccess group: `core_write` · Cost: 5 points.",
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -2868,7 +2869,8 @@
                                                     "type": "integer"
                                                 },
                                                 "billable": {
-                                                    "type": "boolean"
+                                                    "type": "boolean",
+                                                    "description": "Whether the company charges for the session. Left as it is when omitted, also when the item cancels the session."
                                                 },
                                                 "status": {
                                                     "type": "string",
@@ -3138,7 +3140,7 @@
                     "Sessions"
                 ],
                 "summary": "Update a session",
-                "description": "Changes a session. What the request does depends on the body, checked in this order:\n\n- `summary_public_locked`: locks or unlocks the public summary and returns `true`. Nothing else in the body is read.\n\n- `summary`: saves the staff summary and returns `true`. Nothing else in the body is read.\n\n- `summary_public`: saves the summary shown to clients and returns `true`. Nothing else in the body is read.\n\n- Otherwise: the fields sent are changed and the session is returned.\n\n`cancellation_reasoning`, `cancellation_reasoning_public` and `replacement_date` take effect only together with `status`. `place_id` and `room_id` must be sent together. Clients are emailed only when `notify` is true **and** the status, public cancellation reason, replacement date, instructor, venue or date changed.\n\nRequest validation checks types and the fields every operation of this endpoint requires. The fields a particular operation needs are checked when the request runs, and a missing one is answered with `400`.\n\nAccess group: `core_write` · Cost: 5 points.",
+                "description": "Changes a session. What the request does depends on the body, checked in this order:\n\n- `summary_public_locked`: locks or unlocks the public summary and returns `true`. Nothing else in the body is read.\n\n- `summary`: saves the staff summary and returns `true`. Nothing else in the body is read.\n\n- `summary_public`: saves the summary shown to clients and returns `true`. Nothing else in the body is read.\n\n- Otherwise: the fields sent are changed and the session is returned.\n\n`cancellation_reasoning`, `cancellation_reasoning_public` and `replacement_date` take effect only together with `status`. `place_id` and `room_id` must be sent together. Clients are emailed only when `notify` is true **and** the status, public cancellation reason, replacement date, instructor, venue or date changed.\n\nCancelling a session (`status`: `unplanned`) does not change its `billable`: a cancelled session stays charged for unless the request also sends `billable`: `false`. When the cancel creates a make-up session (`replacement_date`), the make-up session takes the `billable` value the cancelled session had before the request, and a cancelled session that was billable becomes `billable`: `false`, so the pair is charged for once. A `billable` sent in the same request then applies to the cancelled session only when it was not billable before.\n\nRequest validation checks types and the fields every operation of this endpoint requires. The fields a particular operation needs are checked when the request runs, and a missing one is answered with `400`.\n\nAccess group: `core_write` · Cost: 5 points.",
                 "parameters": [
                     {
                         "name": "ID",
@@ -3183,7 +3185,7 @@
                                     },
                                     "billable": {
                                         "type": "boolean",
-                                        "description": "Whether the session is billable."
+                                        "description": "Whether the company charges for the session. Left as it is when omitted, also when the same request cancels the session. Sent together with `replacement_date`: see the operation description."
                                     },
                                     "status": {
                                         "type": "string",
@@ -6968,9 +6970,14 @@
                                         "type": "integer",
                                         "description": "Maximum number of make-up sessions one booking can use, on top of any extra limit granted on the booking itself. `0` = no limit."
                                     },
+                                    "events_budget": {
+                                        "type": "integer",
+                                        "description": "Session budget: the number of sessions a class of this programme is planned to deliver, for classes that set none of their own. `0` = not set. It does not affect any price: what is charged is decided by each session's `billable`."
+                                    },
                                     "billable_events": {
                                         "type": "integer",
-                                        "description": "Number of sessions in a class that are paid for. `0` = every session in the class counts (except deleted ones). Used with the `course_fee` price type."
+                                        "description": "Deprecated: send `events_budget`. When both are sent, `events_budget` is used.",
+                                        "deprecated": true
                                     },
                                     "price": {
                                         "type": "number",
@@ -7439,6 +7446,12 @@
                         "$ref": "#/components/parameters/Billing_Period_Active"
                     },
                     {
+                        "$ref": "#/components/parameters/Under_Budget"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Over_Budget"
+                    },
+                    {
                         "$ref": "#/components/parameters/Under_Billable"
                     },
                     {
@@ -7610,9 +7623,14 @@
                                         "type": "string",
                                         "description": "Default `weekly`."
                                     },
+                                    "events_budget": {
+                                        "type": "integer",
+                                        "description": "Session budget: the number of sessions the class is planned to deliver. `0` means not set on the class; the programme's `events_budget` then applies (see `__courses__events_budget`). It does not affect any price: what is charged is decided by each session's `billable`. Used by the `under_budget` and `over_budget` filters."
+                                    },
                                     "billable_events": {
                                         "type": "number",
-                                        "description": "Number of billable sessions."
+                                        "description": "Deprecated: send `events_budget`. When both are sent, `events_budget` is used.",
+                                        "deprecated": true
                                     },
                                     "unit_price": {
                                         "type": "number",
@@ -7937,9 +7955,14 @@
                                         "type": "integer",
                                         "description": "Maximum number of registrations, as opposed to places."
                                     },
+                                    "events_budget": {
+                                        "type": "integer",
+                                        "description": "Session budget: the number of sessions the class is planned to deliver. `0` means not set on the class; the programme's `events_budget` then applies (see `__courses__events_budget`). It does not affect any price: what is charged is decided by each session's `billable`. Used by the `under_budget` and `over_budget` filters."
+                                    },
                                     "billable_events": {
                                         "type": "integer",
-                                        "description": "Number of billable sessions."
+                                        "description": "Deprecated: send `events_budget`. When both are sent, `events_budget` is used.",
+                                        "deprecated": true
                                     },
                                     "status": {
                                         "type": "string",
@@ -9629,10 +9652,27 @@
                     "type": "boolean"
                 }
             },
+            "Under_Budget": {
+                "name": "under_budget",
+                "in": "query",
+                "description": "`true`: classes that have held fewer sessions than their session budget (`events_budget` of the class or, when the class has none, of its programme). Sessions held are scheduled sessions whose date has passed, whatever their `billable` value; cancelled sessions do not count. `false` does not filter.",
+                "schema": {
+                    "type": "boolean"
+                }
+            },
+            "Over_Budget": {
+                "name": "over_budget",
+                "in": "query",
+                "description": "`true`: classes with more scheduled sessions than their session budget (`events_budget` of the class or, when the class has none, of its programme), whatever the sessions' `billable` value; cancelled sessions do not count. `false` does not filter.",
+                "schema": {
+                    "type": "boolean"
+                }
+            },
             "Under_Billable": {
                 "name": "under_billable",
                 "in": "query",
-                "description": "`true`: classes with fewer sessions than the billable session count set on the class (or, when the class has none, on its programme). `false` does not filter.",
+                "description": "Deprecated: use `under_budget`, which filters the same way.",
+                "deprecated": true,
                 "schema": {
                     "type": "boolean"
                 }
@@ -9640,7 +9680,8 @@
             "Over_Billable": {
                 "name": "over_billable",
                 "in": "query",
-                "description": "`true`: classes with more sessions than the billable session count set on the class (or, when the class has none, on its programme). `false` does not filter.",
+                "description": "Deprecated: use `over_budget`, which filters the same way.",
+                "deprecated": true,
                 "schema": {
                     "type": "boolean"
                 }
@@ -11262,7 +11303,12 @@
                         "type": "integer"
                     },
                     "billable_events": {
-                        "description": "Number of sessions in a class that are paid for. `0` = every session in the class counts (except deleted ones). Used with the `course_fee` price type.",
+                        "description": "Deprecated: use `events_budget`, which holds the same value.",
+                        "deprecated": true,
+                        "type": "integer"
+                    },
+                    "events_budget": {
+                        "description": "Session budget: the number of sessions a class of this programme is planned to deliver, for classes that set none of their own. `0` = not set. It does not affect any price: what is charged is decided by each session's `billable`.",
                         "type": "integer"
                     },
                     "replacement_time_limit": {
@@ -12107,6 +12153,7 @@
                     "hide_before": 0,
                     "replacements_limit_per_events": 0,
                     "billable_events": 0,
+                    "events_budget": 0,
                     "replacement_time_limit": 0,
                     "default_email_signature": 0,
                     "custom_email_lead": 0,
@@ -12399,7 +12446,12 @@
                         "type": "integer"
                     },
                     "billable_events": {
-                        "description": "Number of sessions the class is priced for (billable sessions). `0` means not set on the class: the programme's setting applies, and if that is not set either, the number of sessions in the class.",
+                        "description": "Deprecated: use `events_budget`, which holds the same value.",
+                        "deprecated": true,
+                        "type": "integer"
+                    },
+                    "events_budget": {
+                        "description": "Session budget: the number of sessions the class is planned to deliver. `0` means not set on the class; the programme's `events_budget` then applies (see `__courses__events_budget`). It does not affect any price: what is charged is decided by each session's `billable`. Used by the `under_budget` and `over_budget` filters.",
                         "type": "integer"
                     },
                     "__calc__events__elapsed": {
@@ -12415,7 +12467,7 @@
                         "type": "integer"
                     },
                     "__calc__events__total_billable": {
-                        "description": "Number of scheduled sessions marked as billable.",
+                        "description": "Number of sessions with status `scheduled` or `unplanned` marked as billable.",
                         "type": "integer"
                     },
                     "__calc__events__elapsed_billable": {
@@ -12435,8 +12487,13 @@
                         "type": "integer"
                     },
                     "__courses__billable_events": {
-                        "type": "integer",
-                        "description": "Copied from `billable_events` of the related programme; read-only."
+                        "description": "Deprecated: use `__courses__events_budget`, which holds the same value.",
+                        "deprecated": true,
+                        "type": "integer"
+                    },
+                    "__courses__events_budget": {
+                        "description": "The programme's session budget (`events_budget` of the related programme), which applies when the class has none of its own; read-only.",
+                        "type": "integer"
                     },
                     "__calc__nps_promoters": {
                         "description": "Share of the class's feedback requests with an average score of 9–10 (promoters), in percent.",
@@ -12820,6 +12877,7 @@
                     "__calc__late": 0,
                     "trainer_rate_type_id": 0,
                     "billable_events": 0,
+                    "events_budget": 0,
                     "__calc__events__elapsed": 1,
                     "__calc__events__total": 5,
                     "__calc__events__total_custom_replacements": 0,
@@ -12829,6 +12887,7 @@
                     "__calc__events__total_unplanned": 0,
                     "__calc__events__total_nonbillable": 5,
                     "__courses__billable_events": 0,
+                    "__courses__events_budget": 0,
                     "__calc__nps_promoters": 0,
                     "__calc__nps_detractors": 0,
                     "__calc__nps": 0,
@@ -13146,7 +13205,7 @@
                         "type": "boolean"
                     },
                     "billable": {
-                        "description": "`true` when the session is marked as one the company charges for. Used with the class's billable-sessions setting; when no session of a class is marked, all of them count as billable. Cleared when the session is cancelled automatically for having no attendees.",
+                        "description": "`true` when the company charges for the session. This flag alone decides it, on every class: prices count the sessions of a class that have it. A session created without `billable` gets `true`. Cancelling a session does not change it; when a make-up session is created for a cancelled session, the make-up session takes the value and the cancelled session becomes `false`.",
                         "type": "boolean"
                     },
                     "substituted": {
@@ -13648,7 +13707,7 @@
                     },
                     "billable": {
                         "type": "boolean",
-                        "description": "`true` when the session is marked as one the company charges for. Used with the class's billable-sessions setting; when no session of a class is marked, all of them count as billable. Cleared when the session is cancelled automatically for having no attendees."
+                        "description": "`true` when the company charges for the session. This flag alone decides it, on every class: prices count the sessions of a class that have it. A session created without `billable` gets `true`. Cancelling a session does not change it; when a make-up session is created for a cancelled session, the make-up session takes the value and the cancelled session becomes `false`."
                     },
                     "has_online_meeting": {
                         "type": "boolean",
@@ -15625,7 +15684,7 @@
             "code": "0066",
             "name": "invalid_discount_code",
             "area": "Payments",
-            "description": "Returned when the discount code does not exist, is no longer valid, or cannot be used for this class or booking.",
+            "description": "Returned when the discount code does not exist in this company. A code that exists but cannot be used for this booking returns discount_code_not_applicable.",
             "message": "Invalid discount code",
             "value": "none"
         },
@@ -17652,6 +17711,30 @@
             "description": "Returned when a class is copied into a billing period that already holds a copy of it. The value lists the id(s) of the existing copy.",
             "message": "This class has already been copied into this billing period. Existing copy: {value}",
             "value": "in_message"
+        },
+        {
+            "code": "0369",
+            "name": "invoicing_paused",
+            "area": "Invoicing",
+            "description": "Returned when an invoice is issued or regenerated while the company's invoicing is paused after a failed invoicing setup. Saving the invoicing settings again resumes it.",
+            "message": "Invoicing is paused because the invoicing system rejected the invoicing settings. Correct them in the invoicing settings; invoices waiting to be issued will go out once you save.",
+            "value": "none"
+        },
+        {
+            "code": "0370",
+            "name": "discount_code_not_applicable",
+            "area": "Payments",
+            "description": "Returned when the discount code exists but cannot be used for this booking, for example because it was already used, has expired, has reached its usage limit or does not cover this class.",
+            "message": "This code cannot be applied here.",
+            "value": "none"
+        },
+        {
+            "code": "0371",
+            "name": "view_conflict",
+            "area": "Requests and validation",
+            "description": "Returned when a saved view is updated with an expected version that is no longer current, because someone else changed it in the meantime. Nothing is written; reload the view and try again.",
+            "message": null,
+            "value": "none"
         },
         {
             "code": "9999",

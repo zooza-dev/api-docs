@@ -1,12 +1,12 @@
 ---
 spec_id: DOC-20261118-001
 title: "/v3 developer docs — replace the API section"
-status: in_progress
+status: implemented
 created: 2026-11-18
-updated: 2026-11-19
+updated: 2026-11-30
 author: api-docs
 owner: api-docs
-last_verified: 2026-11-18
+last_verified: 2026-11-30
 project_type: other
 depends_on: []
 related_handoffs:

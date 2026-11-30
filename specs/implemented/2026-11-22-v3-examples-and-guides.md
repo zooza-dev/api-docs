@@ -1,12 +1,12 @@
 ---
 spec_id: DOC-20261122-001
 title: "/v3 examples and task guides from the demo apps' recorded calls"
-status: in_progress
+status: implemented
 created: 2026-11-22
-updated: 2026-11-22
+updated: 2026-11-30
 author: api-docs
 owner: api-docs
-last_verified: 2026-11-22
+last_verified: 2026-11-30
 project_type: other
 depends_on: [DOC-20261120-001, DOC-20261120-002]
 related_handoffs:

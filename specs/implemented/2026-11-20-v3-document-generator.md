@@ -1,12 +1,12 @@
 ---
 spec_id: DOC-20261120-001
 title: "/v3 document generator: api-v1 subset + gateway operations + patch + access → zooza_api_v3.json"
-status: in_progress
+status: implemented
 created: 2026-11-20
-updated: 2026-11-20
+updated: 2026-11-30
 author: api-docs
 owner: api-docs
-last_verified: 2026-11-20
+last_verified: 2026-11-30
 project_type: other
 depends_on: [DOC-20261118-001]
 related_handoffs:
