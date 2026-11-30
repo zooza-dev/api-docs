@@ -1,12 +1,12 @@
 ---
 spec_id: DOC-20261119-001
 title: "Developer support chat on the docs (Intercom Fin)"
-status: in_progress
+status: implemented
 created: 2026-11-19
-updated: 2026-11-20
+updated: 2026-11-30
 author: api-docs
 owner: api-docs
-last_verified: 2026-11-20
+last_verified: 2026-11-30
 project_type: other
 depends_on: [DOC-20261118-001]
 related_handoffs:
