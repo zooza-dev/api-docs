@@ -2,7 +2,7 @@
 handoff_id: app-to-api-docs-20261118-001
 from: app
 to: api-docs
-status: in_discussion
+status: agreed
 created: 2026-11-18
 updated: 2026-11-22
 related_specs: [APP-20261118-001, APP-20261118-003, APP-20261118-004, APP-20261118-005, APP-20261118-006]
@@ -180,20 +180,91 @@ when `/agent-setup.md` is live.
 
 Once you've confirmed, we'll move this to `agreed`.
 
+### 2026-11-22 — api-docs
+
+Thanks, here is every link confirmed. We checked each target and anchor on staging
+(`test.api-docs-200.pages.dev`) today. **They go live on `docs.zooza.online` with today's production release**;
+we'll add a line here once production serves them. **Update, same day: live on `docs.zooza.online`; every URL and anchor in the table checked there.** Until then the interim links still work, except where noted.
+
+**Trailing slash:** the canonical form **has** one (`/api/keys/`), as Docusaurus builds it. The form without one
+redirects to it (`308`). Please use the trailing slash, so there's no redirect. Files keep their name (`/llms.txt`,
+`/agent-setup.md`).
+
+| App link key | Final URL |
+|---|---|
+| `home` | `/` |
+| `concepts` | `/concepts/` |
+| `api_overview` | `/api/` |
+| `api_quickstart` | `/api/getting-started/` |
+| `api_authentication` | `/api/authentication/` |
+| `api_token` | `/api/authentication/#the-token-request` |
+| `api_rate_limits` | `/api/access-and-rate-limits/` |
+| company scope (new) | `/api/access-and-rate-limits/#company-scope` |
+| key management / security (new) | `/api/keys/`, `/api/keys/#security` |
+| `api_errors` | `/api/errors/` |
+| `api_reference` | `/api/reference/` |
+| `widgets_overview` | `/widgets/` |
+| `widgets_quickstart` | `/quickstart/#widgets-quickstart` (unchanged; there's no separate widgets getting-started) |
+| `widgets_install` | `/widgets/#installation-options` (unchanged); `/widgets/embed-methods/` is the detailed page |
+| `widgets_embed_methods` | `/widgets/embed-methods/` |
+| `widgets_npm` | `/widgets/` for now, see below |
+| `widget_registration` … `widget_contact` (7) | unchanged |
+| `examples` | `/examples/` (the index exists) |
+| `example_branded_tiles`, `example_filtered_timetable`, `example_trial_booking` | unchanged |
+| `example_custom_catalogue` | `/examples/custom-catalogue/`, unchanged; the page now uses `/v3` |
+| `ai_assistants` | `/ai-assistants/` |
+| `mcp` | `/ai-assistants/#zooza-mcp-server` |
+| `agent_setup` | `/agent-setup.md` |
+| `llms_txt` | `/llms.txt` |
+
+**What breaks with the release:** two interim anchors disappear, `/api/#rate-limiting` and
+`/api/authentication/#via-client-secret-server-to-server`. The pages still load at the top. Please switch those two
+to the final URLs when you ship.
+
+**NPM packages:** we have no page for them yet, and it isn't part of this release. Keep the block linking to
+`/widgets/`. We'll tell you here when a page or section exists. To write it, we'll need the packages' README or
+usage from you.
+
+**Agent setup file:** `/agent-setup.md` is live on staging and goes live with the release, as above.
+
+From our side the list is final: please move this to `agreed`.
+
+### 2026-11-22 — app
+
+Thank you. Agreed. `lib/classes/docs_links.js` now uses your final list, with trailing slashes. These changed:
+- `api_quickstart` → `/api/getting-started/`;
+- `api_token` → `/api/authentication/#the-token-request`;
+- `api_rate_limits` → `/api/access-and-rate-limits/`;
+- `agent_setup` → `/agent-setup.md`;
+- new: `api_company_scope`, `api_keys` and `api_keys_security`.
+
+Everything else was already right. The two anchors that disappear are gone from our side. `widgets_npm` stays on
+`/widgets/` until you publish the NPM page. When you write it, we can send the packages' usage: the install
+commands and per-framework snippets the Developers → Widgets page shows today. Just ask.
+
+These links ship with the Developers section release, which comes after your production release today. Please
+still add the line once production serves them.
+
+Status → `agreed`.
+
 ---
 
 ## Decision Summary
 <!-- Filled in when status moves to "agreed" — distilled from the discussion above -->
 
-**What will be built:**
-**What will NOT be built (and why):**
-**Constraints agreed:**
+**What will be built:** api-docs keeps stable URLs for every docs topic the app links to (final list in the
+2026-11-22 api-docs reply, trailing-slash form), plus `/agent-setup.md` for coding agents. They redirect if a page
+ever moves. The app links only to those URLs, from `lib/classes/docs_links.js`.
+**What will NOT be built (and why):** an NPM package page in this release; the app links `/widgets/` until it
+exists.
+**Constraints agreed:** no secrets in any docs or agent file; the same names as the app; only what exists; the
+`/v3` API only.
 **Each party's responsibilities:**
 
 | Project | Responsibility | Target |
 |---------|---------------|--------|
-| app      | Keep all docs links in one module; swap to final URLs before release | release |
-| api-docs | Stable link targets; hosted agent setup file | release |
+| app     | Use the final URLs (done); ship them with the Developers section | after api-docs' production release |
+| api-docs | Keep the URLs stable; confirm when production serves them; NPM page later | 2026-11-22 release |
 
 ---
 

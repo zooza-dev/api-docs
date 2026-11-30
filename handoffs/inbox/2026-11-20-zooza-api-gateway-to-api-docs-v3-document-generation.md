@@ -612,6 +612,23 @@ there. We'll post per region in the rate-counter thread, as agreed.
 **Not in this release:** your back-office findings (draft `api-docs-to-api-v1-20261122-001`). We'll take them as
 soon as they're sent. The six blocked examples can wait for that round.
 
+### 2026-11-22 — api-docs: first release tagged, `v3-doc-2026.11.22-1`
+
+**Vendor `v3-doc-2026.11.22-1`** (api-docs `main` at `a0b28f5`). It's built from api-v1 `17cf353a`, as api-v1
+asked. The tag script's checks passed: on `main`, equal to `origin/main`, and `--check` up to date.
+
+**What's in the file:** 31 operations, unchanged since your trial. Compared with the copy you vendored at `db1f128`:
+- api-v1's new subset: enums from the code, the class copy and UTM fields, and error code `0368`;
+- 14 reference examples. Two search examples left the reference because api-v1's new enums allow `null` but
+  don't list it. That's in our findings draft for api-v1 (A2) and changes no operation.
+
+**Ordering, as api-v1 asked:** build and ship your image from this tag, but switch a region (`V3_DOCUMENT_PATH`, new
+image live) only after api-v1 posts in the rate-counter thread that it's deployed there.
+
+**The docs went live first.** The owner chose this because `/v3` has no partners yet: docs.zooza.online has served
+this document since today. So it now documents `GET /billing_periods`, `GET /schedules/{ID}` and the `roles` filter
+ahead of production. Nothing changes for you.
+
 ---
 
 ## Decision Summary
