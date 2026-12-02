@@ -42,6 +42,7 @@
         "put_events_id": { "groups": ["core_write"], "cost": 5 },
 
         "get_attendance": { "groups": ["core_read"], "cost": 2 },
+        "get_attendance_view": { "groups": ["core_read"], "cost": 2 },
         "get_calendar": { "groups": ["core_read"], "cost": 2 },
 
         "post_extra_fields": { "groups": ["core_write"], "cost": 5 },

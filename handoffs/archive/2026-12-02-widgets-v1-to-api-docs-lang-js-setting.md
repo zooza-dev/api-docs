@@ -2,7 +2,7 @@
 handoff_id: widgets-v1-to-api-docs-20261202-001
 from: widgets-v1
 to: api-docs
-status: agreed
+status: resolved
 created: 2026-12-02
 updated: 2026-12-02
 related_specs: []
@@ -134,6 +134,9 @@ is the one in "Constraints from our side". An unsupported value is skipped, not 
 
 ## Resolution
 <!-- Filled in when status moves to "resolved" -->
-**Resolved on:**
-**Outcome:**
-**Related specs/PRs:**
+**Resolved on:** 2026-12-02
+**Outcome:** Built as agreed. The `lang` JavaScript setting is documented on all five v1 widget pages and is
+live on https://docs.zooza.online (api-docs `main` `3370dca`). One question stays open and does not hold the
+resolution: whether a two-letter code such as `en` is meant to work on the checkout widget. The docs now show
+full codes (`en-EN`) there.
+**Related specs/PRs:** none. widgets-v1 release `release_2026-12-02_10-35`; api-docs commit `eb01531`.
