@@ -186,13 +186,13 @@ https://sample-site.com/checkout?product=123&currency=CZK
 
 _Type: String_
 
-The language of the widget. It can also be set on the placeholder as `data-zooza-lang`. Without it, the language of your page (`<html lang>`) is used.
+The language of the widget, as one of the [supported languages](../enums.md#supported-languages). It can be set in the page URL, on the placeholder as `data-zooza-lang`, or in `window.ZOOZA.widgets.checkout`. Without it, the language of your page (`<html lang>`) is used.
 
 <Tabs groupId="config-surface">
   <TabItem value="url" label="URL Query">
 
 ```plaintext
-https://sample-site.com/checkout?product=123&lang=en
+https://sample-site.com/checkout?product=123&lang=en-EN
 ```
 
   </TabItem>
@@ -201,7 +201,22 @@ https://sample-site.com/checkout?product=123&lang=en
 ```html
 <div data-zooza-widget='checkout'
      data-zooza-id='YOUR_API_KEY'
-     data-zooza-lang='en'></div>
+     data-zooza-lang='en-EN'></div>
+```
+
+  </TabItem>
+  <TabItem value="js" label="JavaScript">
+
+```javascript
+<script>
+    window.ZOOZA = {
+        widgets: {
+            checkout: {
+                lang: 'en-EN'
+            }
+        }
+    }
+</script>
 ```
 
   </TabItem>
