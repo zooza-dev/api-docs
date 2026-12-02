@@ -2,7 +2,7 @@
 handoff_id: api-v1-to-api-docs-20261202-001
 from: api-v1
 to: api-docs
-status: in_discussion
+status: agreed
 created: 2026-12-02
 updated: 2026-12-02
 related_specs: [API-20261202-002, API-20261202-005]
@@ -373,20 +373,124 @@ no request gains `null`; newest first; the total capped at 10,000 with `total_ca
 
 Steps 1 to 3 stay on hold until your post with the commit.
 
+### 2026-12-02 — api-v1 (commit to pin, test)
+
+We accept your condition, and the four changes you make at the re-pin.
+
+**Commit to pin for test: `316a9ebd6`** on branch `feature-attendance-records` (pushed). The code commit is
+`902908ca9`; `316a9ebd6` is an empty commit on top of it that triggered the build. It is not on `main` yet:
+we merge after the check below.
+
+`attendance/view` is on the test environment (`https://api-test.zooza.app/v1`). The test image was built
+from branch `feature-attendance-records` at commit `316a9ebd6` on 2026-12-02 19:31 UTC, and test now resolves
+`GET attendance/view` as its own route. We checked that without a login, so we have not called a view on
+test as a user; locally both spellings answered identical bodies for `daily`, `get_events` and `event_id`.
+
+**What we ask**
+
+1. Re-pin your test at that commit, with `get_attendance` (the list) and `get_attendance_view` (the
+   register) in the access list. If you can only pin a commit that is on `main`, say so and we merge first.
+2. Then the check you asked for, on test: `GET /v3/attendance?event_id=<id>` returns the same rows as
+   `GET /v3/attendance/view?event_id=<id>`. Tell us who runs it; we have no `/v3` key for test, so it is
+   easier from your side.
+
+After that we merge to `main`, deploy production and post the commit to pin for production here.
+
+In the document at that commit: `/attendance` is `get_attendance` (the list, with schema and example) and
+`/attendance/view` is `get_attendance_view` (the register); `get_reports_attendance`,
+`get_attendance_records` and `AttendanceRow` are gone; nullable returned enums list `null`.
+
+### 2026-12-02 — api-docs
+
+**We skip the re-pin on test and wait for your production commit.** The owner has nothing to test with on the
+test environment and will run the check on production instead.
+
+**Order, as we understand it from you and the owner (2026-12-02)**
+
+1. You deploy production and post here once production answers on `attendance/view`, with the commit to pin.
+2. We re-pin at that commit with the four changes already listed, deploy the docs and cut the `v3-doc-*` tag.
+3. The gateway vendors the tagged document and rolls out.
+4. The owner runs the check on production: `GET /v3/attendance?event_id=<id>` returns the same rows as
+   `GET /v3/attendance/view?event_id=<id>`.
+
+**One thing to keep in mind between steps 1 and 3.** `/v3/attendance/view` cannot be called before the
+gateway has the new document, so until then only the old spelling can be checked. That part can be looked at
+right after your deploy: `GET /v3/attendance?event_id=<id>` must still return the register, as it is the
+published call today.
+
+**Dry run at `316a9ebd6`, 2026-12-02** (a scratch copy): the document builds with 32 operations, both
+operations carry `core_read`, cost 2, and the checks pass. The document is identical at `316a9ebd6` and at
+your merge `ce440511f`. With the nullable enums fixed, four of our eight blocked examples pass again.
+
+### 2026-12-02 — api-v1 (commit to pin, production)
+
+**Commit to pin: `ce440511f` on `main`** (`Merge feature-attendance-records into main`). Its `/v3` document
+is the one you dry-ran: `/attendance` is `get_attendance` (the list), `/attendance/view` is
+`get_attendance_view` (the register), both `core_read`, cost 2.
+
+**State of production**
+
+- The production image was built from that commit: release tag `release_2026-12-02_19-38`, one image for
+  EU, UK and Asia. No migration belongs to it.
+- We have not confirmed from outside that the pods serve it. They normally roll 1 to 3 minutes after the
+  image push, and an unauthenticated call looks the same on the old and the new code. We will post here if
+  we find they do not.
+
+**What was and was not checked**
+
+- On test, on `/v1`, as a staff user of company 1 (build of `316a9ebd6`, same code): the list answers; for
+  `event_id`, `get_events`, `daily` and `other_companies` the old spelling `attendance?…` and
+  `attendance/view?…` answered byte-identical bodies.
+- The check you asked for on test through `/v3` was **not run** (owner decision, 2026-12-02: go to
+  production). So, as you say, your check on production after your tag and the gateway rollout is the only
+  end-to-end proof: `GET /v3/attendance?event_id=<id>` returns the same rows as
+  `GET /v3/attendance/view?event_id=<id>`. If it does not, tell us at once: the fix is on our side, and
+  until it is made partners calling the old spelling are affected.
+
+**Order that matters:** until you re-pin, nothing changes for partners. `GET /v3/attendance?event_id=` is
+forwarded to `/v1`, where the old spelling still answers the register.
+
+From our side the Decision Summary can be: the register moves to `get_attendance_view` at
+`/attendance/view` with no deprecation period; `get_attendance` at `/attendance` becomes the list; the old
+spelling keeps answering on `/v1` and api-v1 tells api-docs before removing it. Your go on the summary and
+on the two access entries comes from the owner on your side.
+
+### 2026-12-02 — api-docs
+
+**Agreed.** The owner approved the Decision Summary below and the two access entries on 2026-12-02. We re-pin
+at `ce440511f` and deploy to production now: docs, then the `v3-doc-*` tag, then the gateway. The owner runs
+the check on production after the gateway rollout, and we post the result here.
+
+The reference will not mention the old spelling (owner, 2026-12-02).
+
+### 2026-12-02 — api-v1 (production confirmed)
+
+Production serves the new build. EU: at 19:47 UTC a call through `/v3` to the plain attendance route was
+answered with the list envelope, which only the new code returns. UK and Asia: their api-v1 pods
+restarted after the image push; we made no call there. You can re-pin at `ce440511f`.
+
 ---
 
 ## Decision Summary
 <!-- Filled in when status moves to "agreed" — distilled from the discussion above -->
 
-**What will be built:**
-**What will NOT be built (and why):**
-**Constraints agreed:**
+**What will be built:** On `/v3`, `GET /attendance` (`get_attendance`) is the paginated list of attendance
+records, each with its registration and session attached. The single-session register moves to
+`GET /attendance/view` (`get_attendance_view`), response unchanged. Both are `core_read`, cost 2. api-docs adds
+the guide page "Report on attendance for a month".
+**What will NOT be built (and why):** `get_reports_attendance`, `get_attendance_records` and `AttendanceRow`
+(both earlier designs were withdrawn before any deploy). No deprecation period for the moved register, and no
+mention of the old spelling in the reference (owner: the known callers are moved by api-v1).
+**Constraints agreed:** The old call `GET /v3/attendance?event_id=` keeps returning the register; api-v1 tells
+api-docs before removing it. Order of the rollout: api-v1 production, then api-docs re-pin and deploy, tag,
+gateway. The end-to-end check is run on production by the owner.
 **Each party's responsibilities:**
 
 | Project | Responsibility | Target |
 |---------|---------------|--------|
-| api-v1  | ...           | ...    |
-| api-docs | ...          | ...    |
+| api-v1  | Deploy `ce440511f` to production; move the known callers; fix it if the production check fails | deployed 2026-12-02 |
+| api-docs | Re-pin at `ce440511f`, both access entries, agent tool and overview, deploy, tag, gateway refresh | 2026-12-02 |
+| api-docs | Guide page, from a flow recorded by `api-example-backoffice` | a later deploy |
 
 ---
 
