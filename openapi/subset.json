@@ -3,7 +3,7 @@
     "info": {
         "version": "3.0.0",
         "title": "Zooza API",
-        "description": "The Zooza API gives your integration access to a Zooza company's programmes, classes, sessions,\nregistrations, attendance and invoices.\n\n## Regions\n\nEach region has its own host (see the server list). A key works only in the region of the company\nthat created it.\n\n## Authentication\n\nExchange your key's `client_id` and `client_secret`, together with the email of an owner of the\ncompany, for an access token at `POST /v3/token`. Send the token as `Authorization: Bearer <token>`.\nTokens last 60 minutes and there is no refresh token: request a new one when it expires.\n\n## Company\n\nA key acts for the company that created it, and only for that company.\n\n## Access groups\n\nEach operation lists the access groups that may call it (`x-zooza-groups`). A key holds one or more\ngroups and may call the operations of all of them. `GET /v3/me` lists everything your key may call.\n\n## Rate limits\n\nEvery operation costs points (`x-zooza-cost`) against your key's budget per minute and per day. The\n`X-RateLimit-*` headers report that budget **in points, not in requests**. Over budget, the API\nanswers `429` with `Retry-After`. `GET /v3/me` costs nothing and shows what is left.\n\n## Dates and times\n\nDates and times are in the local time of your region, without an offset: EU `Europe/Bratislava`, UK\n`Europe/London`, ASIA `Asia/Dubai`. Dates are `YYYY-MM-DD`, date-times `YYYY-MM-DD HH:MM:SS`.\n\n## Amounts\n\nWhether prices include VAT depends on the company's VAT setting. By default prices include VAT, and\nVAT is calculated out of them. A company can instead enter prices without VAT, and VAT is then added\non top.\n\n## Lists and pagination\n\nMost lists share one envelope: `{total, page, page_size, settings, data}`, where `page` is zero-based,\n`page_size` is the number per page and `data` holds the items (`GET /v3/events`, `/schedules`,\n`/customer_invoices`, `/places`, `/users`). Three lists differ:\n\n- `GET /v3/courses` returns a plain array of every programme, without pagination.\n- `GET /v3/registrations` returns `{total, total_capped, page, offset, results}`: the items are in\n  `results`, and `total` stops counting at 500 (`total_capped` says when).\n- `GET /v3/calendar` returns `{settings, info, data}` for one date range, without pagination;\n  `GET /v3/attendance` returns a plain array.\n\n## Errors\n\n- `401`, `403`, `422`, `429`, `503` and `504` use the `Error` body: `error`, `message`, `request_id`\n  and, on `422`, `errors` with every problem found (up to 100).\n- `400` uses the `RequestError` envelope: `errors` and `request_valid`, with messages in the company's\n  language. Each entry maps a four-digit error code to its message. Branch on the code, not the message:\n  codes never change meaning, messages are reworded and translated. Every code, with its English\n  message, is listed in the error code reference (`x-zooza-error-codes` in this document).\n- Any operation can also answer `404` with the `Error` body (no such path), or `500` with either body.\n- `POST /v3/token` answers with OAuth error bodies (`error`, `error_description`).\n\n## Field naming\n\nFields that start with `__` are copied from a related record or calculated by Zooza, so lists can be read\nwithout extra requests. They are read-only: to change one, change the record it comes from.\n\n| Pattern | Meaning | Example |\n|---|---|---|\n| `__{record}__{field}` | `{field}` of a related record | `__courses__price` on a class is the price of its programme |\n| `__calc__{name}` | A value Zooza calculates | `__calc__debt` on a registration is the total it has been charged |\n| `__view__{name}` | A value shaped for display | |\n\nFields without the prefix belong to the record itself."
+        "description": "The Zooza API gives your integration access to a Zooza company's programmes, classes, sessions,\nregistrations, attendance and invoices.\n\n## Regions\n\nEach region has its own host (see the server list). A key works only in the region of the company\nthat created it.\n\n## Authentication\n\nExchange your key's `client_id` and `client_secret`, together with the email of an owner of the\ncompany, for an access token at `POST /v3/token`. Send the token as `Authorization: Bearer <token>`.\nTokens last 60 minutes and there is no refresh token: request a new one when it expires.\n\n## Company\n\nA key acts for the company that created it, and only for that company.\n\n## Access groups\n\nEach operation lists the access groups that may call it (`x-zooza-groups`). A key holds one or more\ngroups and may call the operations of all of them. `GET /v3/me` lists everything your key may call.\n\n## Rate limits\n\nEvery operation costs points (`x-zooza-cost`) against your key's budget per minute and per day. The\n`X-RateLimit-*` headers report that budget **in points, not in requests**. Over budget, the API\nanswers `429` with `Retry-After`. `GET /v3/me` costs nothing and shows what is left.\n\n## Dates and times\n\nDates and times are in the local time of your region, without an offset: EU `Europe/Bratislava`, UK\n`Europe/London`, ASIA `Asia/Dubai`. Dates are `YYYY-MM-DD`, date-times `YYYY-MM-DD HH:MM:SS`.\n\n## Amounts\n\nWhether prices include VAT depends on the company's VAT setting. By default prices include VAT, and\nVAT is calculated out of them. A company can instead enter prices without VAT, and VAT is then added\non top.\n\n## Lists and pagination\n\nMost lists share one envelope: `{total, page, page_size, settings, data}`, where `page` is zero-based,\n`page_size` is the number per page and `data` holds the items (`GET /v3/events`, `/schedules`,\n`/customer_invoices`, `/places`, `/users`, `/attendance`). `/attendance` adds\n`total_capped`: its `total` stops counting at 10,000. Three lists differ:\n\n- `GET /v3/courses` returns a plain array of every programme, without pagination.\n- `GET /v3/registrations` returns `{total, total_capped, page, offset, results}`: the items are in\n  `results`, and `total` stops counting at 500 (`total_capped` says when).\n- `GET /v3/calendar` returns `{settings, info, data}` for one date range, without pagination;\n  `GET /v3/attendance/view` returns a plain array.\n\n## Errors\n\n- `401`, `403`, `422`, `429`, `503` and `504` use the `Error` body: `error`, `message`, `request_id`\n  and, on `422`, `errors` with every problem found (up to 100).\n- `400` uses the `RequestError` envelope: `errors` and `request_valid`, with messages in the company's\n  language. Each entry maps a four-digit error code to its message. Branch on the code, not the message:\n  codes never change meaning, messages are reworded and translated. Every code, with its English\n  message, is listed in the error code reference (`x-zooza-error-codes` in this document).\n- Any operation can also answer `404` with the `Error` body (no such path), or `500` with either body.\n- `POST /v3/token` answers with OAuth error bodies (`error`, `error_description`).\n\n## Field naming\n\nFields that start with `__` are copied from a related record or calculated by Zooza, so lists can be read\nwithout extra requests. They are read-only: to change one, change the record it comes from.\n\n| Pattern | Meaning | Example |\n|---|---|---|\n| `__{record}__{field}` | `{field}` of a related record | `__courses__price` on a class is the price of its programme |\n| `__calc__{name}` | A value Zooza calculates | `__calc__debt` on a registration is the total it has been charged |\n| `__view__{name}` | A value shaped for display | |\n\nFields without the prefix belong to the record itself."
     },
     "servers": [
         {
@@ -43,7 +43,7 @@
         },
         {
             "name": "Attendance",
-            "description": "Who attends a session."
+            "description": "Who attends a session, and the attendance records of the company."
         },
         {
             "name": "Calendar",
@@ -1561,8 +1561,232 @@
                 "tags": [
                     "Attendance"
                 ],
+                "summary": "List attendance records",
+                "description": "Returns the company's attendance records, newest record first: one record per booking of a session, each with its `registration` and its session (`event`) attached. Every parameter is optional and they combine; without any, all records of the company are listed, 200 per page.\n\nOnly what was recorded is returned. A client of a full-programme class is expected at every session of the class, but has a record only once something was recorded for that session, so \"expected but not marked\" is found by comparing the records with `GET /registrations`. Several records can exist for one registration and session, because the history is kept; all of them are returned.\n\nRecords with the status `deleted` or `ignore` are left out unless `attendance` names them. Records of cancelled sessions are returned (`event.status` is `unplanned`); records of deleted sessions, and of programmes that do not track attendance, are not. The payment fields of `registration` are `null` for callers without financial visibility.\n\nA malformed parameter is refused with `400`, never ignored. A page past the end returns an empty `data`. `total` stops counting at 10,000 (`total_capped` says when); to read everything, page until a page has fewer records than `page_size`.",
+                "parameters": [
+                    {
+                        "name": "from",
+                        "in": "query",
+                        "description": "Records of sessions on or after this date (`YYYY-MM-DD`).",
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "name": "to",
+                        "in": "query",
+                        "description": "Records of sessions on or before this date (`YYYY-MM-DD`, inclusive). Not before `from`.",
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "name": "registration_id",
+                        "in": "query",
+                        "description": "Records of these registrations. Pipe-separate several.",
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^[0-9]+(\\|[0-9]+)*$"
+                        },
+                        "examples": {
+                            "single": {
+                                "value": "1",
+                                "summary": "One registration"
+                            },
+                            "multiple": {
+                                "value": "1|2|3",
+                                "summary": "Several, separated by a pipe"
+                            }
+                        }
+                    },
+                    {
+                        "name": "schedule_id",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^[0-9]+(\\|[0-9]+)*$"
+                        },
+                        "description": "Records of sessions of these classes (schedule ids). Pipe-separate several."
+                    },
+                    {
+                        "name": "course_id",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^[0-9]+(\\|[0-9]+)*$"
+                        },
+                        "description": "Records of sessions of these programmes (course ids). Pipe-separate several."
+                    },
+                    {
+                        "name": "user_id",
+                        "in": "query",
+                        "description": "Records of the registrations of this client account (user id). One id.",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 0
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "attendance",
+                        "description": "Only records with these statuses (see `attendance` on the record). Pipe-separate several, for example `attended|noshow`. Naming `deleted` or `ignore` returns those records too.",
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^(going|attended|noshow|canceled|canceled_late|waitlist|hold|ignore|deleted)(\\|(going|attended|noshow|canceled|canceled_late|waitlist|hold|ignore|deleted))*$"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "type",
+                        "description": "Only records of these kinds of booking (see `type` on the record). Pipe-separate several. Older records without a kind are not matched.",
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^(regular|make_up|free_event|additional_session|waitlist)(\\|(regular|make_up|free_event|additional_session|waitlist))*$"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "modified_from",
+                        "description": "Only records changed at or after this moment (`YYYY-MM-DD` or `YYYY-MM-DD HH:MM:SS`). Use it to read what changed since your last read.",
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}( [0-9]{2}:[0-9]{2}:[0-9]{2})?$"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "sort_by",
+                        "description": "Order of the records. `created_desc`: newest record first (default). `created_asc`: oldest record first. `date_asc`, `date_desc`: by the start of the session. `modified_asc`, `modified_desc`: by the last change.",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "created_desc",
+                                "created_asc",
+                                "date_asc",
+                                "date_desc",
+                                "modified_asc",
+                                "modified_desc"
+                            ],
+                            "default": "created_desc"
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "Zero-based page number. Default `0`.",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9999999
+                        }
+                    },
+                    {
+                        "name": "page_size",
+                        "in": "query",
+                        "description": "Records per page. Default `200`; a larger value than `1000` returns 1000 records.",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "default": 200
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Attendance records, paginated.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "total": {
+                                            "type": "integer",
+                                            "description": "Matching items across all pages, counted up to 10,000 (see `total_capped`)."
+                                        },
+                                        "total_capped": {
+                                            "type": "boolean",
+                                            "description": "True when `total` hit the counting cap and the real number is higher. Pages past the cap can still be read: a page with fewer items than `page_size` is the last one."
+                                        },
+                                        "page": {
+                                            "type": "integer",
+                                            "nullable": true
+                                        },
+                                        "page_size": {
+                                            "type": "integer",
+                                            "nullable": true
+                                        },
+                                        "settings": {
+                                            "description": "The filters the collection applied (object, or `[]` when none)."
+                                        },
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/AttendanceRecord"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-RateLimit-Limit": {
+                                "$ref": "#/components/headers/X-RateLimit-Limit"
+                            },
+                            "X-RateLimit-Remaining": {
+                                "$ref": "#/components/headers/X-RateLimit-Remaining"
+                            },
+                            "X-RateLimit-Reset": {
+                                "$ref": "#/components/headers/X-RateLimit-Reset"
+                            },
+                            "X-RateLimit-Limit-Day": {
+                                "$ref": "#/components/headers/X-RateLimit-Limit-Day"
+                            },
+                            "X-RateLimit-Remaining-Day": {
+                                "$ref": "#/components/headers/X-RateLimit-Remaining-Day"
+                            },
+                            "X-RateLimit-Reset-Day": {
+                                "$ref": "#/components/headers/X-RateLimit-Reset-Day"
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/RequestError"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Status401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Status403"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Status422"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Status429"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Status503"
+                    },
+                    "504": {
+                        "$ref": "#/components/responses/Status504"
+                    }
+                },
+                "x-zooza-cost": 2,
+                "x-zooza-groups": [
+                    "core_read"
+                ]
+            }
+        },
+        "/attendance/view": {
+            "get": {
+                "operationId": "get_attendance_view",
+                "tags": [
+                    "Attendance"
+                ],
                 "summary": "Get a session's attendance register",
-                "description": "Returns the attendance register of one session: one row per registration, oldest registration first. Rows marked ignored or deleted are left out. For sessions joined together, the register covers all of them.",
+                "description": "Returns the attendance register of one session: one row per registration, oldest registration first. Rows marked ignored or deleted are left out. For sessions joined together, the register covers all of them. To read attendance across many sessions at once, use `GET /attendance_records`.",
                 "parameters": [
                     {
                         "in": "query",
@@ -2093,7 +2317,7 @@
                     "Registrations"
                 ],
                 "summary": "Update a registration",
-                "description": "One endpoint for several operations. The request is checked in this order and the first match handles it:\n\n1. `?action=preflight_check` with body `action: change_status`: previews the status change and writes nothing.\n2. A `billing` object: changes the billing profile or bank account the registration invoices with. A body with only `billing` returns the registration's billing settings; with other fields as well, the request goes on to the next steps.\n3. `notify_alternate_email` or `notify_alternate_email_only`: sets the alternate notification email and returns the registration. Nothing else in the body is read.\n4. `?confirm_registration=1`: sets the status to `registered`, whatever it was, and returns `{status}`.\n5. `slots`, `notify`, `business_order` or `notify_about_upcoming_events`: changes those and returns the registration. Nothing else in the body is read.\n6. A body `action`: runs that one action (see `action`) and returns its result.\n7. `actions`: runs several actions, in order.\n8. `?confirm_late=1`: confirms a late registration.\n9. Otherwise: changes the fields sent (`company_note`, `public_note`, `note`, `downpayment`, `downpayment_due`, `extra_replacements_limit`, `payments_managed_by`, `invoice_profile`, `vat_level`) and returns the registration.\n\nEach field's description says which step or `action` reads it.\n\nRequest validation checks types and the fields every operation of this endpoint requires. The fields a particular `action` needs are checked when the request runs, and a missing one is answered with `400`. Compare the fields you sent with the description of the `action` you chose.",
+                "description": "One endpoint for several operations. The request is checked in this order and the first match handles it:\n\n1. `?action=preflight_check` with body `action: change_status`: previews the status change and writes nothing.\n2. A `billing` object: changes the billing profile or bank account the registration invoices with. A body with only `billing` returns the registration's billing settings; with other fields as well, the request goes on to the next steps.\n3. `notify_alternate_email` or `notify_alternate_email_only`: sets the alternate notification email and returns the registration. Nothing else in the body is read.\n4. `?confirm_registration=1`: sets the status to `registered`, whatever it was, and returns `{status}`.\n5. `slots`, `notify`, `business_order` or `notify_about_upcoming_events`: changes those and returns the registration. Nothing else in the body is read.\n6. A body `action`: runs that one action (see `action`) and returns its result.\n7. `actions`: runs several actions, in order.\n8. `?confirm_late=1`: confirms a late registration.\n9. Otherwise: changes the fields sent (`company_note`, `public_note`, `note`, `downpayment`, `downpayment_due`, `extra_replacements_limit`, `replacement_rules_exempt`, `payments_managed_by`, `invoice_profile`, `vat_level`) and returns the registration.\n\nEach field's description says which step or `action` reads it.\n\nRequest validation checks types and the fields every operation of this endpoint requires. The fields a particular `action` needs are checked when the request runs, and a missing one is answered with `400`. Compare the fields you sent with the description of the `action` you chose.",
                 "parameters": [
                     {
                         "name": "ID",
@@ -2156,6 +2380,10 @@
                                     "extra_replacements_limit": {
                                         "type": "integer",
                                         "description": "Make-up sessions this registration may take on top of the programme's limit."
+                                    },
+                                    "replacement_rules_exempt": {
+                                        "type": "boolean",
+                                        "description": "`true` exempts the make-up credits earned on this registration from the company's rules that limit who may book a make-up session online; anything else removes the exemption."
                                     },
                                     "company_note": {
                                         "type": "string",
@@ -5772,7 +6000,8 @@
                             "pre_late",
                             "late",
                             "canceled",
-                            "deleted"
+                            "deleted",
+                            null
                         ]
                     },
                     "user_id": {
@@ -5855,7 +6084,8 @@
                             "final_payment_partially_paid",
                             "final_payment_paid",
                             "final_payment_overpaid",
-                            "awaiting_payment"
+                            "awaiting_payment",
+                            null
                         ]
                     },
                     "awaiting_payment_until": {
@@ -5870,7 +6100,8 @@
                         "enum": [
                             "default",
                             "scheduled_payment",
-                            "manual"
+                            "manual",
+                            null
                         ]
                     },
                     "awaiting_payment_note": {
@@ -5901,7 +6132,8 @@
                             "other_default",
                             "admin_correction_default",
                             "automation_unpaid",
-                            "network_transfer"
+                            "network_transfer",
+                            null
                         ]
                     },
                     "cancellation_category": {
@@ -5917,7 +6149,8 @@
                             "other",
                             "admin_correction",
                             "transfer",
-                            "unknown"
+                            "unknown",
+                            null
                         ]
                     },
                     "cancellation_reason_id": {
@@ -6484,7 +6717,8 @@
                             "pre_late",
                             "late",
                             "canceled",
-                            "deleted"
+                            "deleted",
+                            null
                         ]
                     },
                     "created": {
@@ -6536,7 +6770,8 @@
                             "final_payment_partially_paid",
                             "final_payment_paid",
                             "final_payment_overpaid",
-                            "awaiting_payment"
+                            "awaiting_payment",
+                            null
                         ]
                     },
                     "__users__full_name": {
@@ -6583,7 +6818,8 @@
                         "enum": [
                             "default",
                             "king_of_schedule",
-                            "limited"
+                            "limited",
+                            null
                         ]
                     },
                     "iban": {
@@ -6718,7 +6954,8 @@
                         "enum": [
                             "default",
                             "scheduled_payment",
-                            "manual"
+                            "manual",
+                            null
                         ]
                     },
                     "awaiting_payment_note": {
@@ -6769,7 +7006,8 @@
                             "other_default",
                             "admin_correction_default",
                             "automation_unpaid",
-                            "network_transfer"
+                            "network_transfer",
+                            null
                         ]
                     },
                     "nudge_state": {
@@ -6790,7 +7028,8 @@
                             "other",
                             "admin_correction",
                             "transfer",
-                            "unknown"
+                            "unknown",
+                            null
                         ]
                     },
                     "cancellation_reason_label": {
@@ -6881,6 +7120,10 @@
                     },
                     "__calc__has_any_payment_schedule": {
                         "description": "Whether the booking has ever had a payment plan, active or stopped.",
+                        "type": "boolean"
+                    },
+                    "replacement_rules_exempt": {
+                        "description": "Exempts the make-up credits earned on this booking from the company's rules that limit who may book a make-up session online (only paid bookings; only clients enrolled in a current or upcoming class). `true`: the client can use those credits even when a rule would refuse them. `false`: the company's rules apply.",
                         "type": "boolean"
                     },
                     "value": {
@@ -7456,7 +7699,8 @@
                         "enum": [
                             "manual",
                             "go_cardless",
-                            "fastpay"
+                            "fastpay",
+                            null
                         ]
                     },
                     "online_card_provider": {
@@ -7469,7 +7713,8 @@
                             "global_payments",
                             "gp_webpay",
                             "tatra_banka",
-                            "tatra_banka_cz"
+                            "tatra_banka_cz",
+                            null
                         ]
                     },
                     "online_transfer_provider": {
@@ -7477,7 +7722,8 @@
                         "nullable": true,
                         "description": "Online bank transfer provider.",
                         "enum": [
-                            "besteron"
+                            "besteron",
+                            null
                         ]
                     },
                     "created": {
@@ -7502,7 +7748,8 @@
                         "description": "Extra fields are required for:\n- all: Every person\n- other: Every person but registrant (first person)\n",
                         "enum": [
                             "all",
-                            "other"
+                            "other",
+                            null
                         ]
                     },
                     "get_basic_fields_from": {
@@ -7511,7 +7758,8 @@
                         "description": "Basic fields ( First name, last name, email, phone ) are required for:\n- all: Every person\n- registrant: Just first person\n",
                         "enum": [
                             "all",
-                            "registrant"
+                            "registrant",
+                            null
                         ]
                     },
                     "registration_type": {
@@ -7521,7 +7769,8 @@
                         "enum": [
                             "full2",
                             "open",
-                            "single"
+                            "single",
+                            null
                         ]
                     },
                     "course_type": {
@@ -7532,7 +7781,8 @@
                             "course",
                             "event",
                             "online_event",
-                            "photography"
+                            "photography",
+                            null
                         ]
                     },
                     "description": {
@@ -7547,7 +7797,8 @@
                         "enum": [
                             "disabled",
                             "confirmation_required",
-                            "auto_approve"
+                            "auto_approve",
+                            null
                         ]
                     },
                     "custom_label_note": {
@@ -7613,7 +7864,8 @@
                         "description": "Whether `replacement_time_limit` counts the days before (`before`) or after (`after`) the end of the class.",
                         "enum": [
                             "before",
-                            "after"
+                            "after",
+                            null
                         ]
                     },
                     "price_type": {
@@ -7623,7 +7875,8 @@
                         "enum": [
                             "legacy",
                             "course_fee",
-                            "membership"
+                            "membership",
+                            null
                         ]
                     },
                     "direct_debit_mandate_id_format": {
@@ -7639,7 +7892,8 @@
                             "automatic",
                             "automatic_days",
                             "no_value",
-                            "full_price"
+                            "full_price",
+                            null
                         ]
                     },
                     "money_collection": {
@@ -7648,7 +7902,8 @@
                         "description": "How clients pay for the programme: `one_off` (in one payment) or `installments` (in scheduled payments, see `price_type`).",
                         "enum": [
                             "one_off",
-                            "installments"
+                            "installments",
+                            null
                         ]
                     },
                     "trial_events_capacity": {
@@ -7657,7 +7912,8 @@
                         "description": "Which places trial clients can take: `all` (any free place in the class) or `extra_capacity` (only the extra capacity set on the class).",
                         "enum": [
                             "all",
-                            "extra_capacity"
+                            "extra_capacity",
+                            null
                         ]
                     },
                     "retention_type": {
@@ -7667,7 +7923,8 @@
                         "enum": [
                             "none",
                             "suggest_schedules",
-                            "duplicate_schedule"
+                            "duplicate_schedule",
+                            null
                         ]
                     },
                     "retention_message": {
@@ -7682,7 +7939,8 @@
                         "enum": [
                             "none",
                             "date",
-                            "count"
+                            "count",
+                            null
                         ]
                     },
                     "trial_type": {
@@ -7695,7 +7953,8 @@
                             "lead_collection",
                             "none",
                             "free_time_trial",
-                            "paid_time_trial"
+                            "paid_time_trial",
+                            null
                         ]
                     },
                     "code": {
@@ -7726,7 +7985,8 @@
                         "enum": [
                             "none",
                             "relative",
-                            "absolute"
+                            "absolute",
+                            null
                         ]
                     },
                     "downpayment_due_type": {
@@ -7735,7 +7995,8 @@
                         "description": "What the down payment deadline (`downpayment_due_days`) counts from: `before_course` (days before the programme starts) or `after_registration` (days after the booking was created).",
                         "enum": [
                             "before_course",
-                            "after_registration"
+                            "after_registration",
+                            null
                         ]
                     },
                     "__calc__registration_url": {
@@ -7749,7 +8010,8 @@
                         "description": "Unit of `trial_length`: `days` (the client is enrolled in available sessions for that many days after their first trial session) or `events` (that many sessions).",
                         "enum": [
                             "days",
-                            "events"
+                            "events",
+                            null
                         ]
                     },
                     "registration_display_mode": {
@@ -7761,7 +8023,8 @@
                             "full_course_only",
                             "trials_only",
                             "segments_only",
-                            "trials_and_segments_only"
+                            "trials_and_segments_only",
+                            null
                         ]
                     },
                     "target_audience": {
@@ -7770,7 +8033,8 @@
                         "description": "Whether the programme runs group classes (`groups`) or 1-to-1 classes (`individuals`).",
                         "enum": [
                             "groups",
-                            "individuals"
+                            "individuals",
+                            null
                         ]
                     },
                     "direct_debit_scheme": {
@@ -7779,7 +8043,8 @@
                         "description": "Direct debit scheme that follows from `direct_debit_provider`: `bacs` for `fastpay`, otherwise `sepa`.",
                         "enum": [
                             "sepa",
-                            "bacs"
+                            "bacs",
+                            null
                         ]
                     },
                     "additional_session_pricing_mode": {
@@ -7789,7 +8054,8 @@
                         "enum": [
                             "free",
                             "regular_unit_price",
-                            "custom"
+                            "custom",
+                            null
                         ]
                     },
                     "additional_session_payment_mode": {
@@ -7798,7 +8064,8 @@
                         "description": "Whether paying for an additional session is enforced: `open` (the charge is added to the booking balance and the client keeps the session) or `enforced` (the client must pay within `additional_session_payment_deadline_days`, otherwise they are removed from the session and the charge is cancelled).",
                         "enum": [
                             "open",
-                            "enforced"
+                            "enforced",
+                            null
                         ]
                     },
                     "payment_mode": {
@@ -7809,7 +8076,8 @@
                             "pass_first",
                             "passes_only",
                             "payment_only",
-                            "both"
+                            "both",
+                            null
                         ]
                     },
                     "deleted_at": {
@@ -8475,7 +8743,8 @@
                         "description": "How `extra_capacity` combines with the company-wide extra capacity from the general settings. `add`: both are added together. `override`: only the class's `extra_capacity` is used.",
                         "enum": [
                             "add",
-                            "override"
+                            "override",
+                            null
                         ]
                     },
                     "status": {
@@ -8500,7 +8769,8 @@
                         "enum": [
                             "always",
                             "never",
-                            "week"
+                            "week",
+                            null
                         ]
                     },
                     "__calc__debt_updated": {
@@ -8535,7 +8805,8 @@
                         "enum": [
                             "fixed_period",
                             "rolling",
-                            "lead_collection"
+                            "lead_collection",
+                            null
                         ]
                     },
                     "segments_config": {
@@ -8578,7 +8849,8 @@
                         "description": "Phase of the programme's priority-registration window for this class. `priority`: only eligible returning clients can see and book it. `public`: it has opened to everyone (final; it never goes back). `null`: the window has never applied to this class.",
                         "enum": [
                             "priority",
-                            "public"
+                            "public",
+                            null
                         ]
                     },
                     "__view__priority_registration_start": {
@@ -8997,7 +9269,8 @@
                         "nullable": true,
                         "enum": [
                             "scheduled",
-                            "unplanned"
+                            "unplanned",
+                            null
                         ],
                         "description": "Session status: `scheduled` — the session takes place; `unplanned` — the session was cancelled. Deleted sessions are not returned."
                     },
@@ -9278,7 +9551,8 @@
                             "make_up",
                             "free_event",
                             "additional_session",
-                            "waitlist"
+                            "waitlist",
+                            null
                         ]
                     },
                     "waitlist_credit_id": {
@@ -9460,6 +9734,166 @@
                     },
                     "google_forms_summary": {
                         "description": "Google Forms submission summary. Returned only to callers who may read submissions."
+                    }
+                }
+            },
+            "AttendanceRecord": {
+                "description": "One attendance record: a client's booking of one session and its status, with the registration and the session it belongs to.",
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "description": "Id of the attendance record.",
+                        "type": "integer"
+                    },
+                    "event_id": {
+                        "description": "Id of the session. The session itself is in `event`.",
+                        "type": "integer"
+                    },
+                    "company_id": {
+                        "$ref": "#/components/schemas/CompanyId"
+                    },
+                    "registration_id": {
+                        "description": "Id of the registration. The registration itself is in `registration`.",
+                        "type": "integer"
+                    },
+                    "credit_id": {
+                        "description": "Id of the make-up credit linked to this booking: for a make-up booking, the credit used to book it; otherwise the credit created from this attendance, for example when the client cancelled the session. `0` when none.",
+                        "type": "integer"
+                    },
+                    "replacement_for": {
+                        "description": "For a make-up booking: id of the missed session it replaces; `0` otherwise.",
+                        "type": "integer"
+                    },
+                    "capacity_type": {
+                        "description": "Which seats of the session the booking counts against: `1` the regular seats, `2` the extra seats kept for make-up sessions.",
+                        "type": "integer"
+                    },
+                    "is_free_event": {
+                        "description": "`true` when the client attends this session as a free session, granted with a free-session credit. A free session counts whatever the status of the registration.",
+                        "type": "boolean"
+                    },
+                    "notification_sent": {
+                        "description": "`true` when the reminder of this session has been sent to the client for this booking.",
+                        "type": "boolean"
+                    },
+                    "created": {
+                        "type": "string",
+                        "nullable": false,
+                        "format": "date-time",
+                        "description": "When the record was created, `YYYY-MM-DD HH:MM:SS`."
+                    },
+                    "modified": {
+                        "type": "string",
+                        "nullable": false,
+                        "format": "date-time",
+                        "description": "When the record was last changed, `YYYY-MM-DD HH:MM:SS`. Filter on it with `modified_from` to read only what changed."
+                    },
+                    "attendance": {
+                        "type": "string",
+                        "nullable": false,
+                        "enum": [
+                            "going",
+                            "attended",
+                            "noshow",
+                            "canceled",
+                            "canceled_late",
+                            "waitlist",
+                            "hold",
+                            "ignore",
+                            "deleted"
+                        ],
+                        "description": "Status of the booking: `going` (expected to attend), `attended`, `noshow` (did not attend), `canceled` (the booking of this session was cancelled), `canceled_late` (deprecated, no longer recorded), `waitlist` (waiting for a place on this session), `hold` (a place held for the client). `ignore` and `deleted` mark records that are no longer bookings; they are returned only when the `attendance` parameter asks for them."
+                    },
+                    "notification_sent_at": {
+                        "type": "string",
+                        "nullable": true,
+                        "format": "date-time",
+                        "description": "When the reminder was sent, `YYYY-MM-DD HH:MM:SS`; `null` when it has not been sent."
+                    },
+                    "cancellation_reason": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "Reason the client gave for cancelling this session, as a code such as `sickness`, `travel` or `notprovided` (no reason provided); `null` or empty when none."
+                    },
+                    "type": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "Kind of booking: `regular`, `make_up`, `free_event`, `additional_session` (a purchased extra session) or `waitlist` (a waiting-list booking). `null` on older records that are not classified; use `replacement_for`, `is_free_event` and `attendance` for them.",
+                        "enum": [
+                            "regular",
+                            "make_up",
+                            "free_event",
+                            "additional_session",
+                            "waitlist",
+                            null
+                        ]
+                    },
+                    "registration": {
+                        "$ref": "#/components/schemas/RegistrationDetail"
+                    },
+                    "event": {
+                        "$ref": "#/components/schemas/Session"
+                    }
+                },
+                "example": {
+                    "id": 240985,
+                    "event_id": 9012106,
+                    "company_id": 1,
+                    "registration_id": 68906,
+                    "credit_id": 0,
+                    "replacement_for": 0,
+                    "capacity_type": 1,
+                    "is_free_event": false,
+                    "notification_sent": false,
+                    "created": "2026-10-19 20:51:35",
+                    "modified": "2026-10-19 20:51:35",
+                    "attendance": "attended",
+                    "notification_sent_at": null,
+                    "cancellation_reason": null,
+                    "type": "regular",
+                    "registration": {
+                        "id": 68906,
+                        "company_id": 1,
+                        "course_id": 964,
+                        "schedule_id": 1014661,
+                        "user_id": 16358,
+                        "status": "registered",
+                        "created": "2026-09-09 14:59:01",
+                        "updated": "2026-11-23 17:07:39",
+                        "payment_status": "unpaid",
+                        "__users__full_name": "Jane Example",
+                        "__users__email": "jane.example@example.com",
+                        "__users__phone": "+421900000000",
+                        "__extra_fields__full_name": "Tom Example",
+                        "__courses__name": "Rhythm Rebels",
+                        "__calc__debt": -96,
+                        "__calc__paid": 0,
+                        "__calc__balance": -96,
+                        "__calc__customer_person_id": 27271,
+                        "__calc__remaining_events": 9,
+                        "cancellation_reason": null,
+                        "cancellation_category": null,
+                        "awaiting_payment_source": null
+                    },
+                    "event": {
+                        "id": 9012106,
+                        "company_id": 1,
+                        "course_id": 964,
+                        "schedule_id": 1014661,
+                        "trainer_id": 11031,
+                        "place_id": 16,
+                        "room_id": 1,
+                        "status": "scheduled",
+                        "date": "2026-10-20 13:43:00",
+                        "duration": 0,
+                        "billable": true,
+                        "__calc__event_number": 8,
+                        "__calc__event_trainer": "Alex Instructor",
+                        "__calc__event_place": "Example Studio, Main Hall, Bratislava",
+                        "__calc__attendance__going": 6,
+                        "__calc__attendance__attended": 5,
+                        "__calc__attendance__noshow": 1,
+                        "__calc__attendance__canceled": 1
                     }
                 }
             },
@@ -9686,7 +10120,8 @@
                         "description": "What `order_id` refers to. `course`: a registration. `product`: an order.",
                         "enum": [
                             "course",
-                            "product"
+                            "product",
+                            null
                         ]
                     },
                     "engine_return_code": {
@@ -9906,7 +10341,8 @@
                             "abra_flexi",
                             "fakturoid",
                             "zooza_invoice",
-                            "superfaktura"
+                            "superfaktura",
+                            null
                         ]
                     },
                     "engine_response": {
@@ -10025,7 +10461,8 @@
                             "extra_field_12",
                             "extra_field_13",
                             "extra_field_14",
-                            "extra_field_15"
+                            "extra_field_15",
+                            null
                         ]
                     },
                     "name": {
@@ -10233,7 +10670,8 @@
                         "enum": [
                             "none",
                             "radio",
-                            "checkbox"
+                            "checkbox",
+                            null
                         ]
                     },
                     "for": {
@@ -10243,7 +10681,8 @@
                         "enum": [
                             "registration",
                             "checkout",
-                            "feedback"
+                            "feedback",
+                            null
                         ]
                     },
                     "category": {
@@ -10256,7 +10695,8 @@
                             "terms",
                             "privacy",
                             "marketing",
-                            "media"
+                            "media",
+                            null
                         ]
                     },
                     "created": {
@@ -10277,7 +10717,8 @@
                         "description": "Where the agreement applies: `everyone` (always shown) or `course` (only for the programmes listed in `courses`).",
                         "enum": [
                             "everyone",
-                            "course"
+                            "course",
+                            null
                         ]
                     },
                     "sites": {
@@ -10347,7 +10788,8 @@
                         "enum": [
                             "active",
                             "inactive",
-                            "deleted"
+                            "deleted",
+                            null
                         ]
                     },
                     "subdivision": {
@@ -10392,7 +10834,8 @@
                         "enum": [
                             "unlinked",
                             "linked",
-                            "unverified"
+                            "unverified",
+                            null
                         ]
                     },
                     "google_location_resource": {
@@ -13606,7 +14049,15 @@
             "name": "view_conflict",
             "area": "Requests and validation",
             "description": "Returned when a saved view is updated with an expected version that is no longer current, because someone else changed it in the meantime. Nothing is written; reload the view and try again.",
-            "message": null,
+            "message": "Someone else changed this view in the meantime. Reload it and try again.",
+            "value": "none"
+        },
+        {
+            "code": "0372",
+            "name": "replacement_requires_active_registration",
+            "area": "Sessions and attendance",
+            "description": "Returned when a client tries to book a make-up session while they are not enrolled in any current or upcoming class of the company. Enrol in a class first.",
+            "message": "You can book a make-up session once you are enrolled in a current or upcoming class.",
             "value": "none"
         },
         {
