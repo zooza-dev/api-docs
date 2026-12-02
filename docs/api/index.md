@@ -74,7 +74,7 @@ Examples in these docs use the EU base URL. Use your company's region instead; `
 | Classes | [class](../concepts.md#class-group) (`schedules`) | List, create, update | [Classes](/api/reference#tag/classes) |
 | Sessions | [session](../concepts.md#session-lessoneventterm) (`events`) | List, read, create, update one or several | [Sessions](/api/reference#tag/sessions) |
 | Calendar | sessions by date | Read a calendar of sessions | [Calendar](/api/reference#tag/calendar) |
-| Attendance | attendance register | Read a session's register | [Attendance](/api/reference#tag/attendance) |
+| Attendance | attendance records, attendance register | List attendance records, read a session's register | [Attendance](/api/reference#tag/attendance) |
 | Registrations | registration | Search, read, update | [Registrations](/api/reference#tag/registrations) |
 | Extra fields | custom registration fields | Set and update values | [Extra fields](/api/reference#tag/extra-fields) |
 | Invoices | customer invoices | List, read, create, download | [Invoices](/api/reference#tag/invoices) |
