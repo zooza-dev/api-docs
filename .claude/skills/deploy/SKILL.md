@@ -1,6 +1,6 @@
 ---
 name: deploy
-description: "Deploy api-docs to staging (test) or production. Use when the user runs /deploy test or /deploy prod, or asks to deploy, ship, release or publish the docs to test/staging/prod. Works out what the deploy means from the current branch (merge feature into test, push test, dispatch the production workflow), gathers pre-flight notes (build, pinned api-v1 commit not yet released, access changes, spec promotion), shows the action plan for one confirmation, then runs it and watches the Cloudflare Pages build until the site serves the new version."
+description: "Deploy api-docs to staging (test) or production, and refresh the gateway when a production deploy changes the /v3 document. Use when the user runs /deploy test or /deploy prod, or asks to deploy, ship, release or publish the docs to test/staging/prod. Works out what the deploy means from the current branch (merge feature into test, push test, dispatch the production workflow), gathers pre-flight notes (build, pinned api-v1 commit not yet released, access changes, spec promotion), shows the action plan for one confirmation, then runs it and watches the Cloudflare Pages build until the site serves the new version."
 ---
 
 # /deploy — staging or production deploy for api-docs
@@ -30,6 +30,23 @@ on every push to a branch it watches. GitHub Actions builds nothing.
 - The gateway vendors `static/zooza_api_v3.json` at tags `v3-doc-YYYY.MM.DD-N`. `npm run api:tag` cuts
   one, from a clean `main` equal to `origin/main` only, so a tag can exist only **after** the prod
   workflow has run.
+
+### The gateway, when the document changes
+
+A prod deploy that changes `static/zooza_api_v3.json` also refreshes the gateway
+(`../zooza-api-gateway`, repo `zooza-dev/zooza-api-gateway`). A deploy that leaves the document alone
+never touches the gateway. `/deploy test` never does either: the gateway vendors at a tag, and tags are
+cut from `main` only.
+
+| Step | Mechanism |
+|---|---|
+| vendor | copy the tagged `static/zooza_api_v3.json` unchanged to the gateway's `docs/openapi/zooza_api_v3.json`, commit on its `main` as `Vendor api-docs <tag>`, push |
+| build | manual dispatch of `docker-image-prod.yml` ("Build production Docker Image") on the gateway's `main`. It builds `zooza-api-gateway:prod`, the one image every prod region runs (`prod/`, `asia/`, `uk/` in `../zooza-kubernetes`), and creates the gateway tag `release_<YYYY-MM-DD_HH-MM>` |
+| rollout | Flux restarts the pods a few minutes after the image push. A green run means **the image is built**, not that the pods serve it. Never run `kubectl rollout restart` |
+
+The file ships inside the image and is read only when the pod's `V3_DOCUMENT_PATH` points at it. That
+variable is set in `../zooza-kubernetes/<region>/zooza-api-gateway.yaml`. While it is absent, the pods run
+on the gateway's own `config/access.yaml` and the rollout changes nothing the gateway serves or enforces.
 
 ## Step 1: Read the state (read-only, run in parallel)
 
@@ -155,6 +172,40 @@ that repo's `origin/main`. Not there → **note**.
 - The range changes `static/zooza_api_v3.json` (prod only) → add the action "cut and push a
   `v3-doc-*` tag" to the plan in Step 4, unless the args say `no tag`.
 
+### 3d-2. Gateway — only when the range changes `static/zooza_api_v3.json`, prod only
+
+Check with `git diff --quiet <range> -- static/zooza_api_v3.json`. No change → skip this whole section and
+say in the plan "document unchanged, gateway not touched". The args `no gateway` or `no tag` skip it too
+(no tag means nothing to vendor).
+
+Otherwise add the gateway actions to the plan in Step 4 and run these read-only checks:
+
+```bash
+G=../zooza-api-gateway
+git -C $G fetch origin --tags -q
+git -C $G branch --show-current                         # must be main
+git -C $G status --porcelain                            # must be empty
+git -C $G rev-list --left-right --count origin/main...main   # must be 0 0
+git -C $G tag -l 'release_*' --sort=-creatordate | head -1   # last gateway prod release
+git -C $G log --first-parent --oneline <last release>..origin/main
+grep -n V3_DOCUMENT_PATH ../zooza-kubernetes/{prod,asia,uk}/zooza-api-gateway.yaml
+```
+
+- The gateway checkout is not on a clean `main` equal to `origin/main` → **blocker for the gateway
+  actions only**. The docs deploy goes ahead; the gateway is left for the user. Never stash or switch
+  branches there.
+- Commits on the gateway's `main` since its last release → **note**, listed: the image build ships them
+  too, not only the vendored document.
+- The range changes `x-zooza-access` on any operation, the operation list, `x-zooza-groups`,
+  `x-zooza-tiers` or `x-zooza-access-defaults` → **note**, shown prominently: this rollout changes what
+  partner keys may call or what it costs. Compare the two documents with `node`, not by eye.
+- `V3_DOCUMENT_PATH` is in no prod region's manifest → **note**: "the pods do not read the vendored
+  document yet; the rollout refreshes the copy in the image and nothing else". Offer to skip the image
+  build and only vendor.
+- The pin blocker from 3c covers the gateway too: an unreleased api-v1 commit means the gateway would
+  serve a document ahead of the API.
+- `../zooza-api-gateway` is missing → **note**, and the gateway actions are left out.
+
 ### 3e. Spec status (P1 only, P2/P3 if the range carries spec ids) — decision
 
 Find the spec(s) behind the range:
@@ -198,9 +249,12 @@ Actions
  4. gh workflow run deploy-production.yml --ref main; watch the run, then the Cloudflare build of main
  5. Check https://docs.zooza.online serves the new document
  6. Cut and push tag v3-doc-2026.11.30-1 from main
+ 7. Gateway: vendor the document at that tag, run its tests, commit and push its main
+ 8. Gateway: gh workflow run docker-image-prod.yml --ref main; watch until the image is built
 
 Blockers: none
 Notes
+ • Gateway: access unchanged (31 operations, same groups and costs); nothing else waiting on its main
  • Subset pinned to api-v1 21cee4452, first released in release_2026-11-30_18-40
  • Build: OK, 9 expected broken-anchor warnings
  • Also ships 2 commits already on origin/test from feature-lead-capture
@@ -259,14 +313,43 @@ pushed and what isn't.
   git checkout <branch the user started on>
   ```
   If `api:tag` refuses, report its message and leave the tag out. The deploy itself is still done.
+- **Gateway (prod, when planned in 3d-2):** only after the tag is pushed. Check its tree is still a clean
+  `main` equal to `origin/main` first.
+  ```bash
+  G=../zooza-api-gateway
+  git show <tag>:static/zooza_api_v3.json > $G/docs/openapi/zooza_api_v3.json
+  git -C $G diff --quiet -- docs/openapi/zooza_api_v3.json && echo "already vendored"
+  (cd $G && npm test)
+  git -C $G add docs/openapi/zooza_api_v3.json
+  git -C $G commit -m "Vendor api-docs <tag>"
+  git -C $G push origin main
+  ```
+  - Take the file from the **tag**, never from the working tree.
+  - "Already vendored" → make no commit. Build the image only if the gateway's `main` is ahead of its
+    last release; otherwise say the gateway is up to date and stop there.
+  - `npm test` fails → `git -C $G checkout -- docs/openapi/zooza_api_v3.json`, stop the gateway actions
+    and show the failing tests. A document the gateway's own tests refuse would stop the pod at start.
+  - Then build and watch, in the background:
+    ```bash
+    gh workflow run docker-image-prod.yml --ref main -R zooza-dev/zooza-api-gateway
+    sleep 5
+    gh run list -R zooza-dev/zooza-api-gateway --workflow docker-image-prod.yml --branch main -L 1 --json databaseId,headSha
+    gh run watch <id> -R zooza-dev/zooza-api-gateway --exit-status --interval 15
+    ```
+    The run's `headSha` must equal the gateway's `origin/main`.
+  - When the pods read the vendored document, verify after the rollout: the document at
+    `https://api.zooza.app/v3/openapi.json` matches the tagged file apart from `servers`. Retry for a few minutes.
+    When they don't read it yet, there is nothing to verify; say so.
+  - A failure here never undoes the docs deploy. Report the gateway as not refreshed and why.
 
 ## Step 6: Report
 
 When the build finishes:
 - On success: what is live and where (the URL), the commit, the Cloudflare build link, and the
-  `v3-doc-*` tag if one was pushed. Then **list the notes again** that still need a hand: the gateway
-  vendoring the new tag, an api-v1 commit that isn't released yet (staging), examples waiting to be
-  re-recorded.
+  `v3-doc-*` tag if one was pushed. For the gateway: the vendoring commit, the run URL, the new
+  `release_*` tag, and that Flux rolls the pods a few minutes later — or that it was not touched because
+  the document did not change. Then **list the notes again** that still need a hand: a gateway step that
+  was skipped or failed, an api-v1 commit that isn't released yet, examples waiting to be re-recorded.
 - On failure: which step failed. For the workflow, `gh run view <id> --log-failed | tail -40`. For a
   Cloudflare build, the check run's `details_url` and its `output.summary`
   (`gh api repos/zooza-dev/api-docs/commits/<sha>/check-runs`). Say what has already been merged or
