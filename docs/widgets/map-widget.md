@@ -152,6 +152,24 @@ You can download the default css from this URL:
 
 These options are set per page, in a `window.ZOOZA.widgets.map` block placed before the loader. See [Setting options from JavaScript](./embed-methods.md#setting-options-from-javascript) for how the `widgets` namespace works.
 
+### `lang`
+
+_Type: String (BCP 47 locale code)_
+
+The language of the map, as one of the [supported languages](../enums.md#supported-languages). It replaces the [Language](#language) setting for this page. It can also be set in the page URL as `?lang=` or on the placeholder as `data-zooza-lang`. Without any of these, the language of your page (`<html lang>`) is used, then the Language setting.
+
+```html
+<script>
+window.ZOOZA = {
+    widgets: {
+        map: {
+            lang: 'en-EN'
+        }
+    }
+};
+</script>
+```
+
 ### `map_view`
 
 _Type: Object — `{ center: { lat, lng }, zoom }`_

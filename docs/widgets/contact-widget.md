@@ -313,6 +313,21 @@ The language the form is displayed in is also sent with the enquiry, so the auto
 ```
 
   </TabItem>
+  <TabItem value="js" label="JavaScript">
+
+```javascript
+<script>
+    window.ZOOZA = {
+        widgets: {
+            contact: {
+                lang: 'en-EN'
+            }
+        }
+    }
+</script>
+```
+
+  </TabItem>
   <TabItem value="url" label="URL Query">
 
 ```plaintext

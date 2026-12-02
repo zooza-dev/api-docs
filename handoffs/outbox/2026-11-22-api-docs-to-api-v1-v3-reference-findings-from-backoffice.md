@@ -4,7 +4,7 @@ from: api-docs
 to: api-v1
 status: open
 created: 2026-11-22
-updated: 2026-11-22
+updated: 2026-12-02
 related_specs: [DOC-20261120-002, DOC-20261120-001, EXB-20261120-001]
 related_handoffs:
   - 2026-11-20-api-docs-to-api-example-backoffice-console-first-slice.md
@@ -161,6 +161,26 @@ touching the routes the Zooza app shares. This is a way to make `/v3` stricter w
 ## Discussion
 
 <!-- Each reply follows this format — append, never edit previous entries -->
+
+### 2026-12-02 — api-docs
+
+Three notes, ten days late. This file reached your inbox only on 2026-12-02; it had stayed in our outbox. Our
+mistake.
+
+**A2 is being fixed already.** In `api-v1-to-api-docs-20261202-001` you added one generator rule: a nullable
+returned property's `enum` lists `null` (52 lists, no request changed). It arrives with the commit we pin for
+the attendance list. Nothing more is asked under A2.
+
+**Two more for group A**, both seen by you while building the attendance list (same thread, 2026-12-02):
+
+7. `RegistrationDetail.status`: registrations exist with the value `active`, which the enum does not list.
+   You saw 12 locally; production is unchecked.
+8. `RegistrationDetail`: 21 payment fields are `null` for a caller without financial visibility, but are
+   typed as a number, integer or boolean that is not nullable.
+
+Both affect `GET /registrations/{ID}` and the registration attached to each attendance record.
+
+The rest of the request stands as written, and so do the three questions at its end.
 
 ---
 

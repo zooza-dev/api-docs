@@ -225,6 +225,48 @@ See [Parent zone designs](/examples/parent-zone) for three complete styling exam
 
 ## Initialisation options
 
+### `lang`
+
+_Type: String (BCP 47 locale code)_
+
+The language of the profile is defined by your Zooza account. You can override it by setting `lang` to one of the [supported languages](../enums.md#supported-languages).
+
+<Tabs groupId="config-surface">
+  <TabItem value="url" label="URL Query">
+
+```plaintext
+https://sample-site.com/profile?lang=LANGUAGE_CODE
+```
+
+  </TabItem>
+  <TabItem value="data" label="Data attribute">
+
+```html
+<div data-zooza-widget='profile'
+     data-zooza-id='YOUR_API_KEY'
+     data-zooza-lang='en-EN'></div>
+```
+
+  </TabItem>
+  <TabItem value="js" label="JavaScript">
+
+```javascript
+<script>
+    window.ZOOZA = {
+        widgets: {
+            profile: {
+                lang: 'en-EN'
+            }
+        }
+    }
+</script>
+```
+
+  </TabItem>
+</Tabs>
+
+The profile picks its language in the same order as the registration form. See [How display language is determined](./registration-widget.md#lang).
+
 ### `translations`
 
 _Type: Object_
