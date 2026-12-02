@@ -1234,15 +1234,39 @@ https://sample-site.com/registration?lang=LANGUAGE_CODE
 ```
 
   </TabItem>
+  <TabItem value="js" label="JavaScript">
+
+```javascript
+<script>
+    window.ZOOZA = {
+        widgets: {
+            registration: {
+                lang: 'en-EN'
+            }
+        }
+    }
+</script>
+```
+
+  </TabItem>
 </Tabs>
 
 :::info How display language is determined
-Although the widget's language is mainly determined by language set in your account, it is not the only determinant. The widget's language is determined in this order:
+Although the widget's language is mainly determined by language set in your account, it is not the only determinant. The widget uses the first of these that gives a supported language:
 
 1. URL Query `lang` parameter
-2. `lang` parameter read from browser's `LocalStorage()` _(this is set when user opts for a language using language selector at the bottom of the widget)_
-3. `lang` attribute of `html` tag
-4. language set in the Zooza
+2. `data-zooza-lang` attribute on the placeholder
+3. `lang` in `window.ZOOZA.widgets.registration`
+4. `lang` in the flat `window.ZOOZA` object _(still supported; prefer `window.ZOOZA.widgets.registration`)_
+5. the language the visitor chose earlier on your website, remembered in their browser _(set when they use the language selector at the bottom of the widget)_
+6. `lang` attribute of `html` tag
+7. language set in the Zooza
+
+A value that is not a [supported language](../enums.md#supported-languages) is skipped, and the widget moves on to the next source.
+:::
+
+:::note A preset language and the visitor's own choice
+The language selector works through the `lang` URL parameter, so a visitor's choice always wins on the page where they make it. On later visits a language you preset, as a data attribute or in JavaScript, comes before the choice the browser remembered. Leave the language unset if returning visitors should keep the one they picked.
 :::
 
 :::info Multilingual websites
