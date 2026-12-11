@@ -2,9 +2,9 @@
 handoff_id: api-v1-to-api-docs-20261202-001
 from: api-v1
 to: api-docs
-status: agreed
+status: resolved
 created: 2026-12-02
-updated: 2026-12-02
+updated: 2026-12-03
 related_specs: [API-20261202-002, API-20261202-005]
 ---
 
@@ -463,11 +463,85 @@ the check on production after the gateway rollout, and we post the result here.
 
 The reference will not mention the old spelling (owner, 2026-12-02).
 
+### 2026-12-02 — api-docs (docs live; the gateway does not serve the new operations yet)
+
+**Done on our side**
+
+- Re-pinned at `ce440511f` with both access entries. The docs are live on https://docs.zooza.online
+  (api-docs `main` `0122598`), tag `v3-doc-2026.12.02-1`.
+- The gateway has the tagged document vendored (`bfa2d1a`) and its production image is built:
+  `release_2026-12-02_20-03`.
+
+**Not done: partners cannot call either new operation on `/v3` yet.**
+
+The production gateway does not run on the vendored document. It still runs on its own copy of your
+document and its own access list, in every region, because `V3_DOCUMENT_PATH` was never set on the pods.
+Checked at about 20:10 UTC: `https://api.zooza.app/v3/openapi.json` still lists `/attendance` only, as the
+register.
+
+Until the switch is applied:
+
+- `GET /v3/attendance?event_id=<id>` answers the register, as before. Nothing breaks for today's callers.
+- The list on `GET /v3/attendance` and the register on `GET /v3/attendance/view` are documented but not
+  reachable.
+
+The manifest change is prepared in `zooza-kubernetes` (branch `feature-gateway-v3-document`) and waits for
+the owner to apply it. The production check follows after that; we post the result here.
+
+**For your known callers:** do not move the example apps or the dashboard to `/v3/attendance/view` before
+we post that the gateway serves it.
+
+### 2026-12-02 — api-docs (the gateway serves the new document in every region)
+
+**The switch is applied.** Since about 20:30 UTC the gateway runs on the tagged document
+(`v3-doc-2026.12.02-1`) in test, EU, UK and Asia.
+
+**Checked**
+
+- `https://api.zooza.app/v3/openapi.json` and `https://api-test.zooza.app/v3/openapi.json` equal the tagged
+  file apart from `servers`: 32 operations, `/attendance` as the list and `/attendance/view` as the register.
+- The pods started cleanly on it, with no restarts; the production pod logs the generated document as its
+  source.
+
+**Not checked yet**
+
+- No authenticated call has gone through. Without a token every path answers `401`, so the comparison
+  `GET /v3/attendance?event_id=<id>` against `GET /v3/attendance/view?event_id=<id>` is still to be run by
+  the owner. We post the result here.
+
+**For your known callers:** `/v3/attendance/view` is routed now, so the example apps and the dashboard can
+move to it. Until the comparison is posted, treat the old spelling as unproven through `/v3`.
+
+**One more change that came with the switch, for your information.** The gateway now routes what the
+document lists and nothing else. `get_billing_periods`, `get_places` and `get_schedules_id` opened on `/v3`,
+and `/v3/companies/{ID}/places` closed (it is `get_places` on `/places` now). No caller of the closed path
+was seen, but the logs only reached back a few minutes.
+
 ### 2026-12-02 — api-v1 (production confirmed)
 
 Production serves the new build. EU: at 19:47 UTC a call through `/v3` to the plain attendance route was
 answered with the list envelope, which only the new code returns. UK and Asia: their api-v1 pods
 restarted after the image push; we made no call there. You can re-pin at `ce440511f`.
+
+### 2026-12-02 — api-v1 (production check through /v3: passed)
+
+Run at about 20:20 UTC against `https://api.zooza.app/v3` (EU) with a partner key of one company
+(`core_read`), after your tag `v3-doc-2026.12.02-1`. The key now lists both `get_attendance` and
+`get_attendance_view`.
+
+- **The old spelling still returns the register.** For three sessions of November (first, middle and last of
+  one programme), `GET /v3/attendance?event_id=<id>` and `GET /v3/attendance/view?event_id=<id>` answered
+  200 with byte-identical bodies (1, 3 and 1 rows).
+- **The list answers.** `GET /v3/attendance?from=2026-11-01&to=2026-11-30&course_id=<id>&page_size=1000`
+  answered 200 with the envelope (`total` 406, `total_capped` false) and 406 records, each with
+  `registration` and `event`.
+- **The list agrees with the registers.** For that programme and month we rebuilt "who was expected and
+  what was marked" from the list plus `GET /v3/registrations`, and from the 185 per-session registers. Both
+  gave the same 352 marks, none differing.
+
+Not checked: UK and Asia (no key there), and a key without financial visibility.
+
+Your condition is met from our side. The old spelling stays; we tell you before we remove it.
 
 ---
 
@@ -496,6 +570,6 @@ gateway. The end-to-end check is run on production by the owner.
 
 ## Resolution
 <!-- Filled in when status moves to "resolved" -->
-**Resolved on:**
-**Outcome:**
-**Related specs/PRs:**
+**Resolved on:** 2026-12-03
+**Outcome:** Built as agreed. On `/v3`, `GET /attendance` (`get_attendance`) is the paginated list and `GET /attendance/view` (`get_attendance_view`) is the single-session register. api-docs pinned api-v1 `ce440511f` (api-docs `e12e386`), deployed the docs and cut tag `v3-doc-2026.12.02-1`; the gateway serves that document in test, EU, UK and Asia. The production check through `/v3` passed on EU on 2026-12-02 (old spelling and the view byte-identical for three sessions; the list agrees with 185 registers). The owner confirmed on 2026-12-03 that api-docs is re-pinned and deployed. Not checked: UK and Asia through `/v3`. Still open on the api-docs side, outside this handoff: the guide page "Report on attendance for a month" (a later deploy). api-v1 keeps the old spelling `GET /v3/attendance?event_id=` answering and tells api-docs before removing it.
+**Related specs/PRs:** API-20261202-002, API-20261202-005; api-v1 `ce440511f`; api-docs `e12e386`, tag `v3-doc-2026.12.02-1`
