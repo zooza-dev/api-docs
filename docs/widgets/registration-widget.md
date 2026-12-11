@@ -2006,6 +2006,153 @@ window.ZOOZA = {
 The select control for blocks is different from courses and classes. The widget looks for an **`a.zooza_button`** inside your content and uses it as the select/deselect control. If there is none, it appends the default **Choose** button, but only for blocks that can be selected: blocks with `capacity_left > 0`, or with an `earliest_available_date`. Full blocks with no upcoming place get no button, the same as the default tile.
 :::
 
+### `render_success_screen`
+
+Replaces the content of the widget's success ("thank you") screens with your own. This is the last thing the customer sees after a successful registration or payment, before they go on to their customer profile. One function handles every success screen: check `args.screen`, customise the screens you care about and return nothing for the rest.
+
+```javascript
+window.ZOOZA = {
+    widgets: {
+        registration: {
+            callback: {
+                render_success_screen: ( args ) => {
+                    if ( args.screen !== 'payment_completed' ) {
+                        return; // every other screen stays default
+                    }
+                    return '<h2>Thanks, see you soon!</h2>';
+                },
+            },
+        }
+    }
+};
+```
+
+#### Screens
+
+The callback is called once each time one of these screens renders, and only for the success variant of the screen.
+
+| `screen` | When the customer sees it |
+|---|---|
+| `registration_confirmed` | The registration is confirmed: through the email confirmation link, instantly after submitting the form, or after entering the PIN. |
+| `open_registration_confirmed` | The customer registered for an open (pay-as-you-go) course and the widget shows a screen, because there is something left to pay or a review prompt. |
+| `payment_completed` | The customer is back from the card payment and the payment succeeded. |
+| `waitlist_accepted` | The customer accepted a waitlist place through the email link. |
+| `cancelled_from_session` | The customer cancelled their attendance at a session through the email link. |
+| `notifications_unsubscribed` | The customer turned off notifications or upcoming-session emails through the email link. |
+
+The callback is **not** called for:
+
+- error variants: a failed payment, a registration error, a waitlist place that is already gone, and so on,
+- the "check your email" / "enter the PIN" step,
+- an open-course registration that goes straight on to choosing sessions without showing a screen.
+
+#### Params
+
+The callback receives one object. It has the same shape on every screen: a field that a screen cannot provide is `null`, never missing. Fields outside this list are internal and may change.
+
+| Field | Description |
+|---|---|
+| `screen` | One of the [screen values](#screens). |
+| `registration_id` | The registration, where known. |
+| `course` | The selected course, where known. Same stable shape as the `course` arg in [`render_course_tile`](#render_course_tile). |
+| `schedule` | The selected class, where known. Same stable members as the `schedule` arg in [`render_schedule_tile`](#render_schedule_tile). |
+| `company_name` | The company's name. |
+| `qr_code` | HTML of the payment QR code and payment instructions, if there is something left to pay. |
+| `review_url` | The link of the review prompt, if the review prompt applies. |
+| `urls` | `{ profile, book_sessions, calendar }`: the links the default buttons would use. Each is `null` when the default screen would not show that button. |
+| `default` | The default message elements (jQuery), to wrap or reuse in body mode. |
+| `locale` | The widget locale, for example `sk-SK`. |
+
+What each screen can fill in, so you don't rely on a field that is always `null` there:
+
+| `screen` | Available |
+|---|---|
+| `registration_confirmed` | `registration_id` after the email link and the PIN, `null` after instant confirmation. `course` and `schedule` when the customer chose them in the same visit (instant confirmation, PIN), `null` after the email link. `qr_code` and `review_url` when they apply. `urls.profile` when a profile page is configured. |
+| `open_registration_confirmed` | `registration_id` and `urls.profile`. `urls.book_sessions` and `urls.calendar` when those booking options are offered. `qr_code` and `review_url` when they apply. |
+| `payment_completed` | Mostly only `urls.profile`: the return from the card payment is a fresh page load. `registration_id` only for an open-course registration made in the same visit. |
+| `waitlist_accepted`, `notifications_unsubscribed` | Only `urls.profile`, when a profile page is configured. |
+| `cancelled_from_session` | `registration_id`, plus `urls.profile` when a profile page is configured. |
+
+#### Return
+
+| You return | What the customer sees |
+|---|---|
+| Nothing, `null`, `''` or any other value not listed below | The default screen, unchanged. |
+| A `string`, DOM `Node` or jQuery object (**body mode**) | Your content replaces the heading, sub-heading and thank-you text. The widget still renders its buttons (go to profile, book sessions, calendar), the payment instructions and QR code, and the review prompt. |
+| `{ mode: 'full', content: … }`, where `content` is a string, DOM `Node` or jQuery object (**full mode**) | Your content replaces the entire screen, buttons and payment instructions included. The params contain everything you need to rebuild those parts (`urls`, `qr_code`, `review_url`). |
+
+Your content is wrapped in `<div class="zooza_success_custom zooza_success_custom_{screen}">`, for example `zooza_success_custom_payment_completed`, which you can target in your CSS.
+
+:::info The customer is never stuck
+- In full mode, if your content contains no link at all, the widget appends its default primary button (go to profile, or book sessions after an open-course registration) when that link is available.
+- If the callback throws, the error is logged to the browser console and the default screen renders.
+- Tracking does not depend on the callback: all [analytics and conversion events](#analytics) fire exactly as they do without it, whatever the callback returns.
+:::
+
+##### Body mode — your own message, the widget's buttons
+
+The default buttons, payment instructions and review prompt stay. Only the message changes, per screen.
+
+```javascript
+window.ZOOZA = {
+    widgets: {
+        registration: {
+            callback: {
+                render_success_screen: ( args ) => {
+                    const course = args.course ? args.course.name : 'your course';
+
+                    switch ( args.screen ) {
+                        case 'registration_confirmed':
+                            return `<h2>Welcome to ${ course }!</h2>
+                                    <p>We've sent the details to your email.</p>`;
+                        case 'payment_completed':
+                            return '<h2>Payment received, thank you!</h2>';
+                        default:
+                            return; // the other screens stay default
+                    }
+                },
+            },
+        }
+    }
+};
+```
+
+##### Full mode — the whole screen is yours
+
+The widget renders nothing of its own, so rebuild what you need from the params. Show `qr_code` when it is set, so a customer with something left to pay still gets the payment instructions.
+
+```javascript
+window.ZOOZA = {
+    widgets: {
+        registration: {
+            callback: {
+                render_success_screen: ( args ) => {
+                    if ( args.screen !== 'registration_confirmed' ) {
+                        return;
+                    }
+
+                    const profile = args.urls.profile
+                        ? `<a class="my-button" href="${ args.urls.profile }">Go to your profile</a>`
+                        : '';
+
+                    return {
+                        mode: 'full',
+                        content: `
+                            <div class="my-thank-you">
+                                <h2>You're in!</h2>
+                                <p>Thanks for registering with ${ args.company_name }.</p>
+                                ${ args.qr_code || '' }
+                                ${ profile }
+                            </div>
+                        `,
+                    };
+                },
+            },
+        }
+    }
+};
+```
+
 ## Data model
 
 Registration widget exposes its model within `document.ZOOZA.model` property. This allows you to override some logical steps decided by the application.
