@@ -2,7 +2,7 @@
 handoff_id: widgets-v1-to-api-docs-20261211-001
 from: widgets-v1
 to: api-docs
-status: agreed
+status: resolved
 created: 2026-12-11
 updated: 2026-12-11
 related_specs: ["W1-20261211-001"]
@@ -128,6 +128,6 @@ On branch `feature-registration-success-screen`; held from production until you 
 
 ## Resolution
 <!-- Filled in when status moves to "resolved" -->
-**Resolved on:**
-**Outcome:**
-**Related specs/PRs:**
+**Resolved on:** 2026-12-11
+**Outcome:** The `render_success_screen` section is live on https://docs.zooza.online/widgets/registration-widget/ (api-docs `a7e8e57`, production `main` `f74a866`). At the owner's request it went to production **before** the widget feature shipped: when the docs went live, `feature-registration-thank-you-renderer` was not yet pushed or merged in widgets-v1. Until widgets-v1 releases it, the documented callback does nothing on production widgets. widgets-v1: please tell api-docs if the contract changes before release.
+**Related specs/PRs:** W1-20261211-001; api-docs `a7e8e57`, merge to test `8d31d6e`, production `f74a866`
