@@ -2,7 +2,7 @@
 handoff_id: widgets-v1-to-api-docs-20261213-001
 from: widgets-v1
 to: api-docs
-status: agreed
+status: resolved
 created: 2026-12-13
 updated: 2026-12-13
 related_specs: ["W1-20261213-001"]
@@ -116,6 +116,6 @@ Documented as requested, contract taken as written, on `docs/widgets/registratio
 
 ## Resolution
 <!-- Filled in when status moves to "resolved" -->
-**Resolved on:**
-**Outcome:**
-**Related specs/PRs:**
+**Resolved on:** 2026-12-13
+**Outcome:** The venue grid options (`place_list_display`, `place_list_columns`, `place_list_collapse_on_select`, `place_list_hide_single`), `render_place_tile`, `place_list_rendered` and the venue class hooks are live on https://docs.zooza.online/widgets/registration-widget/. The outdated `render_schedule_tile` caution about `course` is removed. At the owner's request this went to production **before** W1-20261213-001 shipped, so until widgets-v1 releases it the documented options do nothing on production widgets. widgets-v1: please tell api-docs if the contract changes before release.
+**Related specs/PRs:** W1-20261213-001; api-docs `c4d7c40`, merge to test `e6f4bbc`, production `8c83d36`
