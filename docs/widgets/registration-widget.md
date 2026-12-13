@@ -308,12 +308,14 @@ From JavaScript, set options under `window.ZOOZA.widgets.registration` in a `<sc
 
 Some older options are still set through `document.zooza`. They are marked as such and keep working.
 
-:::info Customising the course and schedule lists
+:::info Customising the course, venue and schedule lists
 The widget gives you three ways to control how courses and classes appear:
 
 1. **Admin Settings (with per-page override)** — [Course list display](#course-list-display) and [Course grid columns](#course-grid-columns). Tenant-wide defaults, also overridable per page via JavaScript / URL.
-2. **[`course_list_collapse_on_select`](#course_list_collapse_on_select) / [`schedule_list_collapse_on_select`](#schedule_list_collapse_on_select)** — JS or URL-query flags for keeping all tiles visible after a selection.
-3. **[`render_course_tile`](#render_course_tile) / [`render_schedule_tile`](#render_schedule_tile) callbacks** — return the inside of a single tile; the widget keeps owning the shell, click delegation, and collapse behaviour.
+2. **[`course_list_collapse_on_select`](#course_list_collapse_on_select) / [`schedule_list_collapse_on_select`](#schedule_list_collapse_on_select) / [`place_list_collapse_on_select`](#place_list_collapse_on_select)** — JS or URL-query flags for keeping all tiles visible after a selection.
+3. **[`render_course_tile`](#render_course_tile) / [`render_place_tile`](#render_place_tile) / [`render_schedule_tile`](#render_schedule_tile) callbacks** — return the inside of a single tile; the widget keeps owning the shell, click delegation, and collapse behaviour.
+
+The venue step has no admin setting: show it as tiles with [`place_list_display`](#place_list_display) and [`place_list_columns`](#place_list_columns), or hide it for single-venue courses with [`place_list_hide_single`](#place_list_hide_single).
 
 Callbacks always win over admin settings — registering `render_course_tile` forces grid mode even if **Course list display** is set to **Dropdown**.
 :::
@@ -855,6 +857,219 @@ By default, after the customer picks a class from the schedule list, the other c
 
   </TabItem>
 </Tabs>
+
+### `place_list_display`
+
+_Type: String_
+
+Shows the venue step as a dropdown or as a grid of tiles, the same choice [Course list display](#course-list-display) gives for courses. In grid mode each venue gets a tile with a Select button. The tiles are the venues the dropdown would offer, in the same order: one tile per venue when the "merge rooms" widget setting groups rooms under their venue, otherwise one tile per venue and room. A venue preselected with [`place_id`](#place_id) shows as the selected tile.
+
+There is no admin setting for this option; set it per page.
+
+| Value | Description | Example Value |
+|---|---|---|
+| `'select'` (Default) | The venue step is a dropdown. | _Dropdown_ |
+| `'grid'` | One tile per venue, each with a Select button. | _Venue tiles_ |
+
+<Tabs groupId="config-surface">
+  <TabItem value="js" label="JavaScript">
+
+```javascript
+<script>
+    window.ZOOZA = {
+        widgets: {
+            registration: {
+                place_list_display: 'grid'
+            }
+        }
+    }
+</script>
+```
+
+  </TabItem>
+  <TabItem value="url" label="URL Query">
+
+```plaintext
+?place_list_display=grid
+```
+
+  </TabItem>
+  <TabItem value="data" label="Data attribute">
+
+```html
+<div data-zooza-widget='registration'
+     data-zooza-id='YOUR_API_KEY'
+     data-zooza-place-list-display='grid'></div>
+```
+
+  </TabItem>
+</Tabs>
+
+Registering [`render_place_tile`](#render_place_tile) switches the venue step to grid mode even when this option is `'select'`.
+
+### `place_list_columns`
+
+_Type: Integer_
+
+The number of columns in the venue grid. Only applies when [`place_list_display`](#place_list_display) is `'grid'` (or [`render_place_tile`](#render_place_tile) is registered); in dropdown mode it is ignored.
+
+| Value | Description | Example Value |
+|---|---|---|
+| `1` (Default) | Single column, a vertical list of tiles. | _Stacked tiles_ |
+| `2` | Two columns. | _2 × N grid_ |
+| `3` | Three columns. | _3 × N grid_ |
+| `4` | Four columns. | _4 × N grid_ |
+
+Any other value falls back to `1`.
+
+<Tabs groupId="config-surface">
+  <TabItem value="js" label="JavaScript">
+
+```javascript
+<script>
+    window.ZOOZA = {
+        widgets: {
+            registration: {
+                place_list_display: 'grid',
+                place_list_columns: 2
+            }
+        }
+    }
+</script>
+```
+
+  </TabItem>
+  <TabItem value="url" label="URL Query">
+
+```plaintext
+?place_list_display=grid&place_list_columns=2
+```
+
+  </TabItem>
+  <TabItem value="data" label="Data attribute">
+
+```html
+<div data-zooza-widget='registration'
+     data-zooza-id='YOUR_API_KEY'
+     data-zooza-place-list-display='grid'
+     data-zooza-place-list-columns='2'></div>
+```
+
+  </TabItem>
+</Tabs>
+
+:::tip Styling the venue grid
+The venue step and its tiles carry these classes, so you can style them from your own stylesheet:
+
+| Class | Element |
+|---|---|
+| `zooza_schedules_places_section` | The venue step (always present, in dropdown and grid mode) |
+| `zooza_places_grid`, `zooza_places_grid_cols_1` … `zooza_places_grid_cols_4` | The grid and its column count |
+| `zooza_places_place` (with `data-place_id`) | One venue tile; gets the `selected` class when picked |
+| `zooza_places_place_name` | The venue name in the default tile |
+| `zooza_places_place_select` | The Select button |
+| `zooza_places_place_change` | The "choose another venue" link (collapse mode) |
+
+The CSS custom property `--zooza-places-grid-min` sets the minimum tile width:
+
+```css
+.zooza_places_grid {
+    --zooza-places-grid-min: 220px;
+}
+```
+:::
+
+### `place_list_collapse_on_select`
+
+_Type: Boolean_
+
+What happens to the other venue tiles after the customer picks one. Grid mode only; in dropdown mode it has no effect.
+
+| Value | Description | Example Value |
+|---|---|---|
+| `true` (Default) | The other tiles hide. The selected tile shows a "choose another venue" link that brings them back. | _Focused single-tile view_ |
+| `false` | All tiles stay visible; the chosen tile is highlighted with a `selected` class. | _Side-by-side comparison_ |
+
+<Tabs groupId="config-surface">
+  <TabItem value="js" label="JavaScript">
+
+```javascript
+<script>
+    window.ZOOZA = {
+        widgets: {
+            registration: {
+                place_list_collapse_on_select: false
+            }
+        }
+    }
+</script>
+```
+
+  </TabItem>
+  <TabItem value="url" label="URL Query">
+
+```plaintext
+?place_list_collapse_on_select=false
+```
+
+  </TabItem>
+  <TabItem value="data" label="Data attribute">
+
+```html
+<div data-zooza-widget='registration'
+     data-zooza-id='YOUR_API_KEY'
+     data-zooza-place-list-collapse-on-select='false'></div>
+```
+
+  </TabItem>
+</Tabs>
+
+### `place_list_hide_single`
+
+_Type: Boolean_
+
+Hides the venue step when the selected course has exactly one venue. That venue is still selected automatically and the classes show as usual, so the customer goes straight from the course to its classes. Works in dropdown and grid mode.
+
+| Value | Description | Example Value |
+|---|---|---|
+| `false` (Default) | The venue step is always shown, even with a single venue. | _Venue step visible_ |
+| `true` | With exactly one venue, the step is hidden and that venue is selected. | _Course → classes_ |
+
+<Tabs groupId="config-surface">
+  <TabItem value="js" label="JavaScript">
+
+```javascript
+<script>
+    window.ZOOZA = {
+        widgets: {
+            registration: {
+                place_list_hide_single: true
+            }
+        }
+    }
+</script>
+```
+
+  </TabItem>
+  <TabItem value="url" label="URL Query">
+
+```plaintext
+?place_list_hide_single=true
+```
+
+  </TabItem>
+  <TabItem value="data" label="Data attribute">
+
+```html
+<div data-zooza-widget='registration'
+     data-zooza-id='YOUR_API_KEY'
+     data-zooza-place-list-hide-single='true'></div>
+```
+
+  </TabItem>
+</Tabs>
+
+[`place_list_rendered`](#place_list_rendered) still fires when the step is hidden.
 
 ### `ps` (Payment schedule type)
 
@@ -1597,6 +1812,36 @@ window.ZOOZA = {
 };
 ```
 
+### `place_list_rendered`
+
+Fires once each time the venue step is built for a selected course, in dropdown and grid mode. It also fires when the course has only one venue, and when [`place_list_hide_single`](#place_list_hide_single) hides the step. Use it the way you use [`schedule_list_rendered`](#schedule_list_rendered): add your own content to the venue step, attach analytics, or read which venues are offered.
+
+#### Params
+
+The callback receives a single object argument with the following attributes:
+
+| Attribute | Description |
+|---|---|
+| `el` | The venue step (`.zooza_schedules_places_section`) as a **plain DOM `Element`**. |
+| `places` | The venues in display order. Each entry has the stable fields of the `place` argument of [`render_place_tile`](#render_place_tile). |
+| `course` | The selected course. Same stable shape as the `course` arg in [`render_course_tile`](#render_course_tile). |
+
+##### Minimal example — log the venues offered
+
+```javascript
+window.ZOOZA = {
+    widgets: {
+        registration: {
+            callback: {
+                place_list_rendered: ( { el, places, course } ) => {
+                    console.info( `"${ course.name }" is offered at ${ places.length } venue(s):`, places.map( ( p ) => p.name ) );
+                },
+            },
+        }
+    }
+};
+```
+
 ### `schedule_list_rendered`
 
 Fires immediately after the widget renders the schedule list and appends it to the DOM. Use this hook when you need to run your own DOM work over the rendered tile collection — adding badges or section separators, attaching analytics, observing visibility, anything that needs the tiles to already be on the page.
@@ -1887,6 +2132,57 @@ The widget delegates click on these classes — your tile content can include an
 If your tile content does not include `zooza_courses_course_select`, the widget auto-appends a default Select CTA so the customer can always advance.
 :::
 
+### `render_place_tile`
+
+Returns the HTML that goes **inside** a single venue tile, the same way [`render_course_tile`](#render_course_tile) does for courses. The widget keeps the `<div class="zooza_places_place" data-place_id="<id>">` wrapper, the grid layout, the Select button and the collapse behaviour ([`place_list_collapse_on_select`](#place_list_collapse_on_select)).
+
+Registering this callback switches the venue step to grid mode even when [`place_list_display`](#place_list_display) is `'select'`. The column count still comes from [`place_list_columns`](#place_list_columns).
+
+#### Params
+
+The callback receives `( place, course )`. `place` exposes the following stable fields. Anything else is internal and may change without notice.
+
+| Field | Type | Note |
+|---|---|---|
+| `id` | String | The venue's id as used in [`place_id`](#place_id): `"123_4"` (venue and room), or `"123"` when rooms are merged |
+| `place_id` | Number | Venue id |
+| `room_id` | Number \| null | Room id; `null` when rooms are merged |
+| `name` | String | The label the dropdown shows: venue and room, or the venue only when rooms are merged |
+| `place_name` | String | Venue name without the room |
+| `schedules` | Array | The classes the next step lists for this venue. Each entry has the same stable members as the `schedule` argument of [`render_schedule_tile`](#render_schedule_tile), so you can show e.g. "3 classes" or the weekdays on the tile. |
+
+`course` is the selected course, with the same stable fields as in [`render_course_tile`](#render_course_tile).
+
+The venue's address, GPS position, photos and description are not available to the callback.
+
+#### Return
+
+A `string`, DOM `Node`, or jQuery object, the same as [`render_course_tile`](#render_course_tile). Whatever you return is inserted into the tile wrapper.
+
+If the returned content has no element with class `zooza_places_place_select`, the widget adds its own Select button. If it has one, clicking it selects the venue; you don't write a click handler. If the callback throws, the error is logged to the console and the tile gets the default Select button.
+
+##### Example — a 2-column venue grid with class counts
+
+```javascript
+window.ZOOZA = {
+    widgets: {
+        registration: {
+            place_list_columns: 2,
+            callback: {
+                render_place_tile: ( place, course ) => `
+                    <h3>${ place.place_name }</h3>
+                    ${ place.room_id !== null ? `<p>${ place.name }</p>` : '' }
+                    <p>${ place.schedules.length } ${ place.schedules.length === 1 ? 'class' : 'classes' }</p>
+                    <button type="button" class="zooza_places_place_select">Book here</button>
+                `,
+            },
+        }
+    }
+};
+```
+
+`place_list_display` isn't set: registering the callback already turns on grid mode. Drop the `<button>` to get the widget's default Select button instead. For the classes you can style, see [Styling the venue grid](#place_list_columns).
+
 ### `render_schedule_tile`
 
 Mirror of [`render_course_tile`](#render_course_tile) for the schedule list. Returns the HTML that goes inside a single `<div class="zooza_schedules_schedule" data-schedule_id="<id>">` tile. The widget owns the wrapper, the grid layout, the Choose CTA, collapse-on-select, and the change affordance.
@@ -1960,10 +2256,6 @@ The widget delegates click on these classes — your tile content can include an
 | `zooza_schedules_schedule_change` | Change selected class (collapse mode only) |
 
 If your tile content does not include `zooza_schedules_schedule_select`, the widget auto-appends a default Choose CTA so the customer can always advance.
-:::
-
-:::caution The `course` argument
-The second argument, `course`, is not delivered reliably in every flow today. If you need the selected course, read it from [`document.ZOOZA.model.selected_course()`](#data-model) or capture it in [`schedule_list_rendered`](#schedule_list_rendered).
 :::
 
 ### `render_segment_tile`
