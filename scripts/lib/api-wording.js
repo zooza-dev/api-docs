@@ -22,6 +22,15 @@ const DOCUMENT_RULES = [...RULES, { name: 'promise of no limit', re: /\bunlimite
 // Lines that legitimately talk about the widget loader's own v1 namespace, e.g. window.ZOOZA.widgets.
 const LINE_ALLOW = [/widgets\/v1\//i, /\bwidgets v1\b/i];
 
+// A refund's `source` has the stored value `gateway` (refunded through the payment provider). It is data and
+// can't be renamed (handoff api-v1-to-api-docs-20261215-002). Only that field may say it: the enum value itself,
+// and the value in backticks in its description. Any other "gateway" in the same strings is still refused.
+const REFUND_SOURCE = /^\/components\/schemas\/(Refund|PaymentRefund)\/properties\/source\/(description|enum\/\d+)$/;
+function allowedData(pointer, text) {
+  if (!REFUND_SOURCE.test(pointer)) return text;
+  return text === 'gateway' ? '' : text.replace(/`gateway`/g, '');
+}
+
 function scanText(rel, text, findings, rules = RULES) {
   text.split('\n').forEach((line, i) => {
     if (LINE_ALLOW.some((re) => re.test(line))) return;
@@ -38,9 +47,10 @@ function scanText(rel, text, findings, rules = RULES) {
 /** Scans every string in an OpenAPI document. Example values are data, not wording, and are skipped. */
 function scanJson(rel, node, pointer, findings, rules = DOCUMENT_RULES) {
   if (typeof node === 'string') {
+    const text = allowedData(pointer, node);
     for (const rule of rules) {
       rule.re.lastIndex = 0;
-      const m = rule.re.exec(node);
+      const m = rule.re.exec(text);
       if (m) findings.push(`${rel} ${pointer || '/'}  ${rule.name}: "${m[0]}"`);
     }
   } else if (Array.isArray(node)) {
