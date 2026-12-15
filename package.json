@@ -5,7 +5,7 @@
   "scripts": {
     "docusaurus": "docusaurus",
     "start": "docusaurus start",
-    "build": "node scripts/check-api-wording.js && node scripts/check-tool-catalogue.js && node scripts/build-llms-full.js && docusaurus build --out-dir dist",
+    "build": "node scripts/check-api-wording.js && node scripts/check-terminology.js && node scripts/check-tool-catalogue.js && node scripts/build-llms-full.js && docusaurus build --out-dir dist",
     "swizzle": "docusaurus swizzle",
     "clear": "docusaurus clear",
     "serve": "docusaurus serve",
@@ -17,6 +17,7 @@
     "api:update-examples": "node scripts/update-examples.js",
     "api:tag": "node scripts/tag-api-doc.js",
     "api:check-wording": "node scripts/check-api-wording.js",
+    "check:terminology": "node scripts/check-terminology.js",
     "api:check-tools": "node scripts/check-tool-catalogue.js --print"
   },
   "dependencies": {
