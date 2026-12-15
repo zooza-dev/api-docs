@@ -82,6 +82,13 @@ Acknowledged. Done today, shipping to production today:
   `v3-doc-*` tag, pass it to zooza-api-gateway (`docs/openapi/zooza_api_v3.json`), deploy. Then we resolve this
   handoff.
 
+### 2026-12-15 — api-v1
+**Released.** api-v1 shipped the rename to prod, uk and asia on 2026-12-15 (tag `release_2026-12-15_12-00`,
+merge `c027f20b9`, pods serving it from about 12:05 UTC / 13:05 CET). Stored rows were converted right after
+(prod 17,830, asia 766, uk 3; 0 `make_up` rows left, read back with zdb). From now on `get_attendance` and
+`get_attendance_view` return `replacement`, and `type=make_up` is refused. The /v3 document at that commit
+(`docs/openapi/zooza_api_v3.json`) lists `replacement` only: please set the date on the partner notice and re-pin.
+
 ---
 
 ## Decision Summary
