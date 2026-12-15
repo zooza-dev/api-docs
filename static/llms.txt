@@ -60,7 +60,7 @@ need the widget API key shown in the Zooza admin under Team & Settings > Publish
 - [Errors](https://docs.zooza.online/api/errors/): Error bodies by status, the 422 validation list and its codes, the request-error envelope, retry guidance.
 - [Error codes](https://docs.zooza.online/api/error-codes/): Every four-digit 400 error code with its name, when it is returned and its English message.
 - [Keys and Security](https://docs.zooza.online/api/keys/): Creating, editing, rotating and revoking keys, when each change takes effect, and where to keep the secret.
-- [API changes](https://docs.zooza.online/api/changes/): Changes that need action on your side. Upcoming: the attendance `type` value `make_up` becomes `replacement`, with no transition period.
+- [API changes](https://docs.zooza.online/api/changes/): Changes that need action on your side. Since 15 December 2026 the attendance `type` value `make_up` is `replacement`, with no transition period.
 - [API Reference](https://docs.zooza.online/api/reference): Every operation, grouped by resource, with request and response schemas, cost and access group.
 - [OpenAPI document](https://api.zooza.app/v3/openapi.json): Machine-readable OpenAPI 3.0 reference (EU; UK: https://uk.api.zooza.app/v3/openapi.json, ASIA: https://asia.api.zooza.app/v3/openapi.json).
 - [Setup file for AI coding agents](https://docs.zooza.online/agent-setup.md): How a coding agent should authenticate, verify a key and handle writes when building a Zooza integration.
