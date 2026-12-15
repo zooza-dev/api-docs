@@ -3844,7 +3844,7 @@
                         "description": "Only records of these kinds of booking (see `type` on the record). Pipe-separate several. Older records without a kind are not matched.",
                         "schema": {
                             "type": "string",
-                            "pattern": "^(regular|make_up|free_event|additional_session|waitlist)(\\|(regular|make_up|free_event|additional_session|waitlist))*$"
+                            "pattern": "^(regular|replacement|free_event|additional_session|waitlist)(\\|(regular|replacement|free_event|additional_session|waitlist))*$"
                         }
                     },
                     {
@@ -10152,6 +10152,27 @@
                                         "type": "boolean",
                                         "description": "Limits client rescheduling to once per session. Rescheduling by instructors or administrators does not count."
                                     },
+                                    "reschedule_window_unit": {
+                                        "type": "string",
+                                        "enum": [
+                                            "days",
+                                            "months"
+                                        ],
+                                        "description": "How `reschedule_window_value` is counted when a client moves a session. `days` = the new date must be within that many days of the original date, earlier or later. `months` = any date from the start of that many months before the session's month to the end of that many months after it. Rescheduling by instructors or administrators is not limited. Default `days`."
+                                    },
+                                    "reschedule_window_value": {
+                                        "type": "integer",
+                                        "description": "Size of the reschedule window in `reschedule_window_unit`: 1 to 365 days, or 1 to 12 months. Default `30`."
+                                    },
+                                    "reschedule_max_days_ahead": {
+                                        "type": "integer",
+                                        "nullable": true,
+                                        "description": "How many days before a session a client may start rescheduling it, 0 to 730. `0` = only on the day of the session. `null` = no limit. Default `30`."
+                                    },
+                                    "enforce_reschedule_window_on_trainers": {
+                                        "type": "boolean",
+                                        "description": "When `true`, instructors, external instructors and receptionists must also stay within the reschedule window and `reschedule_max_days_ahead` when they move a session (approving a client's reschedule request, changing a session's date, or cancelling it with a replacement date). Owners, assistants and main instructors are never limited. Default `false`."
+                                    },
                                     "priority_registration_offset": {
                                         "type": "integer",
                                         "description": "Number of days before the billing period starts (or the class starts, when the period has no start date) when priority registration opens. Resolved for each class. `null` when not set."
@@ -12121,7 +12142,7 @@
                     "Invoices"
                 ],
                 "summary": "Create a customer invoice",
-                "description": "Issues an invoice for a registration (`order_type: course`, `order_id` = registration id) through the company's invoicing provider. Other order types are not invoiced. The invoice is queued and created shortly after; if one is already pending for the registration, that one is returned. Once its PDF exists the client is emailed it unless `notify_customer` is false.\n\nAccess group: `core_write` · Cost: 5 points.",
+                "description": "Issues an invoice for a registration (`order_type: course`, `order_id` = registration id) or a product order (`order_type: product`, `order_id` = order id) through the company's invoicing provider. Any other order type is refused with `wrong_parameters_sent`. The invoice is queued and created shortly after; if one is already pending for the registration or order, that one is returned. Once its PDF exists the client is emailed it unless `notify_customer` is false.\n\nAccess group: `core_write` · Cost: 5 points.",
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -12132,13 +12153,14 @@
                                     "order_type": {
                                         "type": "string",
                                         "enum": [
-                                            "course"
+                                            "course",
+                                            "product"
                                         ],
-                                        "description": "Only `course` (registration invoices) creates an invoice."
+                                        "description": "`course` invoices a registration, `product` a product order."
                                     },
                                     "order_id": {
                                         "type": "integer",
-                                        "description": "The registration to invoice. Required."
+                                        "description": "The registration (`course`) or order (`product`) to invoice. Required."
                                     },
                                     "options": {
                                         "type": "object",
@@ -12146,15 +12168,15 @@
                                     },
                                     "start": {
                                         "type": "string",
-                                        "description": "Start of the period the invoice covers (`YYYY-MM-DD`, or with a time). Without it, Zooza works it out from the registration's earlier invoices and payments."
+                                        "description": "Start of the period the invoice covers (`YYYY-MM-DD`, or with a time). Without it, Zooza works it out from the registration's or order's earlier invoices and payments."
                                     },
                                     "end": {
                                         "type": "string",
-                                        "description": "End of the period the invoice covers (`YYYY-MM-DD`, or with a time). Without it, Zooza works it out from the registration's payments."
+                                        "description": "End of the period the invoice covers (`YYYY-MM-DD`, or with a time). Without it, Zooza works it out from the registration's or order's payments."
                                     },
                                     "buyer_data_id": {
                                         "type": "integer",
-                                        "description": "Which of the buyer's saved billing details to put on the invoice. Must belong to the registration's buyer."
+                                        "description": "Which of the buyer's saved billing details to put on the invoice. Must belong to the registration's buyer. Registrations only: an order is always invoiced to its customer, and sending it with `product` is refused."
                                     },
                                     "notify_customer": {
                                         "type": "boolean",
@@ -15205,6 +15227,10 @@
                         "description": "Number of days a client has to pay for an additional session when `additional_session_payment_mode` is `enforced`. Only sessions starting at least this many days ahead can be booked.",
                         "type": "integer"
                     },
+                    "reschedule_window_value": {
+                        "description": "Size of the reschedule window in `reschedule_window_unit`: 1 to 365 days, or 1 to 12 months. Default `30`.",
+                        "type": "integer"
+                    },
                     "priority_registration": {
                         "description": "Turns on priority registration: eligible returning clients can book before a class opens to everyone. See `priority_registration_offset`, `priority_registration_public_offset` and `priority_registration_audience`.",
                         "type": "boolean"
@@ -15319,6 +15345,10 @@
                     },
                     "limit_reschedule_to_once": {
                         "description": "Limits client rescheduling to once per session. Rescheduling by instructors or administrators does not count.",
+                        "type": "boolean"
+                    },
+                    "enforce_reschedule_window_on_trainers": {
+                        "description": "When `true`, instructors, external instructors and receptionists must also stay within the reschedule window and `reschedule_max_days_ahead` when they move a session (approving a client's reschedule request, changing a session's date, or cancelling it with a replacement date). Owners, assistants and main instructors are never limited. Default `false`.",
                         "type": "boolean"
                     },
                     "payments_managed_by_buyer": {
@@ -15732,6 +15762,16 @@
                             null
                         ]
                     },
+                    "reschedule_window_unit": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "How `reschedule_window_value` is counted when a client moves a session. `days` = the new date must be within that many days of the original date, earlier or later. `months` = any date from the start of that many months before the session's month to the end of that many months after it. Rescheduling by instructors or administrators is not limited. Default `days`.",
+                        "enum": [
+                            "days",
+                            "months",
+                            null
+                        ]
+                    },
                     "additional_session_pricing_mode": {
                         "type": "string",
                         "nullable": true,
@@ -15951,6 +15991,11 @@
                         "description": "Which programme setup steps the owner has answered: `{\"version\": 2, \"answered\": {...}}` with one boolean per step, or, for an older programme, `{\"version\": 1, ...}` with the six legacy checklist booleans.",
                         "type": "object"
                     },
+                    "reschedule_max_days_ahead": {
+                        "description": "How many days before a session a client may start rescheduling it, 0 to 730. `0` = only on the day of the session. `null` = no limit. Default `30`.",
+                        "type": "integer",
+                        "nullable": true
+                    },
                     "schedule_defaults": {
                         "description": "Returned as stored."
                     },
@@ -16048,6 +16093,10 @@
                     "flexible_replacements_limit": false,
                     "allow_reschedule_of_replacements": true,
                     "limit_reschedule_to_once": false,
+                    "reschedule_window_unit": "days",
+                    "reschedule_window_value": 30,
+                    "reschedule_max_days_ahead": 30,
+                    "enforce_reschedule_window_on_trainers": false,
                     "payments_managed_by_buyer": true,
                     "track_attendance": true,
                     "force_full_first_installment": true,
@@ -17230,10 +17279,10 @@
                     "type": {
                         "type": "string",
                         "nullable": true,
-                        "description": "Kind of booking: `regular`, `make_up`, `free_event`, `additional_session` (a purchased extra session) or `waitlist`. `null` on older records that are not classified; use `replacement`, `is_free_event` and `attendance` for them.",
+                        "description": "Kind of booking: `regular`, `replacement`, `free_event`, `additional_session` (a purchased extra session) or `waitlist`. `null` on older records that are not classified; use `replacement`, `is_free_event` and `attendance` for them.",
                         "enum": [
                             "regular",
-                            "make_up",
+                            "replacement",
                             "free_event",
                             "additional_session",
                             "waitlist",
@@ -17495,6 +17544,12 @@
                         "format": "date-time",
                         "description": "When the reminder was sent, `YYYY-MM-DD HH:MM:SS`; `null` when it has not been sent."
                     },
+                    "notification_queued_at": {
+                        "type": "string",
+                        "nullable": true,
+                        "format": "date-time",
+                        "description": "When the reminder of this session was scheduled for sending, `YYYY-MM-DD HH:MM:SS`; `null` when it has not been scheduled, and on reminders sent before this field existed. It is set a few minutes before `notification_sent_at`. A value here while `notification_sent` is still `false` means the reminder is waiting to be sent."
+                    },
                     "cancellation_reason": {
                         "type": "string",
                         "nullable": true,
@@ -17503,10 +17558,10 @@
                     "type": {
                         "type": "string",
                         "nullable": true,
-                        "description": "Kind of booking: `regular`, `make_up`, `free_event`, `additional_session` (a purchased extra session) or `waitlist` (a waiting-list booking). `null` on older records that are not classified; use `replacement_for`, `is_free_event` and `attendance` for them.",
+                        "description": "Kind of booking: `regular`, `replacement`, `free_event`, `additional_session` (a purchased extra session) or `waitlist` (a waiting-list booking). `null` on older records that are not classified; use `replacement_for`, `is_free_event` and `attendance` for them.",
                         "enum": [
                             "regular",
-                            "make_up",
+                            "replacement",
                             "free_event",
                             "additional_session",
                             "waitlist",
@@ -17534,6 +17589,7 @@
                     "modified": "2026-10-19 20:51:35",
                     "attendance": "attended",
                     "notification_sent_at": null,
+                    "notification_queued_at": null,
                     "cancellation_reason": null,
                     "type": "regular",
                     "registration": {
@@ -20236,7 +20292,7 @@
             "area": "Users and people",
             "description": "Returned when you invite someone as staff who already has a staff role in your company.",
             "message": "This user is already a member of the company",
-            "value": "none"
+            "value": "alongside"
         },
         {
             "code": "0181",
@@ -21765,6 +21821,142 @@
             "description": "Returned when a client tries to book a make-up session while they are not enrolled in any current or upcoming class of the company. Enrol in a class first.",
             "message": "You can book a make-up session once you are enrolled in a current or upcoming class.",
             "value": "none"
+        },
+        {
+            "code": "0373",
+            "name": "scheduled_payment_charge_must_be_positive",
+            "area": "Payments",
+            "description": "Returned when an instalment is added to a payment plan or edited so that its amount, less its discounts, would be 0 or below. Nothing is written; to stop charging, cancel the payment plan.",
+            "message": "The resulting amount of an installment must be above 0. To stop charging, cancel the payment plan.",
+            "value": "none"
+        },
+        {
+            "code": "0374",
+            "name": "automation_email_content_missing",
+            "area": "Messages and notifications",
+            "description": "Returned when an active session follow-up automation is saved with neither a saved user template nor an email body with text. Nothing is written; choose a template, write the email or switch the automation off.",
+            "message": "Choose a saved email template or write the email before switching the automation on.",
+            "value": "none"
+        },
+        {
+            "code": "0375",
+            "name": "email_template_locked",
+            "area": "Communication",
+            "description": "Returned when a company tries to customise, add a variant to, edit or assign an email template whose text is set by Zooza and cannot be changed. The value names who locked it. Nothing is written.",
+            "message": "This email template is set by Zooza and cannot be changed",
+            "value": "in_message"
+        },
+        {
+            "code": "0376",
+            "name": "app_logo_bad_ratio",
+            "area": "Company settings",
+            "description": "Returned when an uploaded app header logo is not roughly twice as wide as it is tall (width divided by height between 1.9 and 2.2). Nothing is stored; place the logo on a 2 : 1 canvas and upload it again.",
+            "message": "The logo must be about twice as wide as it is tall (2 : 1).",
+            "value": "none"
+        },
+        {
+            "code": "0377",
+            "name": "app_logo_too_small",
+            "area": "Company settings",
+            "description": "Returned when an uploaded app header logo is smaller than 140 x 70 pixels. Nothing is stored; upload a larger image.",
+            "message": "The logo is too small. It must be at least 140 × 70 pixels.",
+            "value": "none"
+        },
+        {
+            "code": "0378",
+            "name": "app_logo_too_large",
+            "area": "Company settings",
+            "description": "Returned when an uploaded app header logo is wider than 2000 pixels. Nothing is stored; upload a smaller image.",
+            "message": "The logo is too large. It can be at most 2000 pixels wide.",
+            "value": "none"
+        },
+        {
+            "code": "0379",
+            "name": "app_logo_managed_by_network",
+            "area": "Company settings",
+            "description": "Returned when a company that belongs to a network, and does not head one, tries to set its app header logo. The logo is set by the network's head company. Nothing is written.",
+            "message": "The app logo is set by the head company of your network and cannot be changed here.",
+            "value": "none"
+        },
+        {
+            "code": "0380",
+            "name": "conversation_not_taken_over",
+            "area": "Communication",
+            "description": "Returned when staff reply to a chat conversation that the AI assistant is still answering. Take the conversation over first. Nothing is sent.",
+            "message": "The AI assistant is answering this conversation. Take it over before replying.",
+            "value": "none"
+        },
+        {
+            "code": "0381",
+            "name": "conversation_closed",
+            "area": "Communication",
+            "description": "Returned when staff reply to, or take over, a chat conversation that is closed. Reopen it first. Nothing is changed.",
+            "message": "This conversation is closed. Reopen it first.",
+            "value": "none"
+        },
+        {
+            "code": "0382",
+            "name": "conversation_already_taken",
+            "area": "Communication",
+            "description": "Returned when staff try to take over a chat conversation another staff member already handles. The value names who handles it. Nothing is changed.",
+            "message": "Someone else is already handling this conversation",
+            "value": "in_message"
+        },
+        {
+            "code": "0383",
+            "name": "chat_turn_not_found",
+            "area": "Communication",
+            "description": "Returned when an assistant reply refers to a turn that does not exist or has already ended. Nothing is written.",
+            "message": "This chat reply no longer exists or has already finished.",
+            "value": "none"
+        },
+        {
+            "code": "0384",
+            "name": "booking_draft_expired",
+            "area": "Communication",
+            "description": "Returned when a visitor confirms a booking prepared in the chat after it expired. Nothing is booked; the assistant prepares a new one.",
+            "message": "This booking has expired. Please ask the assistant to prepare it again.",
+            "value": "none"
+        },
+        {
+            "code": "0385",
+            "name": "booking_draft_not_found",
+            "area": "Communication",
+            "description": "Returned when a visitor confirms a booking that was not prepared in this chat conversation, or was already confirmed. Nothing is booked.",
+            "message": "This booking was not found or has already been confirmed.",
+            "value": "none"
+        },
+        {
+            "code": "0386",
+            "name": "chat_rate_limited",
+            "area": "Communication",
+            "description": "Returned when a chat visitor sends too many messages or starts too many conversations in a short time. Wait and try again.",
+            "message": "Too many messages. Please wait a moment and try again.",
+            "value": "none"
+        },
+        {
+            "code": "0387",
+            "name": "reschedule_outside_window",
+            "area": "Sessions and attendance",
+            "description": "Returned when a trainer moves a session to a date outside the programme's reschedule window, and the programme holds trainers to it. The value is the latest date and time the session may be moved to.",
+            "message": "This session can only be moved within the programme's reschedule window, at the latest until",
+            "value": "in_message"
+        },
+        {
+            "code": "0388",
+            "name": "reschedule_too_far_in_future",
+            "area": "Sessions and attendance",
+            "description": "Returned when a trainer moves a session that is too far in the future to be rescheduled yet, and the programme holds trainers to its limit. The value is the date and time from which it can be moved.",
+            "message": "This session is too far in the future to be moved yet. It can be moved from",
+            "value": "in_message"
+        },
+        {
+            "code": "0389",
+            "name": "value_out_of_range",
+            "area": "Requests and validation",
+            "description": "Returned when a numeric setting is outside its allowed range. The value is the allowed range, for example `1–12`.",
+            "message": "The value is outside the allowed range",
+            "value": "in_message"
         },
         {
             "code": "9999",

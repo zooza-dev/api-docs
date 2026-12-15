@@ -17,9 +17,6 @@
  *
  * Not checked: the public page slug `make-up-sessions` (a URL that stays, spec Open Question 1), prose.
  *
- * The vendored /v3 document still has `make_up` until api-v1 ships the rename and we re-pin. Its check is
- * skipped only while openapi/subset.lock.json pins PRE_RENAME_COMMIT, so any re-pin turns it back on.
- *
  * Usage: node scripts/check-terminology.js   (exit 1 on any finding)
  */
 
@@ -28,9 +25,6 @@ const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
 const SELF = path.relative(ROOT, __filename);
-
-// The last api-v1 commit pinned before the rename. Remove this once the re-pin has landed.
-const PRE_RENAME_COMMIT = 'ce440511fa9c401bd0dbc374d5c117ee977e5d64';
 
 // make_up, make_ups, makeup, makeups, makeUp, MakeUp, MAKE_UP, MAKEUP, Make_Up …, not inside a longer word.
 const OLD = /(?<![A-Za-z])make_?ups?(?![a-z])/i;
@@ -107,11 +101,8 @@ if (fs.existsSync(toolsFile)) {
 }
 
 // JSON: our inputs, the vendored examples, the generated document
-const lock = JSON.parse(fs.readFileSync(path.join(ROOT, 'openapi/subset.lock.json'), 'utf8'));
-const vendoredExempt = lock.commit === PRE_RENAME_COMMIT;
-const VENDORED_DOC = new Set(['openapi/subset.json', 'static/zooza_api_v3.json']);
 const jsonFiles = [...walk(path.join(ROOT, 'openapi'), /\.json$/), path.join(ROOT, 'static/zooza_api_v3.json')].filter(
-  (f) => fs.existsSync(f) && !(vendoredExempt && VENDORED_DOC.has(rel(f))),
+  (f) => fs.existsSync(f),
 );
 for (const f of jsonFiles) scanJson(rel(f), JSON.parse(fs.readFileSync(f, 'utf8')), '');
 
@@ -143,7 +134,4 @@ if (findings.length) {
   );
   process.exit(1);
 }
-console.log(
-  `[check-terminology] OK (${jsFiles.length + cssFiles.length + jsonFiles.length + mdFiles.length + 1} files` +
-    (vendoredExempt ? '; vendored /v3 document skipped until the re-pin' : '') + ')',
-);
+console.log(`[check-terminology] OK (${jsFiles.length + cssFiles.length + jsonFiles.length + mdFiles.length + 1} files)`);

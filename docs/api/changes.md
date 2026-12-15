@@ -1,6 +1,6 @@
 ---
 title: API changes
-description: Changes to the Zooza API that need action on your side, starting with the attendance type make_up being renamed to replacement, with no transition period.
+description: Changes to the Zooza API that need action on your side, such as the attendance type make_up renamed to replacement on 15 December 2026.
 sidebar_position: 8
 ---
 
@@ -11,15 +11,13 @@ when, and what you need to do. Additions that don't affect existing calls aren't
 
 ## Attendance type `make_up` becomes `replacement` {#attendance-type-replacement}
 
-**Announced:** 15 December 2026 · **Takes effect:** in an upcoming release. The date will be added here before it
-ships.
+**Announced:** 15 December 2026 · **In effect since:** 15 December 2026, 12:05 UTC.
 
-The kind of booking on an attendance record, `type`, gets a new value for a make-up session. `make_up` becomes
+The kind of booking on an attendance record, `type`, has a new value for a make-up session. `make_up` becomes
 `replacement`, the word the API already uses for make-ups elsewhere: `replacement_for` on an attendance record, and
-make-up credits. Both words mean the same make-up session; from the release on, the API uses only `replacement`.
+make-up credits. Both words mean the same make-up session; the API now uses only `replacement`.
 
-**There is no transition period.** From the release on, the API never returns `make_up`, and it doesn't accept
-`make_up` either.
+**There was no transition period.** The API no longer returns `make_up`, and it doesn't accept it either.
 
 | Where | Before | After |
 |---|---|---|
@@ -27,7 +25,7 @@ make-up credits. Both words mean the same make-up session; from the release on, 
 | `type` on each record of `get_attendance` (`AttendanceRecord`) | `"make_up"` | `"replacement"` |
 | `type` on each attendee of [`get_attendance_view`](/api/reference#tag/attendance/GET/attendance/view) (`SessionAttendance`) | `"make_up"` | `"replacement"` |
 
-Records stored before the release are converted too, so older records also come back as `replacement`.
+Records stored before the change were converted too, so older records also come back as `replacement`.
 
 The other values (`regular`, `free_event`, `additional_session`, `waitlist`, and `null` on older unclassified
 records) don't change.
@@ -39,6 +37,3 @@ records) don't change.
 - If your code checks whether `type` equals `make_up`, check for `replacement` instead. If you store the value,
   convert your stored copies.
 - If you only read `replacement_for` to spot make-ups, nothing changes for you.
-
-You can't ship this ahead of the release: until then, `type=replacement` is refused. Deploy your change when the
-release goes out, or accept both values in your code for a short time.
