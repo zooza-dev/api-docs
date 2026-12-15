@@ -9,7 +9,7 @@ import AiPrompt from '@site/src/components/AiPrompt';
 # API overview
 
 The Zooza API gives your integration access to a Zooza company's programmes, classes, sessions, registrations,
-attendance and invoices. It is a JSON-over-HTTPS API: you exchange an API key for an access token, then call the
+attendance, invoices and payments. It is a JSON-over-HTTPS API: you exchange an API key for an access token, then call the
 operations your key's access groups allow.
 
 :::tip New here?
@@ -78,6 +78,11 @@ Examples in these docs use the EU base URL. Use your company's region instead; `
 | Registrations | registration | Search, read, update | [Registrations](/api/reference#tag/registrations) |
 | Extra fields | custom registration fields | Set and update values | [Extra fields](/api/reference#tag/extra-fields) |
 | Invoices | customer invoices | List, read, create, download | [Invoices](/api/reference#tag/invoices) |
+| Payments | the payments ledger: payments, charges, discounts and refunds on bookings | List, read, record, list a payment's refunds | [Payments](/api/reference#tag/payments) |
+| Bank transactions | incoming bank transactions and their matching to bookings (`inbound_payments`) | List, read | [Bank transactions](/api/reference#tag/bank-transactions) |
+| Refunds | refunds | List | [Refunds](/api/reference#tag/refunds) |
+| Refund requests | clients' refund requests | List, read | [Refund requests](/api/reference#tag/refund-requests) |
+| Scheduled payments | instalments of a payment plan | List | [Scheduled payments](/api/reference#tag/scheduled-payments) |
 | Company | [venues](../concepts.md#place-locationvenue) (`places`) | List venues | [Company](/api/reference#tag/company) |
 | Users | company users | List | [Users](/api/reference#tag/users) |
 | Agreements | terms and consents | Read an agreement version | [Agreements](/api/reference#tag/agreements) |

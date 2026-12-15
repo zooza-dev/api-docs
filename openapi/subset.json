@@ -3,7 +3,7 @@
     "info": {
         "version": "3.0.0",
         "title": "Zooza API",
-        "description": "The Zooza API gives your integration access to a Zooza company's programmes, classes, sessions,\nregistrations, attendance and invoices.\n\n## Regions\n\nEach region has its own host (see the server list). A key works only in the region of the company\nthat created it.\n\n## Authentication\n\nExchange your key's `client_id` and `client_secret`, together with the email of an owner of the\ncompany, for an access token at `POST /v3/token`. Send the token as `Authorization: Bearer <token>`.\nTokens last 60 minutes and there is no refresh token: request a new one when it expires.\n\n## Company\n\nA key acts for the company that created it, and only for that company.\n\n## Access groups\n\nEach operation lists the access groups that may call it (`x-zooza-groups`). A key holds one or more\ngroups and may call the operations of all of them. `GET /v3/me` lists everything your key may call.\n\n## Rate limits\n\nEvery operation costs points (`x-zooza-cost`) against your key's budget per minute and per day. The\n`X-RateLimit-*` headers report that budget **in points, not in requests**. Over budget, the API\nanswers `429` with `Retry-After`. `GET /v3/me` costs nothing and shows what is left.\n\n## Dates and times\n\nDates and times are in the local time of your region, without an offset: EU `Europe/Bratislava`, UK\n`Europe/London`, ASIA `Asia/Dubai`. Dates are `YYYY-MM-DD`, date-times `YYYY-MM-DD HH:MM:SS`.\n\n## Amounts\n\nWhether prices include VAT depends on the company's VAT setting. By default prices include VAT, and\nVAT is calculated out of them. A company can instead enter prices without VAT, and VAT is then added\non top.\n\n## Lists and pagination\n\nMost lists share one envelope: `{total, page, page_size, settings, data}`, where `page` is zero-based,\n`page_size` is the number per page and `data` holds the items (`GET /v3/events`, `/schedules`,\n`/customer_invoices`, `/places`, `/users`, `/attendance`). `/attendance` adds\n`total_capped`: its `total` stops counting at 10,000. Three lists differ:\n\n- `GET /v3/courses` returns a plain array of every programme, without pagination.\n- `GET /v3/registrations` returns `{total, total_capped, page, offset, results}`: the items are in\n  `results`, and `total` stops counting at 500 (`total_capped` says when).\n- `GET /v3/calendar` returns `{settings, info, data}` for one date range, without pagination;\n  `GET /v3/attendance/view` returns a plain array.\n\n## Errors\n\n- `401`, `403`, `422`, `429`, `503` and `504` use the `Error` body: `error`, `message`, `request_id`\n  and, on `422`, `errors` with every problem found (up to 100).\n- `400` uses the `RequestError` envelope: `errors` and `request_valid`, with messages in the company's\n  language. Each entry maps a four-digit error code to its message. Branch on the code, not the message:\n  codes never change meaning, messages are reworded and translated. Every code, with its English\n  message, is listed in the error code reference (`x-zooza-error-codes` in this document).\n- Any operation can also answer `404` with the `Error` body (no such path), or `500` with either body.\n- `POST /v3/token` answers with OAuth error bodies (`error`, `error_description`).\n\n## Field naming\n\nFields that start with `__` are copied from a related record or calculated by Zooza, so lists can be read\nwithout extra requests. They are read-only: to change one, change the record it comes from.\n\n| Pattern | Meaning | Example |\n|---|---|---|\n| `__{record}__{field}` | `{field}` of a related record | `__courses__price` on a class is the price of its programme |\n| `__calc__{name}` | A value Zooza calculates | `__calc__debt` on a registration is the total it has been charged |\n| `__view__{name}` | A value shaped for display | |\n\nFields without the prefix belong to the record itself."
+        "description": "The Zooza API gives your integration access to a Zooza company's programmes, classes, sessions,\nregistrations, attendance, payments and invoices.\n\n## Regions\n\nEach region has its own host (see the server list). A key works only in the region of the company\nthat created it.\n\n## Authentication\n\nExchange your key's `client_id` and `client_secret`, together with the email of an owner of the\ncompany, for an access token at `POST /v3/token`. Send the token as `Authorization: Bearer <token>`.\nTokens last 60 minutes and there is no refresh token: request a new one when it expires.\n\n## Company\n\nA key acts for the company that created it, and only for that company.\n\n## Access groups\n\nEach operation lists the access groups that may call it (`x-zooza-groups`). A key holds one or more\ngroups and may call the operations of all of them. `GET /v3/me` lists everything your key may call.\n\n## Rate limits\n\nEvery operation costs points (`x-zooza-cost`) against your key's budget per minute and per day. The\n`X-RateLimit-*` headers report that budget **in points, not in requests**. Over budget, the API\nanswers `429` with `Retry-After`. `GET /v3/me` costs nothing and shows what is left.\n\n## Dates and times\n\nDates and times are in the local time of your region, without an offset: EU `Europe/Bratislava`, UK\n`Europe/London`, ASIA `Asia/Dubai`. Dates are `YYYY-MM-DD`, date-times `YYYY-MM-DD HH:MM:SS`.\n\n## Amounts\n\nWhether prices include VAT depends on the company's VAT setting. By default prices include VAT, and\nVAT is calculated out of them. A company can instead enter prices without VAT, and VAT is then added\non top.\n\n## Lists and pagination\n\nMost lists share one envelope: `{total, page, page_size, settings, data}`, where `page` is zero-based,\n`page_size` is the number per page and `data` holds the items (`GET /v3/events`, `/schedules`,\n`/customer_invoices`, `/places`, `/users`, `/attendance`, `/payments`, `/inbound_payments`, `/refunds`,\n`/refund_requests`, `/scheduled_payments`). `/attendance` adds\n`total_capped`: its `total` stops counting at 10,000. Three lists differ:\n\n- `GET /v3/courses` returns a plain array of every programme, without pagination.\n- `GET /v3/registrations` returns `{total, total_capped, page, offset, results}`: the items are in\n  `results`, and `total` stops counting at 500 (`total_capped` says when).\n- `GET /v3/calendar` returns `{settings, info, data}` for one date range, without pagination;\n  `GET /v3/attendance/view` returns a plain array.\n\n## Errors\n\n- `401`, `403`, `422`, `429`, `503` and `504` use the `Error` body: `error`, `message`, `request_id`\n  and, on `422`, `errors` with every problem found (up to 100).\n- `400` uses the `RequestError` envelope: `errors` and `request_valid`, with messages in the company's\n  language. Each entry maps a four-digit error code to its message. Branch on the code, not the message:\n  codes never change meaning, messages are reworded and translated. Every code, with its English\n  message, is listed in the error code reference (`x-zooza-error-codes` in this document).\n- Any operation can also answer `404` with the `Error` body (no such path), or `500` with either body.\n- `POST /v3/token` answers with OAuth error bodies (`error`, `error_description`).\n\n## Field naming\n\nFields that start with `__` are copied from a related record or calculated by Zooza, so lists can be read\nwithout extra requests. They are read-only: to change one, change the record it comes from.\n\n| Pattern | Meaning | Example |\n|---|---|---|\n| `__{record}__{field}` | `{field}` of a related record | `__courses__price` on a class is the price of its programme |\n| `__calc__{name}` | A value Zooza calculates | `__calc__debt` on a registration is the total it has been charged |\n| `__view__{name}` | A value shaped for display | |\n\nFields without the prefix belong to the record itself."
     },
     "servers": [
         {
@@ -64,6 +64,26 @@
         {
             "name": "Billing periods",
             "description": "Billing periods (term blocks) that classes belong to."
+        },
+        {
+            "name": "Payments",
+            "description": "The payments ledger: payments received, charges, discounts and refunds recorded on bookings; recording payments."
+        },
+        {
+            "name": "Bank transactions",
+            "description": "Incoming bank transactions and how they were matched to bookings."
+        },
+        {
+            "name": "Refunds",
+            "description": "Money returned to clients."
+        },
+        {
+            "name": "Refund requests",
+            "description": "Refunds clients asked for."
+        },
+        {
+            "name": "Scheduled payments",
+            "description": "Instalments of payment plans: what is due and when."
         },
         {
             "name": "Invoices",
@@ -1217,6 +1237,7 @@
                                         "description": "The extra field to set."
                                     },
                                     "value": {
+                                        "description": "The new value.",
                                         "oneOf": [
                                             {
                                                 "type": "string"
@@ -1248,8 +1269,7 @@
                                                     }
                                                 }
                                             }
-                                        ],
-                                        "description": "The new value."
+                                        ]
                                     }
                                 },
                                 "required": [
@@ -1413,6 +1433,7 @@
                                         "description": "The extra field to set."
                                     },
                                     "value": {
+                                        "description": "The new value.",
                                         "oneOf": [
                                             {
                                                 "type": "string"
@@ -1444,8 +1465,7 @@
                                                     }
                                                 }
                                             }
-                                        ],
-                                        "description": "The new value."
+                                        ]
                                     }
                                 },
                                 "required": [
@@ -4612,6 +4632,1363 @@
                                             "type": "array",
                                             "items": {
                                                 "$ref": "#/components/schemas/BillingPeriod"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-RateLimit-Limit": {
+                                "$ref": "#/components/headers/X-RateLimit-Limit"
+                            },
+                            "X-RateLimit-Remaining": {
+                                "$ref": "#/components/headers/X-RateLimit-Remaining"
+                            },
+                            "X-RateLimit-Reset": {
+                                "$ref": "#/components/headers/X-RateLimit-Reset"
+                            },
+                            "X-RateLimit-Limit-Day": {
+                                "$ref": "#/components/headers/X-RateLimit-Limit-Day"
+                            },
+                            "X-RateLimit-Remaining-Day": {
+                                "$ref": "#/components/headers/X-RateLimit-Remaining-Day"
+                            },
+                            "X-RateLimit-Reset-Day": {
+                                "$ref": "#/components/headers/X-RateLimit-Reset-Day"
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/RequestError"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Status401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Status403"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Status422"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Status429"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Status503"
+                    },
+                    "504": {
+                        "$ref": "#/components/responses/Status504"
+                    }
+                },
+                "x-zooza-cost": 2,
+                "x-zooza-groups": [
+                    "core_read"
+                ]
+            }
+        },
+        "/payments": {
+            "get": {
+                "operationId": "get_payments",
+                "tags": [
+                    "Payments"
+                ],
+                "summary": "List payments",
+                "description": "The company's payments ledger: every amount recorded on a registration or a product order, newest bank date first (`value_date`, then id). Money received is positive; what the client is charged (fees, instalments, product prices), discounts and refunds are recorded on the same ledger, so a registration's balance is the sum of its entries. 50 entries per page unless `page_size` says otherwise.\n\nEach entry carries the registration it belongs to (`registrations`, when `order_type` is `course`) or the product order (`orders`, when it is `product`). Bank transactions that are not matched to a booking yet are not here: they are in `GET /inbound_payments`.\n\nTo total a month by the date the money reached the bank, use `month` (or `start` and `end`) with `transaction_type=all_credit`, and group by the registration's programme or class.",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "start",
+                        "description": "Entries with a bank date (`value_date`) on or after this day (`YYYY-MM-DD`).",
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "end",
+                        "description": "Entries with a bank date (`value_date`) on or before this day (`YYYY-MM-DD`, inclusive).",
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "month",
+                        "description": "Entries with a bank date (`value_date`) in this calendar month (`YYYY-MM`). Any other value matches nothing.",
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "transaction_type",
+                        "description": "Only money received, of these kinds; case does not matter. Pipe-separate several. Families: `cash` (`credit`), `wire_transfer` (`credit_via_transfer`), `cash_transfer` (both), `card` (every card provider), `direct_debit`, `all_credit` (all money received). Or a single kind of money received, e.g. `stripe_connect` or `credit_via_transfer`. `all` applies no filter. A value that is not money received (e.g. `course_payment`) matches nothing.",
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z_]+(\\|[A-Za-z_]+)*$"
+                        },
+                        "examples": {
+                            "all_money_received": {
+                                "value": "all_credit"
+                            },
+                            "cash_and_transfers": {
+                                "value": "cash_transfer"
+                            }
+                        }
+                    },
+                    {
+                        "name": "order_id",
+                        "in": "query",
+                        "description": "Entries of this registration or product order (see `order_type`).",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "order_type",
+                        "description": "With `order_id`: `course` for a registration, `product` for a product order. `all` applies no filter.",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "course",
+                                "product",
+                                "all"
+                            ]
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "vs",
+                        "description": "Entries whose `order_id` or `variable_symbol` is this number.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "billing_period_id",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "description": "Entries of registrations in this billing period. Product order entries are left out."
+                    },
+                    {
+                        "in": "query",
+                        "name": "origin",
+                        "description": "Entries with this `origin`, e.g. `manual`. Prefix with `!` to leave it out, e.g. `!automatic`. `all` applies no filter.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "load_payment_requests",
+                        "description": "`true` attaches to each entry that came from a payment provider the online payment it settled (`payment_request`).",
+                        "schema": {
+                            "type": "boolean",
+                            "default": false
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "sort_by",
+                        "description": "`value_date_desc` (default), `value_date_asc`, `created_desc`, `created_asc`. Ties are ordered by id.",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "value_date_desc",
+                                "value_date_asc",
+                                "created_desc",
+                                "created_asc"
+                            ],
+                            "default": "value_date_desc"
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "Zero-based page number. Default `0`.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "page_size",
+                        "in": "query",
+                        "description": "Entries per page. Default `50`.",
+                        "schema": {
+                            "type": "integer",
+                            "default": 20
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "A page of payments.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "total": {
+                                            "type": "integer",
+                                            "description": "Total matching items across all pages."
+                                        },
+                                        "page": {
+                                            "type": "integer",
+                                            "nullable": true
+                                        },
+                                        "page_size": {
+                                            "type": "integer",
+                                            "nullable": true
+                                        },
+                                        "settings": {
+                                            "description": "The filters the collection applied (object, or `[]` when none)."
+                                        },
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/Payment"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-RateLimit-Limit": {
+                                "$ref": "#/components/headers/X-RateLimit-Limit"
+                            },
+                            "X-RateLimit-Remaining": {
+                                "$ref": "#/components/headers/X-RateLimit-Remaining"
+                            },
+                            "X-RateLimit-Reset": {
+                                "$ref": "#/components/headers/X-RateLimit-Reset"
+                            },
+                            "X-RateLimit-Limit-Day": {
+                                "$ref": "#/components/headers/X-RateLimit-Limit-Day"
+                            },
+                            "X-RateLimit-Remaining-Day": {
+                                "$ref": "#/components/headers/X-RateLimit-Remaining-Day"
+                            },
+                            "X-RateLimit-Reset-Day": {
+                                "$ref": "#/components/headers/X-RateLimit-Reset-Day"
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/RequestError"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Status401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Status403"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Status422"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Status429"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Status503"
+                    },
+                    "504": {
+                        "$ref": "#/components/responses/Status504"
+                    }
+                },
+                "x-zooza-cost": 2,
+                "x-zooza-groups": [
+                    "core_read"
+                ]
+            },
+            "post": {
+                "operationId": "post_payments",
+                "tags": [
+                    "Payments"
+                ],
+                "summary": "Record payments",
+                "description": "Records one or more entries on the payments ledger of registrations or product orders: a payment received (cash, bank transfer, direct debit), a charge, a discount, a correction or a refund. Send an array of entries; each is recorded on its own, so some can succeed while others fail. The answer is the same array with `payment_processed` added to each entry. Zooza gives every amount the sign its kind needs (money received positive, charges negative), so send amounts as positive numbers. A payment on a booking whose payments are managed by another booking is recorded on that booking. Recording a payment can send the client a confirmation and issue an invoice, as in the Zooza app.",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "order_type": {
+                                            "type": "string",
+                                            "enum": [
+                                                "course",
+                                                "product"
+                                            ],
+                                            "description": "`course`: `order_id` is a registration. `product`: a product order."
+                                        },
+                                        "order_id": {
+                                            "type": "integer",
+                                            "description": "Id of the registration or product order, depending on `order_type`. It must be the company's own."
+                                        },
+                                        "transaction_type": {
+                                            "type": "string",
+                                            "description": "Kind of entry. Money received: `credit` (cash), `credit_via_transfer` (bank transfer), `direct_debit`. Charges and corrections: `course_payment`, `course_payment_correction`, `product_payment`, `product_payment_correction`, `registration_fee`, `registration_fee_correction`, `credit_correction`. `discount` (with `credits`: the value of those credits), `discount_correction`. `refund`: money returned to the client, also lowering what they owe; `simple_refund`: money returned only.",
+                                            "enum": [
+                                                "credit",
+                                                "credit_via_transfer",
+                                                "credit_correction",
+                                                "direct_debit",
+                                                "course_payment",
+                                                "course_payment_correction",
+                                                "product_payment",
+                                                "product_payment_correction",
+                                                "registration_fee",
+                                                "registration_fee_correction",
+                                                "discount",
+                                                "discount_correction",
+                                                "refund",
+                                                "simple_refund"
+                                            ]
+                                        },
+                                        "amount": {
+                                            "type": "number",
+                                            "description": "Amount, as a positive number; Zooza applies the sign. Ignored for a `discount` with `credits`."
+                                        },
+                                        "credits": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "integer"
+                                            },
+                                            "description": "With `discount` on a registration: ids of the client's credits to use as the discount. They are used up."
+                                        },
+                                        "create_invoice": {
+                                            "type": "boolean",
+                                            "description": "`true` issues an invoice for the payment, `false` does not. Without it, the company's invoicing settings decide."
+                                        },
+                                        "variable_symbol": {
+                                            "type": "string",
+                                            "description": "Variable symbol of the payment. Default: the registration or order id."
+                                        },
+                                        "posting_date": {
+                                            "type": "string",
+                                            "format": "date",
+                                            "description": "Date the entry is recorded with (`YYYY-MM-DD`). Default: today."
+                                        },
+                                        "value_date": {
+                                            "type": "string",
+                                            "format": "date",
+                                            "description": "Date the money reached the bank account (`YYYY-MM-DD`). Default: today."
+                                        },
+                                        "payers_reference": {
+                                            "type": "string",
+                                            "description": "Reference the payer gave."
+                                        },
+                                        "payers_bank_reference": {
+                                            "type": "string",
+                                            "description": "The bank's reference of the transaction."
+                                        },
+                                        "note": {
+                                            "type": "string",
+                                            "description": "Note on the entry."
+                                        },
+                                        "information_for_beneficiary": {
+                                            "type": "string",
+                                            "description": "Message for the recipient, as the bank reported it."
+                                        },
+                                        "bic": {
+                                            "type": "string",
+                                            "description": "BIC of the payer's bank."
+                                        },
+                                        "payers_iban": {
+                                            "type": "string",
+                                            "description": "IBAN the money came from."
+                                        },
+                                        "created_by": {
+                                            "type": "string",
+                                            "format": "email",
+                                            "description": "Who recorded the entry. Default: the caller."
+                                        },
+                                        "modified_by": {
+                                            "type": "string",
+                                            "format": "email",
+                                            "description": "Who last changed the entry. Default: the caller."
+                                        }
+                                    },
+                                    "required": [
+                                        "order_type",
+                                        "order_id",
+                                        "transaction_type",
+                                        "amount"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The entries sent, each with `payment_processed`: `true` when it was recorded, `false` when not (the `errors` say why).",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {}
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-RateLimit-Limit": {
+                                "$ref": "#/components/headers/X-RateLimit-Limit"
+                            },
+                            "X-RateLimit-Remaining": {
+                                "$ref": "#/components/headers/X-RateLimit-Remaining"
+                            },
+                            "X-RateLimit-Reset": {
+                                "$ref": "#/components/headers/X-RateLimit-Reset"
+                            },
+                            "X-RateLimit-Limit-Day": {
+                                "$ref": "#/components/headers/X-RateLimit-Limit-Day"
+                            },
+                            "X-RateLimit-Remaining-Day": {
+                                "$ref": "#/components/headers/X-RateLimit-Remaining-Day"
+                            },
+                            "X-RateLimit-Reset-Day": {
+                                "$ref": "#/components/headers/X-RateLimit-Reset-Day"
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/RequestError"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Status401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Status403"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Status422"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Status429"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Status503"
+                    },
+                    "504": {
+                        "$ref": "#/components/responses/Status504"
+                    }
+                },
+                "x-zooza-cost": 5,
+                "x-zooza-groups": [
+                    "core_write"
+                ]
+            }
+        },
+        "/payments/{ID}": {
+            "get": {
+                "operationId": "get_payments_id",
+                "tags": [
+                    "Payments"
+                ],
+                "summary": "Get a payment",
+                "description": "One entry of the payments ledger, without the registration or order attached (read it with `GET /registrations/{ID}`). An id of another company, or one that does not exist, returns `[]`.",
+                "parameters": [
+                    {
+                        "name": "ID",
+                        "in": "path",
+                        "description": "Id of the payment.",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The payment.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Payment"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-RateLimit-Limit": {
+                                "$ref": "#/components/headers/X-RateLimit-Limit"
+                            },
+                            "X-RateLimit-Remaining": {
+                                "$ref": "#/components/headers/X-RateLimit-Remaining"
+                            },
+                            "X-RateLimit-Reset": {
+                                "$ref": "#/components/headers/X-RateLimit-Reset"
+                            },
+                            "X-RateLimit-Limit-Day": {
+                                "$ref": "#/components/headers/X-RateLimit-Limit-Day"
+                            },
+                            "X-RateLimit-Remaining-Day": {
+                                "$ref": "#/components/headers/X-RateLimit-Remaining-Day"
+                            },
+                            "X-RateLimit-Reset-Day": {
+                                "$ref": "#/components/headers/X-RateLimit-Reset-Day"
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/RequestError"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Status401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Status403"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Status422"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Status429"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Status503"
+                    },
+                    "504": {
+                        "$ref": "#/components/responses/Status504"
+                    }
+                },
+                "x-zooza-cost": 1,
+                "x-zooza-groups": [
+                    "core_read"
+                ]
+            }
+        },
+        "/payments/{ID}/refunds": {
+            "get": {
+                "operationId": "get_payments_id_refunds",
+                "tags": [
+                    "Payments"
+                ],
+                "summary": "List refunds of a payment",
+                "description": "The refunds made from one payment, through its payment provider or recorded in Zooza, each with the client. The first 50 come back; this endpoint does not page. For refunds across the company by date, use `GET /refunds`.",
+                "parameters": [
+                    {
+                        "name": "ID",
+                        "in": "path",
+                        "description": "Id of the payment.",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The refunds.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "total": {
+                                            "type": "integer",
+                                            "description": "Total matching items across all pages."
+                                        },
+                                        "page": {
+                                            "type": "integer",
+                                            "nullable": true
+                                        },
+                                        "page_size": {
+                                            "type": "integer",
+                                            "nullable": true
+                                        },
+                                        "settings": {
+                                            "description": "The filters the collection applied (object, or `[]` when none)."
+                                        },
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/PaymentRefund"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-RateLimit-Limit": {
+                                "$ref": "#/components/headers/X-RateLimit-Limit"
+                            },
+                            "X-RateLimit-Remaining": {
+                                "$ref": "#/components/headers/X-RateLimit-Remaining"
+                            },
+                            "X-RateLimit-Reset": {
+                                "$ref": "#/components/headers/X-RateLimit-Reset"
+                            },
+                            "X-RateLimit-Limit-Day": {
+                                "$ref": "#/components/headers/X-RateLimit-Limit-Day"
+                            },
+                            "X-RateLimit-Remaining-Day": {
+                                "$ref": "#/components/headers/X-RateLimit-Remaining-Day"
+                            },
+                            "X-RateLimit-Reset-Day": {
+                                "$ref": "#/components/headers/X-RateLimit-Reset-Day"
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/RequestError"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Status401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Status403"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Status422"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Status429"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Status503"
+                    },
+                    "504": {
+                        "$ref": "#/components/responses/Status504"
+                    }
+                },
+                "x-zooza-cost": 2,
+                "x-zooza-groups": [
+                    "core_read"
+                ]
+            }
+        },
+        "/inbound_payments": {
+            "get": {
+                "operationId": "get_inbound_payments",
+                "tags": [
+                    "Bank transactions"
+                ],
+                "summary": "List bank transactions",
+                "description": "Incoming bank transactions Zooza received for the company (from bank notification e-mails, the GoCardless bank connection or imported statements), matched or not, newest transaction date first. A matched transaction (`status` `paired`) is also in the payments ledger as the payment `payment_id`; the rest are waiting to be matched or were set aside. Each carries the registration it was matched to, if any. 50 per page unless `page_size` says otherwise.",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "status",
+                        "description": "Only transactions with these statuses (see `status`). Pipe-separate several, e.g. `new|staging` for those not matched yet. An unknown status matches nothing.",
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^(new|staging|paired|ignore|error)(\\|(new|staging|paired|ignore|error))*$"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "start",
+                        "description": "Transactions dated (`posting_date`) on or after this day (`YYYY-MM-DD`).",
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "end",
+                        "description": "Transactions dated (`posting_date`) on or before this day (`YYYY-MM-DD`, inclusive).",
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "payment_id",
+                        "description": "The transaction recorded as this payment (`GET /payments/{ID}`).",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "invoice_profile_id",
+                        "description": "Transactions received on the bank account of this billing profile.",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "invoice_profile_unattributed",
+                        "description": "`true`: only transactions not attributed to any billing profile.",
+                        "schema": {
+                            "type": "boolean"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "sort_by",
+                        "description": "`posting_date_desc` (default), `posting_date_asc`, `created_desc`, `created_asc`. Ties are ordered by id.",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "posting_date_desc",
+                                "posting_date_asc",
+                                "created_desc",
+                                "created_asc"
+                            ],
+                            "default": "posting_date_desc"
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "Zero-based page number. Default `0`.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "page_size",
+                        "in": "query",
+                        "description": "Transactions per page. Default `50`.",
+                        "schema": {
+                            "type": "integer",
+                            "default": 20
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "A page of bank transactions.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "total": {
+                                            "type": "integer",
+                                            "description": "Total matching items across all pages."
+                                        },
+                                        "page": {
+                                            "type": "integer",
+                                            "nullable": true
+                                        },
+                                        "page_size": {
+                                            "type": "integer",
+                                            "nullable": true
+                                        },
+                                        "settings": {
+                                            "description": "The filters the collection applied (object, or `[]` when none)."
+                                        },
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/BankTransaction"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-RateLimit-Limit": {
+                                "$ref": "#/components/headers/X-RateLimit-Limit"
+                            },
+                            "X-RateLimit-Remaining": {
+                                "$ref": "#/components/headers/X-RateLimit-Remaining"
+                            },
+                            "X-RateLimit-Reset": {
+                                "$ref": "#/components/headers/X-RateLimit-Reset"
+                            },
+                            "X-RateLimit-Limit-Day": {
+                                "$ref": "#/components/headers/X-RateLimit-Limit-Day"
+                            },
+                            "X-RateLimit-Remaining-Day": {
+                                "$ref": "#/components/headers/X-RateLimit-Remaining-Day"
+                            },
+                            "X-RateLimit-Reset-Day": {
+                                "$ref": "#/components/headers/X-RateLimit-Reset-Day"
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/RequestError"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Status401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Status403"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Status422"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Status429"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Status503"
+                    },
+                    "504": {
+                        "$ref": "#/components/responses/Status504"
+                    }
+                },
+                "x-zooza-cost": 2,
+                "x-zooza-groups": [
+                    "core_read"
+                ]
+            }
+        },
+        "/inbound_payments/{ID}": {
+            "get": {
+                "operationId": "get_inbound_payments_id",
+                "tags": [
+                    "Bank transactions"
+                ],
+                "summary": "Get a bank transaction",
+                "description": "One bank transaction with the registration it was matched to, if any. An id of another company, or one that does not exist, returns `[]`.",
+                "parameters": [
+                    {
+                        "name": "ID",
+                        "in": "path",
+                        "description": "Id of the bank transaction.",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The bank transaction.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/BankTransaction"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-RateLimit-Limit": {
+                                "$ref": "#/components/headers/X-RateLimit-Limit"
+                            },
+                            "X-RateLimit-Remaining": {
+                                "$ref": "#/components/headers/X-RateLimit-Remaining"
+                            },
+                            "X-RateLimit-Reset": {
+                                "$ref": "#/components/headers/X-RateLimit-Reset"
+                            },
+                            "X-RateLimit-Limit-Day": {
+                                "$ref": "#/components/headers/X-RateLimit-Limit-Day"
+                            },
+                            "X-RateLimit-Remaining-Day": {
+                                "$ref": "#/components/headers/X-RateLimit-Remaining-Day"
+                            },
+                            "X-RateLimit-Reset-Day": {
+                                "$ref": "#/components/headers/X-RateLimit-Reset-Day"
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/RequestError"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Status401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Status403"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Status422"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Status429"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Status503"
+                    },
+                    "504": {
+                        "$ref": "#/components/responses/Status504"
+                    }
+                },
+                "x-zooza-cost": 1,
+                "x-zooza-groups": [
+                    "core_read"
+                ]
+            }
+        },
+        "/refunds": {
+            "get": {
+                "operationId": "get_refunds",
+                "tags": [
+                    "Refunds"
+                ],
+                "summary": "List refunds",
+                "description": "Every refund of the company: the refund entries of the payments ledger, each with the provider refund when it went through a payment provider, and with the registration (`registrations`) or product order (`orders`) refunded. Newest refund date (`value_date`) first unless `sort_by` says otherwise. 50 per page unless `page_size` says otherwise.",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "start",
+                        "description": "Refunds dated (`value_date`) on or after this day (`YYYY-MM-DD`).",
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "end",
+                        "description": "Refunds dated (`value_date`) on or before this day (`YYYY-MM-DD`, inclusive).",
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "sort_by",
+                        "description": "`value_date_desc` (default) or `value_date_asc`.",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "value_date_desc",
+                                "value_date_asc"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "Zero-based page number. Default `0`.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "page_size",
+                        "in": "query",
+                        "description": "Refunds per page. Default `50`.",
+                        "schema": {
+                            "type": "integer",
+                            "default": 20
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "A page of refunds.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "total": {
+                                            "type": "integer",
+                                            "description": "Total matching items across all pages."
+                                        },
+                                        "page": {
+                                            "type": "integer",
+                                            "nullable": true
+                                        },
+                                        "page_size": {
+                                            "type": "integer",
+                                            "nullable": true
+                                        },
+                                        "settings": {
+                                            "description": "The filters the collection applied (object, or `[]` when none)."
+                                        },
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/Refund"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-RateLimit-Limit": {
+                                "$ref": "#/components/headers/X-RateLimit-Limit"
+                            },
+                            "X-RateLimit-Remaining": {
+                                "$ref": "#/components/headers/X-RateLimit-Remaining"
+                            },
+                            "X-RateLimit-Reset": {
+                                "$ref": "#/components/headers/X-RateLimit-Reset"
+                            },
+                            "X-RateLimit-Limit-Day": {
+                                "$ref": "#/components/headers/X-RateLimit-Limit-Day"
+                            },
+                            "X-RateLimit-Remaining-Day": {
+                                "$ref": "#/components/headers/X-RateLimit-Remaining-Day"
+                            },
+                            "X-RateLimit-Reset-Day": {
+                                "$ref": "#/components/headers/X-RateLimit-Reset-Day"
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/RequestError"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Status401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Status403"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Status422"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Status429"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Status503"
+                    },
+                    "504": {
+                        "$ref": "#/components/responses/Status504"
+                    }
+                },
+                "x-zooza-cost": 2,
+                "x-zooza-groups": [
+                    "core_read"
+                ]
+            }
+        },
+        "/refund_requests": {
+            "get": {
+                "operationId": "get_refund_requests",
+                "tags": [
+                    "Refund requests"
+                ],
+                "summary": "List refund requests",
+                "description": "Refunds the company's clients asked for, with their status and the client (`user`), newest first. An unknown `status` or `reason` is ignored, not refused. 50 per page unless `page_size` says otherwise.",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "status",
+                        "description": "Only requests with this status (see `status`).",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "pending",
+                                "approved",
+                                "denied"
+                            ]
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "reason",
+                        "description": "Only requests with this reason (see `reason`).",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "additional_session_cancellation"
+                            ]
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "order_id",
+                        "description": "Only requests for this booking.",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "Zero-based page number. Default `0`.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "page_size",
+                        "in": "query",
+                        "description": "Requests per page. Default `50`.",
+                        "schema": {
+                            "type": "integer",
+                            "default": 20
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "A page of refund requests.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "total": {
+                                            "type": "integer",
+                                            "description": "Total matching items across all pages."
+                                        },
+                                        "page": {
+                                            "type": "integer",
+                                            "nullable": true
+                                        },
+                                        "page_size": {
+                                            "type": "integer",
+                                            "nullable": true
+                                        },
+                                        "settings": {
+                                            "description": "The filters the collection applied (object, or `[]` when none)."
+                                        },
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/RefundRequest"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-RateLimit-Limit": {
+                                "$ref": "#/components/headers/X-RateLimit-Limit"
+                            },
+                            "X-RateLimit-Remaining": {
+                                "$ref": "#/components/headers/X-RateLimit-Remaining"
+                            },
+                            "X-RateLimit-Reset": {
+                                "$ref": "#/components/headers/X-RateLimit-Reset"
+                            },
+                            "X-RateLimit-Limit-Day": {
+                                "$ref": "#/components/headers/X-RateLimit-Limit-Day"
+                            },
+                            "X-RateLimit-Remaining-Day": {
+                                "$ref": "#/components/headers/X-RateLimit-Remaining-Day"
+                            },
+                            "X-RateLimit-Reset-Day": {
+                                "$ref": "#/components/headers/X-RateLimit-Reset-Day"
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/RequestError"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Status401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Status403"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Status422"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Status429"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Status503"
+                    },
+                    "504": {
+                        "$ref": "#/components/responses/Status504"
+                    }
+                },
+                "x-zooza-cost": 2,
+                "x-zooza-groups": [
+                    "core_read"
+                ]
+            }
+        },
+        "/refund_requests/{ID}": {
+            "get": {
+                "operationId": "get_refund_requests_id",
+                "tags": [
+                    "Refund requests"
+                ],
+                "summary": "Get a refund request",
+                "description": "One refund request with the client. An id of another company, or one that does not exist, returns `[]`.",
+                "parameters": [
+                    {
+                        "name": "ID",
+                        "in": "path",
+                        "description": "Id of the refund request.",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The refund request.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RefundRequest"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-RateLimit-Limit": {
+                                "$ref": "#/components/headers/X-RateLimit-Limit"
+                            },
+                            "X-RateLimit-Remaining": {
+                                "$ref": "#/components/headers/X-RateLimit-Remaining"
+                            },
+                            "X-RateLimit-Reset": {
+                                "$ref": "#/components/headers/X-RateLimit-Reset"
+                            },
+                            "X-RateLimit-Limit-Day": {
+                                "$ref": "#/components/headers/X-RateLimit-Limit-Day"
+                            },
+                            "X-RateLimit-Remaining-Day": {
+                                "$ref": "#/components/headers/X-RateLimit-Remaining-Day"
+                            },
+                            "X-RateLimit-Reset-Day": {
+                                "$ref": "#/components/headers/X-RateLimit-Reset-Day"
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/RequestError"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Status401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Status403"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Status422"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Status429"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Status503"
+                    },
+                    "504": {
+                        "$ref": "#/components/responses/Status504"
+                    }
+                },
+                "x-zooza-cost": 1,
+                "x-zooza-groups": [
+                    "core_read"
+                ]
+            }
+        },
+        "/scheduled_payments": {
+            "get": {
+                "operationId": "get_scheduled_payments",
+                "tags": [
+                    "Scheduled payments"
+                ],
+                "summary": "List scheduled payments",
+                "description": "Instalments of the registrations' payment plans, each with its registration (`order`), earliest due date first. Without `status`, instalments still to come (`scheduled`) and those already charged (`processed`) are listed. What is still expected is `status=scheduled`; what is overdue is `status=scheduled` with `to` set to yesterday. 50 per page unless `page_size` says otherwise.",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "status",
+                        "description": "Only instalments with these statuses. Pipe-separate several. `any` (default) means `scheduled|processed`.",
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^(any|scheduled|processed|canceled|deleted)(\\|(any|scheduled|processed|canceled|deleted))*$"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "from",
+                        "description": "Instalments due (`scheduled_at`) on or after this day (`YYYY-MM-DD`).",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "to",
+                        "description": "Instalments due (`scheduled_at`) on or before this day (`YYYY-MM-DD`, inclusive).",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "course_id",
+                        "description": "Instalments of registrations in these programmes. Pipe-separate several.",
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^[0-9]+(\\|[0-9]+)*$"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "payment_schedule_template_id",
+                        "description": "Instalments of payment plans made from these payment plan templates. Pipe-separate several.",
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^[0-9]+(\\|[0-9]+)*$"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "user",
+                        "description": "Free-text search on the registration: the client's name, e-mail or phone, or the registration id.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "Zero-based page number. Default `0`.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "page_size",
+                        "in": "query",
+                        "description": "Instalments per page. Default `50`.",
+                        "schema": {
+                            "type": "integer",
+                            "default": 20
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "A page of scheduled payments.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "total": {
+                                            "type": "integer",
+                                            "description": "Total matching items across all pages."
+                                        },
+                                        "page": {
+                                            "type": "integer",
+                                            "nullable": true
+                                        },
+                                        "page_size": {
+                                            "type": "integer",
+                                            "nullable": true
+                                        },
+                                        "settings": {
+                                            "description": "The filters the collection applied (object, or `[]` when none)."
+                                        },
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/ScheduledPayment"
                                             }
                                         }
                                     }
@@ -11116,6 +12493,1230 @@
             "InstructorId": {
                 "description": "Trainer_ID is a synonym to User_ID",
                 "type": "integer"
+            },
+            "Payment": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "description": "Id of the ledger entry.",
+                        "type": "integer"
+                    },
+                    "order_id": {
+                        "description": "Id of what the entry belongs to: a registration when `order_type` is `course`, a product order when it is `product`.",
+                        "type": "integer"
+                    },
+                    "variable_symbol": {
+                        "description": "Variable symbol the payment was made with, as the bank or the company recorded it. Usually the registration or order id.",
+                        "type": "integer"
+                    },
+                    "amount": {
+                        "description": "Amount in `currency`. Money received is positive; charges (fees, instalments, product prices) and refunds are negative, because the ledger records what the client owes as negative and what they paid as positive.",
+                        "type": "number"
+                    },
+                    "order_type": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "`course`: `order_id` is a registration. `product`: `order_id` is a product order.",
+                        "enum": [
+                            "course",
+                            "product",
+                            null
+                        ]
+                    },
+                    "posting_date": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "Date the entry was recorded in Zooza (`YYYY-MM-DD`)."
+                    },
+                    "value_date": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "Date the money reached the bank account (`YYYY-MM-DD`), when the bank or payment provider reports it: payments from GoCardless and from imported bank statements. For a payment matched from a bank notification e-mail, and for entries without a bank transfer (cash, corrections, charges), it is the day the entry was recorded. The `start`, `end` and `month` filters and the default order use this date."
+                    },
+                    "due_date": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "Due date the entry was recorded with, if any (`YYYY-MM-DD`)."
+                    },
+                    "payers_reference": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "Reference the payer gave, as the bank reported it."
+                    },
+                    "payers_bank_reference": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "The bank's reference of the transaction."
+                    },
+                    "currency": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "Currency code, e.g. `EUR`."
+                    },
+                    "transaction_type": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "Kind of entry, compared without regard to case: many entries are stored in upper case (`CREDIT_VIA_TRANSFER`, `CREDIT`). Money received: `credit` (cash), `credit_via_transfer` (bank transfer), `direct_debit`, and card payments (`stripe_connect`, `stripe`, `cardpay`, `global_payments`, `gp_webpay` and other card providers). Charges and corrections: `course_payment`, `course_payment_correction`, `additional_course_payment`, `additional_course_payment_correction`, `product_payment`, `product_payment_correction`, `registration_fee`, `registration_fee_correction`, `payment_schedule` (an instalment), `discount`, `discount_correction`, `credit_correction`, `refund`. Transfers between linked bookings: `management_transfer_debt`, `management_transfer_debt_correction`, `management_transfer_credit`, `management_transfer_credit_correction`."
+                    },
+                    "note": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "Note the company wrote on the entry."
+                    },
+                    "information_for_beneficiary": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "Message for the recipient, as the bank reported it."
+                    },
+                    "bic": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "BIC of the payer's bank, when known."
+                    },
+                    "payers_iban": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "IBAN the money came from, when known."
+                    },
+                    "origin": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "Where the entry came from: `automatic` (written by Zooza, e.g. an instalment or an online payment), `inbound` (matched from the bank), `manual` (entered by the company), `import` (imported from a file). Older entries may carry other values."
+                    },
+                    "created_by": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "E-mail of the user who recorded the entry, or the process that wrote it."
+                    },
+                    "modified_by": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "E-mail of the user who last changed the entry."
+                    },
+                    "created": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "When the entry was recorded (`YYYY-MM-DD HH:MM:SS`)."
+                    },
+                    "modified": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "When the entry was last changed (`YYYY-MM-DD HH:MM:SS`)."
+                    },
+                    "registrations": {
+                        "$ref": "#/components/schemas/RegistrationDetail"
+                    },
+                    "orders": {
+                        "$ref": "#/components/schemas/ProductOrder"
+                    },
+                    "payment_request": {
+                        "$ref": "#/components/schemas/PaymentRequest"
+                    }
+                },
+                "example": {
+                    "id": 121278,
+                    "order_id": 249771,
+                    "order_type": "course",
+                    "variable_symbol": 249771,
+                    "posting_date": "2026-12-10",
+                    "value_date": "2026-12-10",
+                    "due_date": null,
+                    "payers_reference": "",
+                    "payers_bank_reference": "",
+                    "amount": 10,
+                    "currency": "EUR",
+                    "transaction_type": "credit_via_transfer",
+                    "note": "Course fee, autumn term",
+                    "information_for_beneficiary": "",
+                    "bic": "",
+                    "payers_iban": "SK3112000000198742637541",
+                    "origin": "inbound",
+                    "created_by": "office@example.com",
+                    "modified_by": "office@example.com",
+                    "created": "2026-12-10 17:46:47",
+                    "modified": "2026-12-10 17:46:47"
+                }
+            },
+            "ProductOrder": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "description": "Id of the product order.",
+                        "type": "integer"
+                    },
+                    "product_id": {
+                        "description": "Id of the product ordered.",
+                        "type": "integer"
+                    },
+                    "user_id": {
+                        "description": "Id of the client who ordered.",
+                        "type": "integer"
+                    },
+                    "company_id": {
+                        "description": "Id of the company.",
+                        "type": "integer"
+                    },
+                    "payments_managed_by": {
+                        "description": "When the order's payments are recorded on another booking: the id of that booking (see `payments_managed_by_type`); `0` otherwise.",
+                        "type": "integer"
+                    },
+                    "parent": {
+                        "description": "Id of the parent order when this order was created under another one; `0` otherwise.",
+                        "type": "integer"
+                    },
+                    "status": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "State of the order: `new`, `pending` (waiting for an online payment to finish), `completed` or `deleted`."
+                    },
+                    "payment_status": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "How far the order is paid: `no_debt` (nothing to pay), `unpaid`, `partially_paid`, `paid`, `overpaid`. `null` on older orders."
+                    },
+                    "payments_managed_by_type": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "Kind of booking `payments_managed_by` points to: `course` (a registration) or `product` (a product order).",
+                        "enum": [
+                            "course",
+                            "product",
+                            null
+                        ]
+                    },
+                    "created": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "When the order was created (`YYYY-MM-DD HH:MM:SS`)."
+                    },
+                    "modified": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "When the order was last changed (`YYYY-MM-DD HH:MM:SS`)."
+                    },
+                    "__users__full_name": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "Full name of the client."
+                    },
+                    "__users__first_name": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "First name of the client."
+                    },
+                    "__users__last_name": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "Last name of the client."
+                    },
+                    "__users__phone": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "Phone of the client."
+                    },
+                    "__users__email": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "E-mail of the client."
+                    },
+                    "origin": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "How the order was created; `null` for orders from the online shop."
+                    },
+                    "__products__name": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "Name of the product."
+                    },
+                    "currency": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "Currency code, e.g. `EUR`."
+                    },
+                    "__calc__debt": {
+                        "description": "What the client owes for the order, as a negative amount.",
+                        "type": "number"
+                    },
+                    "__calc__paid": {
+                        "description": "What the client has paid for the order.",
+                        "type": "number"
+                    },
+                    "__calc__balance": {
+                        "description": "Paid minus owed: negative while something is due, `0` when settled, positive when overpaid.",
+                        "type": "number"
+                    },
+                    "currency_rate": {
+                        "description": "Exchange rate to the company's currency at the time of the order; `1` in the same currency.",
+                        "type": "number"
+                    }
+                },
+                "example": {
+                    "id": 8200,
+                    "product_id": 16655,
+                    "user_id": 1,
+                    "company_id": 1,
+                    "status": "completed",
+                    "payments_managed_by": 0,
+                    "parent": 0,
+                    "payments_managed_by_type": "course",
+                    "payment_status": "partially_paid",
+                    "created": "2026-10-08 08:25:07",
+                    "modified": "2026-12-15 12:28:21",
+                    "__calc__debt": -90,
+                    "__calc__paid": 60,
+                    "__calc__balance": -30,
+                    "__users__full_name": "Jana Example",
+                    "__users__first_name": "Jana",
+                    "__users__last_name": "Example",
+                    "__users__phone": "+421900000000",
+                    "__users__email": "jana@example.com",
+                    "origin": null,
+                    "__products__name": "Summer camp T-shirt",
+                    "currency": "EUR",
+                    "currency_rate": 1
+                }
+            },
+            "BankTransaction": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "description": "Id of the bank transaction.",
+                        "type": "integer"
+                    },
+                    "inbound_id": {
+                        "description": "Id of the bank notification e-mail the transaction was read from; `0` when it came another way (GoCardless, a statement import).",
+                        "type": "integer"
+                    },
+                    "company_id": {
+                        "description": "Id of the company.",
+                        "type": "integer"
+                    },
+                    "invoice_profile_id": {
+                        "description": "Id of the company's billing profile whose bank account received the money; `0` or `null` when not known.",
+                        "type": "integer"
+                    },
+                    "order_id": {
+                        "description": "Id of the booking the transaction was matched to (see `order_type`); `0` when not matched.",
+                        "type": "integer"
+                    },
+                    "payment_id": {
+                        "description": "Id of the payment recorded from this transaction (`GET /payments/{ID}`); `0` when none.",
+                        "type": "integer"
+                    },
+                    "llm_duplicate_of": {
+                        "description": "Id of an earlier transaction the assistant thinks this one duplicates; `0` when none.",
+                        "type": "integer"
+                    },
+                    "create_invoice": {
+                        "description": "`1` when an invoice is to be issued for the payment recorded from this transaction (set on statement imports).",
+                        "type": "integer"
+                    },
+                    "ignored_by_filter_id": {
+                        "description": "Id of the company's rule that set the transaction aside; `0` when none.",
+                        "type": "integer"
+                    },
+                    "covered_by_filter_id": {
+                        "description": "Id of an existing rule that already covers transactions like this one; `0` when none.",
+                        "type": "integer"
+                    },
+                    "paired_by_payer_account_id": {
+                        "description": "Id of the remembered payer account that matched the transaction; `null` when it was matched another way.",
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "amount": {
+                        "description": "Amount received.",
+                        "type": "number"
+                    },
+                    "llm_confidence": {
+                        "description": "The assistant's confidence in its suggestion, from `0` to `1`.",
+                        "type": "number"
+                    },
+                    "payers_iban": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "IBAN the money came from, when the bank reports it."
+                    },
+                    "note": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "Message of the transfer, as the bank reported it."
+                    },
+                    "provider": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "Where Zooza read the transaction from: a bank's notification e-mails (e.g. `tatra_banka`, `vub`, `slsp`, `csob`, `csobcz`, `fio`, `fiocz`, `kbcz`, `rfcz`), `go_cardless` (bank connection), or `csv` (an imported statement)."
+                    },
+                    "created": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "When Zooza received the transaction (`YYYY-MM-DD HH:MM:SS`)."
+                    },
+                    "posting_date": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "Date of the transaction (`YYYY-MM-DD`): the bank's booking date for GoCardless and imported statements, the day of the notification e-mail otherwise. The `start` and `end` filters use this date."
+                    },
+                    "status": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "Where the transaction is in matching: `new` (not matched yet), `staging` (being matched), `paired` (matched to a booking and recorded as a payment, see `payment_id`), `ignore` (set aside, not a client payment) or `error` (could not be processed).",
+                        "enum": [
+                            "new",
+                            "ignore",
+                            "paired",
+                            "staging",
+                            "error",
+                            null
+                        ]
+                    },
+                    "order_type": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "`course`: `order_id` is a registration. `product`: a product order. `not_set`: not matched to a booking yet.",
+                        "enum": [
+                            "course",
+                            "product",
+                            "not_set",
+                            null
+                        ]
+                    },
+                    "transaction_id": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "The bank's or provider's id of the transaction, when it gives one."
+                    },
+                    "llm_decision": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "What Zooza's matching assistant suggested: `pair` (match to a booking), `manual` (leave to a person), `ignore` (not a client payment); `null` when it did not look at the transaction."
+                    },
+                    "llm_reasoning_en": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "The assistant's reasoning, in English."
+                    },
+                    "llm_reasoning_locale": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "The assistant's reasoning, in the company's language."
+                    },
+                    "llm_evaluated_at": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "When the assistant looked at the transaction (`YYYY-MM-DD HH:MM:SS`)."
+                    },
+                    "origin": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "`inbound` (read from the bank) or `import` (from an imported statement)."
+                    },
+                    "paired_automatically": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "`1` when Zooza set the current `status` on its own (matched or set aside), `0` when a person did, `null` while it is still `new`."
+                    },
+                    "filter_creation_status": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "Outcome of offering a rule from this transaction: `created`, `rejected_existing_filter` (a rule already covers it), `rejected_legitimate` (it is a real client payment); `null` when none was offered."
+                    },
+                    "original_transaction_data": {
+                        "description": "The transaction as Zooza received it (for an e-mail, its text)."
+                    },
+                    "parser_log": {
+                        "description": "What Zooza found when reading the transaction (which checks passed)."
+                    },
+                    "llm_alternative_targets": {
+                        "description": "Other bookings the assistant considered."
+                    },
+                    "registration": {
+                        "description": "The registration the transaction was matched to; `null` when it is not matched to one.",
+                        "type": "object",
+                        "nullable": true,
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/RegistrationDetail"
+                            }
+                        ]
+                    }
+                },
+                "example": {
+                    "id": 13045,
+                    "inbound_id": 0,
+                    "company_id": 1,
+                    "invoice_profile_id": 1,
+                    "order_id": 249771,
+                    "order_type": "course",
+                    "amount": 10,
+                    "payers_iban": "SK3112000000198742637541",
+                    "note": "Course fee, autumn term",
+                    "provider": "fiocz",
+                    "created": "2026-12-10 17:46:46",
+                    "posting_date": "2026-12-10",
+                    "status": "paired",
+                    "original_transaction_data": {
+                        "text": "Your account balance increased by 40.00 EUR."
+                    },
+                    "parser_log": {
+                        "transaction_has_booking_date": true
+                    },
+                    "payment_id": 121278,
+                    "transaction_id": "TX-0001",
+                    "paired_automatically": 0,
+                    "llm_decision": null,
+                    "llm_reasoning_en": null,
+                    "llm_reasoning_locale": null,
+                    "llm_confidence": 0,
+                    "llm_alternative_targets": null,
+                    "llm_evaluated_at": null,
+                    "llm_duplicate_of": 0,
+                    "create_invoice": 0,
+                    "origin": "inbound",
+                    "ignored_by_filter_id": 0,
+                    "filter_creation_status": null,
+                    "covered_by_filter_id": 0,
+                    "paired_by_payer_account_id": null
+                }
+            },
+            "Refund": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "description": "Id of the refund entry in the payments ledger (`GET /payments/{ID}`).",
+                        "type": "integer"
+                    },
+                    "order_id": {
+                        "description": "Id of the booking refunded (see `order_type`).",
+                        "type": "integer"
+                    },
+                    "variable_symbol": {
+                        "description": "Id of the payment the refund returns money from (`GET /payments/{ID}`), when known.",
+                        "type": "integer"
+                    },
+                    "payment_request_id": {
+                        "description": "Id of the online payment refunded through its payment provider; `null` or `0` for refunds made outside a payment provider.",
+                        "type": "integer"
+                    },
+                    "amount": {
+                        "description": "Amount refunded, always negative (money going back to the client).",
+                        "type": "number"
+                    },
+                    "order_type": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "`course`: `order_id` is a registration. `product`: a product order.",
+                        "enum": [
+                            "course",
+                            "product",
+                            null
+                        ]
+                    },
+                    "posting_date": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "Date the refund was recorded (`YYYY-MM-DD`)."
+                    },
+                    "value_date": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "Date of the refund for the books (`YYYY-MM-DD`). The `start` and `end` filters use this date."
+                    },
+                    "due_date": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "Due date, if any (`YYYY-MM-DD`)."
+                    },
+                    "currency": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "Currency code, e.g. `EUR`."
+                    },
+                    "transaction_type": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "Always `refund`."
+                    },
+                    "note": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "Note written on the refund."
+                    },
+                    "origin": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "Where the entry came from, e.g. `automatic` (written by Zooza) or `manual` (entered by the company)."
+                    },
+                    "created_by": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "Who recorded the refund: a user id, an e-mail, or the process that wrote it."
+                    },
+                    "created": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "When the refund was recorded (`YYYY-MM-DD HH:MM:SS`)."
+                    },
+                    "modified": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "When it was last changed (`YYYY-MM-DD HH:MM:SS`)."
+                    },
+                    "status": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "Result of the provider refund: `ok`, `fail` or `pending`; `null` when the refund did not go through a payment provider."
+                    },
+                    "provider": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "Always `zooza`: the entry is from the Zooza ledger."
+                    },
+                    "original_payment_method": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "How the refunded payment was made, e.g. `stripe_connect`, `go_cardless`, `global_payments`, `course_payment`; `null` when not known."
+                    },
+                    "refund_kind": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "`full` (the whole payment) or `partial`; `null` when not known."
+                    },
+                    "source": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "`gateway` (refunded through the payment provider) or `administrative` (recorded in Zooza, money returned another way); `null` for older refunds."
+                    },
+                    "provider_refund_id": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "The payment provider's id of the refund, when it gives one."
+                    },
+                    "registrations": {
+                        "$ref": "#/components/schemas/RegistrationDetail"
+                    },
+                    "orders": {
+                        "$ref": "#/components/schemas/ProductOrder"
+                    }
+                },
+                "example": {
+                    "id": 97053,
+                    "order_id": 50802,
+                    "order_type": "course",
+                    "variable_symbol": 50245,
+                    "posting_date": "2026-11-09",
+                    "value_date": "2026-11-09",
+                    "due_date": null,
+                    "amount": -10,
+                    "currency": "EUR",
+                    "transaction_type": "refund",
+                    "note": "",
+                    "origin": "automatic",
+                    "created": "2026-11-09 18:41:22",
+                    "modified": "2026-11-09 18:41:22",
+                    "status": "ok",
+                    "provider": "zooza",
+                    "source": "administrative",
+                    "provider_refund_id": null,
+                    "payment_request_id": 633,
+                    "created_by": "office@example.com",
+                    "original_payment_method": "stripe_connect",
+                    "refund_kind": "full"
+                }
+            },
+            "PaymentRefund": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "description": "Id of the refund.",
+                        "type": "integer"
+                    },
+                    "payment_id": {
+                        "description": "Id of the payment refunded (`GET /payments/{ID}`).",
+                        "type": "integer"
+                    },
+                    "order_id": {
+                        "description": "Id of the booking refunded (see `order_type`).",
+                        "type": "integer"
+                    },
+                    "payment_request_id": {
+                        "description": "Id of the online payment refunded through its payment provider; `0` when none.",
+                        "type": "integer"
+                    },
+                    "company_id": {
+                        "description": "Id of the company.",
+                        "type": "integer"
+                    },
+                    "error_code": {
+                        "description": "The provider's error code when `result` is `fail`; `0` otherwise.",
+                        "type": "integer"
+                    },
+                    "created_by": {
+                        "description": "Id of the user who made the refund.",
+                        "type": "integer"
+                    },
+                    "order_type": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "`course`: `order_id` is a registration. `product`: a product order."
+                    },
+                    "result": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "`ok` (refunded), `fail` (the provider refused, see `error_code`) or `pending` (waiting for the provider).",
+                        "enum": [
+                            "ok",
+                            "fail",
+                            "pending",
+                            null
+                        ]
+                    },
+                    "request": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "What Zooza sent to the provider."
+                    },
+                    "response": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "What the provider answered."
+                    },
+                    "sign": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "Signature of the provider exchange, for providers that sign it."
+                    },
+                    "provider": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "Payment provider of the refund: `besteron`, `tatra_banka`, `stripe_connect`, `go_cardless`, `global_payments` or `gp_webpay`.",
+                        "enum": [
+                            "besteron",
+                            "tatra_banka",
+                            "stripe_connect",
+                            "go_cardless",
+                            "global_payments",
+                            "gp_webpay",
+                            null
+                        ]
+                    },
+                    "source": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "`gateway` (refunded through the payment provider) or `administrative` (recorded in Zooza, money returned another way).",
+                        "enum": [
+                            "gateway",
+                            "administrative",
+                            null
+                        ]
+                    },
+                    "created": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "When the refund was made (`YYYY-MM-DD HH:MM:SS`)."
+                    },
+                    "updated": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "When it was last changed (`YYYY-MM-DD HH:MM:SS`)."
+                    },
+                    "provider_refund_id": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "The payment provider's id of the refund, when it gives one."
+                    },
+                    "amount": {
+                        "description": "Amount refunded, positive.",
+                        "type": "number"
+                    },
+                    "user": {
+                        "$ref": "#/components/schemas/User"
+                    }
+                },
+                "example": {
+                    "id": 345,
+                    "payment_id": 50245,
+                    "order_id": 50802,
+                    "order_type": "course",
+                    "payment_request_id": 633,
+                    "company_id": 1,
+                    "amount": 10,
+                    "result": "ok",
+                    "error_code": 0,
+                    "request": "[]",
+                    "response": null,
+                    "sign": null,
+                    "provider": "stripe_connect",
+                    "source": "administrative",
+                    "created": "2026-11-09 18:41:22",
+                    "updated": "2026-11-09 18:41:22",
+                    "created_by": 1,
+                    "provider_refund_id": null
+                }
+            },
+            "RefundRequest": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "description": "Id of the refund request.",
+                        "type": "integer"
+                    },
+                    "company_id": {
+                        "description": "Id of the company.",
+                        "type": "integer"
+                    },
+                    "order_id": {
+                        "description": "Id of the booking the refund is asked for (see `order_type`).",
+                        "type": "integer"
+                    },
+                    "user_id": {
+                        "description": "Id of the client who asked.",
+                        "type": "integer"
+                    },
+                    "resolved_by": {
+                        "description": "Id of the user who approved or denied it; `null` while `pending`.",
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "policy_amount": {
+                        "description": "Amount the company's refund rules give for this request.",
+                        "type": "number"
+                    },
+                    "amount": {
+                        "description": "Amount to refund: `policy_amount`, or the amount the company set when approving (see `amount_overridden`).",
+                        "type": "number"
+                    },
+                    "max_refundable": {
+                        "description": "Most that can be refunded: what the client paid for it.",
+                        "type": "number"
+                    },
+                    "amount_overridden": {
+                        "description": "`true` when the company changed the amount when approving.",
+                        "type": "boolean"
+                    },
+                    "context": {
+                        "description": "What the request is about, e.g. `credit_id` and `event_id` of the cancelled session."
+                    },
+                    "order_type": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "`course`: `order_id` is a registration. `product`: a product order."
+                    },
+                    "reason": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "Why the refund is asked for. `additional_session_cancellation`: the client cancelled a purchased additional session.",
+                        "enum": [
+                            "additional_session_cancellation",
+                            null
+                        ]
+                    },
+                    "currency": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "Currency code, e.g. `EUR`."
+                    },
+                    "policy_ref": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "Which refund rule priced the request."
+                    },
+                    "status": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "`pending` (waiting for the company), `approved` or `denied`.",
+                        "enum": [
+                            "pending",
+                            "approved",
+                            "denied",
+                            null
+                        ]
+                    },
+                    "customer_note": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "Note from the client."
+                    },
+                    "admin_note": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "Note from the company, written when deciding."
+                    },
+                    "created": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "When the client asked (`YYYY-MM-DD HH:MM:SS`)."
+                    },
+                    "resolved_at": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "When the company approved or denied it (`YYYY-MM-DD HH:MM:SS`); `null` while `pending`."
+                    },
+                    "user": {
+                        "description": "The client who asked; `null` when the account no longer exists.",
+                        "type": "object",
+                        "nullable": true,
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/User"
+                            }
+                        ]
+                    }
+                },
+                "example": {
+                    "id": 5437,
+                    "company_id": 1,
+                    "order_id": 271685,
+                    "order_type": "course",
+                    "user_id": 81009,
+                    "reason": "additional_session_cancellation",
+                    "currency": "EUR",
+                    "policy_amount": 10,
+                    "policy_ref": "additional_session_cancellation:full_1to1:v1",
+                    "amount": 10,
+                    "max_refundable": 10,
+                    "amount_overridden": false,
+                    "status": "pending",
+                    "context": {
+                        "credit_id": 61072,
+                        "event_id": 9313641
+                    },
+                    "customer_note": "Cannot attend, please refund.",
+                    "admin_note": "",
+                    "created": "2026-12-15 12:57:02",
+                    "resolved_at": null,
+                    "resolved_by": null
+                }
+            },
+            "ScheduledPayment": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "description": "Id of the instalment.",
+                        "type": "integer"
+                    },
+                    "company_id": {
+                        "description": "Id of the company.",
+                        "type": "integer"
+                    },
+                    "order_payment_schedule_id": {
+                        "description": "Id of the registration's payment plan the instalment is part of.",
+                        "type": "integer"
+                    },
+                    "order_id": {
+                        "description": "Id of the registration the instalment belongs to.",
+                        "type": "integer"
+                    },
+                    "amount_payment_id": {
+                        "description": "Id of the ledger entry that charged `amount` (`GET /payments/{ID}`); `0` before it is processed.",
+                        "type": "integer"
+                    },
+                    "discount_amount_payment_id": {
+                        "description": "Id of the ledger entry of the discount; `0` when none.",
+                        "type": "integer"
+                    },
+                    "schedule_discount_amount_payment_id": {
+                        "description": "Id of the ledger entry of that discount; `0` when none.",
+                        "type": "integer"
+                    },
+                    "loyalty_discount_amount_payment_id": {
+                        "description": "Id of the ledger entry of the loyalty discount; `0` when none.",
+                        "type": "integer"
+                    },
+                    "scheduled_at": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "Day the instalment falls due (`YYYY-MM-DD`). The `from` and `to` filters use this date."
+                    },
+                    "notify_at": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "Day the client is reminded of it (`YYYY-MM-DD`)."
+                    },
+                    "warn_at": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "Day the client is warned it is overdue (`YYYY-MM-DD`)."
+                    },
+                    "status": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "`scheduled` (still to come), `processed` (charged to the registration, see `processed`), `canceled` or `deleted`.",
+                        "enum": [
+                            "scheduled",
+                            "canceled",
+                            "processed",
+                            "deleted",
+                            null
+                        ]
+                    },
+                    "processed": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "When the instalment was charged to the registration (`YYYY-MM-DD HH:MM:SS`); `null` while `scheduled`."
+                    },
+                    "created": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "When the instalment was created (`YYYY-MM-DD HH:MM:SS`)."
+                    },
+                    "updated": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "When it was last changed (`YYYY-MM-DD HH:MM:SS`)."
+                    },
+                    "order_type": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "`course`: `order_id` is a registration; every instalment today belongs to one. `product` is reserved for product orders.",
+                        "enum": [
+                            "course",
+                            "product",
+                            null
+                        ]
+                    },
+                    "amount_note": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "Note on the instalment."
+                    },
+                    "discount_amount_note": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "Note on the discount."
+                    },
+                    "schedule_discount_amount_note": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "Note on that discount."
+                    },
+                    "loyalty_discount_amount_note": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "Note on the loyalty discount."
+                    },
+                    "currency": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "Currency code, e.g. `EUR`."
+                    },
+                    "schedule_discount_amount": {
+                        "description": "Discount the payment plan gives on this instalment, positive.",
+                        "type": "number"
+                    },
+                    "discount_amount": {
+                        "description": "Discount applied to the instalment, positive.",
+                        "type": "number"
+                    },
+                    "amount": {
+                        "description": "Amount of the instalment, negative (what the client owes).",
+                        "type": "number"
+                    },
+                    "loyalty_discount_amount": {
+                        "description": "Loyalty discount on this instalment, positive.",
+                        "type": "number"
+                    },
+                    "currency_rate": {
+                        "description": "Exchange rate to the company's currency; `1` in the same currency.",
+                        "type": "number"
+                    },
+                    "__calc__adjustments_total": {
+                        "description": "Sum of the adjustments made to this instalment.",
+                        "type": "number"
+                    },
+                    "notified": {
+                        "description": "`true` once the reminder was sent.",
+                        "type": "boolean"
+                    },
+                    "warned": {
+                        "description": "`true` once the overdue warning was sent.",
+                        "type": "boolean"
+                    },
+                    "sent_to_offline_charge": {
+                        "description": "`true` once it was sent to be charged to the saved card.",
+                        "type": "boolean"
+                    },
+                    "offline_charge_available": {
+                        "description": "`true` when the instalment can be charged to the client's saved card.",
+                        "type": "boolean"
+                    },
+                    "__calc__effective_amount": {
+                        "type": "number",
+                        "description": "What the instalment comes to after its adjustments: `amount` plus `__calc__adjustments_total`, never above `0`."
+                    },
+                    "order": {
+                        "$ref": "#/components/schemas/RegistrationDetail"
+                    }
+                },
+                "example": {
+                    "id": 26351,
+                    "company_id": 1,
+                    "order_id": 154075,
+                    "order_type": "course",
+                    "order_payment_schedule_id": 17822,
+                    "scheduled_at": "2026-12-22",
+                    "status": "scheduled",
+                    "processed": null,
+                    "updated": "2026-11-10 16:04:28",
+                    "schedule_discount_amount": 0,
+                    "discount_amount": 0,
+                    "amount": -45,
+                    "loyalty_discount_amount": 0,
+                    "amount_note": "ZOOZA: Instalment 2 of 2 of the payment plan",
+                    "discount_amount_note": "",
+                    "schedule_discount_amount_note": "",
+                    "loyalty_discount_amount_note": "",
+                    "loyalty_discount_amount_payment_id": 0,
+                    "notify_at": "2026-12-20",
+                    "notified": false,
+                    "warn_at": "2027-01-01",
+                    "warned": false,
+                    "sent_to_offline_charge": false,
+                    "offline_charge_available": false,
+                    "currency": "EUR",
+                    "currency_rate": 1,
+                    "__calc__adjustments_total": 0,
+                    "__calc__effective_amount": -45
+                }
+            },
+            "PaymentRequest": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "description": "Id of the payment attempt.",
+                        "type": "integer"
+                    },
+                    "order_id": {
+                        "description": "Id of the booking paid for (see `order_type`).",
+                        "type": "integer"
+                    },
+                    "company_id": {
+                        "description": "Id of the company.",
+                        "type": "integer"
+                    },
+                    "payment_id": {
+                        "description": "Id of the payment recorded when the attempt succeeded (`GET /payments/{ID}`); `0` otherwise.",
+                        "type": "integer"
+                    },
+                    "external_payment_id": {
+                        "description": "The payment provider's id of the payment, when it gives a numeric one; `0` otherwise.",
+                        "type": "integer"
+                    },
+                    "order_type": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "`course`: `order_id` is a registration. `product`: a product order.",
+                        "enum": [
+                            "course",
+                            "product",
+                            null
+                        ]
+                    },
+                    "result": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "Outcome: `ok` (paid), `fail`, `expired` (not finished in time), `already_processed` (paid by an earlier attempt); `null` while it is still open."
+                    },
+                    "check_response": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "What the provider answered to that check."
+                    },
+                    "checked": {
+                        "type": "integer",
+                        "nullable": true,
+                        "description": "`1` once Zooza checked the outcome with the provider."
+                    },
+                    "request": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "What Zooza sent to the provider."
+                    },
+                    "response": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "What the provider answered."
+                    },
+                    "created": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "When the attempt started (`YYYY-MM-DD HH:MM:SS`)."
+                    },
+                    "modified": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "When it last changed (`YYYY-MM-DD HH:MM:SS`)."
+                    },
+                    "expires": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "When the attempt expires if not finished (`YYYY-MM-DD HH:MM:SS`)."
+                    },
+                    "provider": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "Payment provider: `besteron`, `tatra_banka`, `tatra_banka_cz`, `stripe`, `go_cardless`, `stripe_connect`, `fastpay`, `global_payments` or `gp_webpay`.",
+                        "enum": [
+                            "besteron",
+                            "tatra_banka",
+                            "tatra_banka_cz",
+                            "stripe",
+                            "go_cardless",
+                            "stripe_connect",
+                            "fastpay",
+                            "global_payments",
+                            "gp_webpay",
+                            null
+                        ]
+                    },
+                    "sign": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "Signature of the provider exchange, for providers that sign it."
+                    },
+                    "is_offline_charge": {
+                        "description": "`true` when Zooza charged the client's saved card itself (for example an instalment), `false` when the client paid on the provider's page.",
+                        "type": "boolean"
+                    },
+                    "processing": {
+                        "description": "`true` while the provider is still confirming the payment.",
+                        "type": "boolean"
+                    },
+                    "amount": {
+                        "description": "Amount asked for.",
+                        "type": "number"
+                    },
+                    "course": {
+                        "type": "object",
+                        "description": "The programme paid for (customer-profile orders only)."
+                    },
+                    "schedule": {
+                        "type": "object",
+                        "description": "The class paid for (customer-profile orders only)."
+                    }
+                },
+                "example": {
+                    "id": 1748,
+                    "is_offline_charge": false,
+                    "company_id": 1,
+                    "order_type": "course",
+                    "order_id": 250305,
+                    "payment_id": 121562,
+                    "amount": 80,
+                    "result": "ok",
+                    "created": "2026-12-11 14:02:47",
+                    "modified": "2026-12-11 14:03:51",
+                    "request": "{}",
+                    "response": "{}",
+                    "sign": "",
+                    "provider": "stripe_connect",
+                    "expires": "2026-12-11 15:02:47",
+                    "checked": 0,
+                    "check_response": "{}",
+                    "external_payment_id": 0,
+                    "processing": false
+                }
             },
             "Error": {
                 "description": "The body of a `401`, `403`, `404`, `422`, `429`, `503` or `504`.",

@@ -13,11 +13,11 @@
     "groups": {
         "core_read": {
             "title": "Read core data",
-            "description": "Read programmes, classes, sessions, attendance, the calendar, registrations, invoices, venues, users and agreements."
+            "description": "Read programmes, classes, sessions, attendance, the calendar, registrations, invoices, payments, bank transactions, refunds, refund requests, scheduled payments, venues, users and agreements."
         },
         "core_write": {
             "title": "Write core data",
-            "description": "Create and change programmes, classes, sessions, registrations, extra fields and invoices."
+            "description": "Create and change programmes, classes, sessions, registrations, extra fields, invoices and payments."
         }
     },
     "endpoints": {
@@ -57,6 +57,17 @@
         "get_places": { "groups": ["core_read"], "cost": 2 },
         "get_billing_periods": { "groups": ["core_read"], "cost": 2 },
         "get_users": { "groups": ["core_read"], "cost": 2 },
-        "get_agreements_id": { "groups": ["core_read"] }
+        "get_agreements_id": { "groups": ["core_read"] },
+
+        "get_payments": { "groups": ["core_read"], "cost": 2 },
+        "get_payments_id": { "groups": ["core_read"] },
+        "get_payments_id_refunds": { "groups": ["core_read"], "cost": 2 },
+        "post_payments": { "groups": ["core_write"], "cost": 5 },
+        "get_inbound_payments": { "groups": ["core_read"], "cost": 2 },
+        "get_inbound_payments_id": { "groups": ["core_read"] },
+        "get_refunds": { "groups": ["core_read"], "cost": 2 },
+        "get_refund_requests": { "groups": ["core_read"], "cost": 2 },
+        "get_refund_requests_id": { "groups": ["core_read"] },
+        "get_scheduled_payments": { "groups": ["core_read"], "cost": 2 }
     }
 }
