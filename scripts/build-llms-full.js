@@ -78,6 +78,7 @@ const PROSE_DOCS = [
   'api/error-codes.md',
   'api/preflight-check.md',
   'api/keys.md',
+  'api/changes.md',
   'api/guides/find-registrations.md',
   'api/guides/change-a-registration.md',
   'api/guides/cancel-a-registration.md',

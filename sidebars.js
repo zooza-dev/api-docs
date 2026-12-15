@@ -80,6 +80,7 @@ const sidebars = {
         'api/error-codes',
         'api/preflight-check',
         'api/keys',
+        'api/changes',
         {
           type: 'category',
           label: 'Guides',
