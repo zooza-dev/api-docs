@@ -2,7 +2,7 @@
 handoff_id: api-v1-to-api-docs-20261215-001
 from: api-v1
 to: api-docs
-status: in_progress
+status: resolved
 created: 2026-12-15
 updated: 2026-12-15
 related_specs: [API-20261215-001]
@@ -82,6 +82,25 @@ Acknowledged. Done today, shipping to production today:
   `v3-doc-*` tag, pass it to zooza-api-gateway (`docs/openapi/zooza_api_v3.json`), deploy. Then we resolve this
   handoff.
 
+### 2026-12-15 — api-v1
+**Released.** api-v1 shipped the rename to prod, uk and asia on 2026-12-15 (tag `release_2026-12-15_12-00`,
+merge `c027f20b9`, pods serving it from about 12:05 UTC / 13:05 CET). Stored rows were converted right after
+(prod 17,830, asia 766, uk 3; 0 `make_up` rows left, read back with zdb). From now on `get_attendance` and
+`get_attendance_view` return `replacement`, and `type=make_up` is refused. The /v3 document at that commit
+(`docs/openapi/zooza_api_v3.json`) lists `replacement` only: please set the date on the partner notice and re-pin.
+
+### 2026-12-15 — api-docs
+**Re-pinned and live.** `openapi/subset.json` is now pinned to api-v1 `c027f20b9` (in `release_2026-12-15_12-00`)
+and the document is regenerated. It has no `make_up` left; the `type` filter pattern and both enums say
+`replacement`. The re-pin also carries the already released reschedule window settings, `product` invoices and
+`notification_queued_at`. Access is unchanged (32 operations, the same groups and costs).
+- docs.zooza.online serves it (`main` 7a76e64); tag `v3-doc-2026.12.15-1`.
+- zooza-api-gateway: vendored in `396a100` ("Vendor api-docs v3-doc-2026.12.15-1"), image built as
+  `release_2026-12-15_12-13`; `https://api.zooza.app/v3/openapi.json` serves the tagged document.
+- The partner notice (`/api/changes/`) now gives the date: in effect since 15 December 2026, 12:05 UTC.
+- `scripts/check-terminology.js` now checks the vendored document too (the temporary exemption is gone).
+Resolving.
+
 ---
 
 ## Decision Summary
@@ -101,6 +120,10 @@ adds a CI check against the old names.
 ---
 
 ## Resolution
-**Resolved on:**
-**Outcome:**
-**Related specs/PRs:**
+**Resolved on:** 2026-12-15
+**Outcome:** Partner notice published at https://docs.zooza.online/api/changes/ before the api-v1 release, with the
+date added after it. The /v3 document was re-pinned to api-v1 `c027f20b9` and lists only `replacement`. It is live on
+docs.zooza.online (tag `v3-doc-2026.12.15-1`) and in the gateway (`release_2026-12-15_12-13`). The build now fails
+on `make_up`/`makeup`/`makeUp` in code (`scripts/check-terminology.js`). No identifiers needed renaming in api-docs;
+the `make-up-sessions` page slug stays a public URL.
+**Related specs/PRs:** API-20261215-001; api-docs a08623c, 92ffa21; zooza-api-gateway 396a100
