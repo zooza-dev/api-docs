@@ -27,9 +27,12 @@ Output goes to `dist/`.
 Build pipeline (via `npm run build`):
 1. `node scripts/check-api-wording.js` — fails if pages or the `/v3` document mention internals (gateway, api-v1,
    `/v1`, forwarding, `X-ZOOZA-API-KEY`/`X-ZOOZA-TOKEN`). "Payment gateway", "SMS gateway" and `/widgets/v1/` are allowed.
-2. `node scripts/check-tool-catalogue.js` — fails if `api/llm/tools.yaml` points at an operation not in the document
-3. `node scripts/build-llms-full.js` — generates `static/llms-full.txt`
-4. `docusaurus build --out-dir dist` — builds the static site
+2. `node scripts/check-terminology.js` — fails if code (JS, CSS, JSON inputs, the `/v3` document's values, Markdown
+   code spans) uses `make_up`/`makeup`/`makeUp` or a case variant. The code word is `replacement`; "make-up" stays
+   fine in prose, and the page slug `make-up-sessions` stays (handoff api-v1-to-api-docs-20261215-001).
+3. `node scripts/check-tool-catalogue.js` — fails if `api/llm/tools.yaml` points at an operation not in the document
+4. `node scripts/build-llms-full.js` — generates `static/llms-full.txt`
+5. `docusaurus build --out-dir dist` — builds the static site
 
 ## API reference (`/v3` only)
 - The docs describe **only the `/v3` API**. The older REST API is never mentioned, not even as legacy. Developers
@@ -51,7 +54,8 @@ Build pipeline (via `npm run build`):
 - Rendered by Scalar at `/api/reference` (config in `docusaurus.config.js`; palette overrides in
   `src/css/custom.css`). Deep links: `/api/reference#tag/<tag-slug>/<METHOD>/<path>`, e.g.
   `/api/reference#tag/registrations/GET/registrations/{ID}`.
-- Guide pages: `docs/api/` (overview, getting-started, authentication, access-and-rate-limits, errors, keys).
+- Guide pages: `docs/api/` (overview, getting-started, authentication, access-and-rate-limits, errors, keys, changes).
+  Breaking changes partners must act on are announced on `docs/api/changes.md` before they ship.
   Tier and cost numbers live only on `access-and-rate-limits`.
 - Agent tool catalogue: `api/llm/tools.yaml` (curated `/v3` operations as tools; groups/costs come from the
   document's `x-zooza-access`).
@@ -79,7 +83,7 @@ GitHub Actions.
 - `src/` — React components, CSS, theme overrides
 - `static/` — Static assets (images, generated `/v3` API document, llms.txt, agent-setup.md, robots.txt)
 - `openapi/` — Inputs of the generated `/v3` document (subset + lock, gateway, patch, access, examples + lock)
-- `scripts/` — Build and API scripts (`build-llms-full.js`, `generate-api-doc.js`, `update-subset.js`, `update-examples.js`, `tag-api-doc.js`, `check-api-wording.js`, `check-tool-catalogue.js`)
+- `scripts/` — Build and API scripts (`build-llms-full.js`, `generate-api-doc.js`, `update-subset.js`, `update-examples.js`, `tag-api-doc.js`, `check-api-wording.js`, `check-terminology.js`, `check-tool-catalogue.js`)
 - `api/llm/tools.yaml` — agent tool catalogue
 - `dist/` — Built output (gitignored)
 - `.github/workflows/` — CI/CD pipelines
