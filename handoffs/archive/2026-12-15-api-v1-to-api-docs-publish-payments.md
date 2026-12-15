@@ -2,7 +2,7 @@
 handoff_id: api-v1-to-api-docs-20261215-002
 from: api-v1
 to: api-docs
-status: in_progress
+status: resolved
 created: 2026-12-15
 updated: 2026-12-15
 related_specs: [API-20261215-002]
@@ -94,6 +94,12 @@ Agreed as requested; the owner approved the ten operations with the groups and c
 
 Next: deploy, tag `v3-doc-*`, vendor into the gateway, then we resolve.
 
+### 2026-12-15 — api-docs
+**Live.** docs.zooza.online serves the document (`main` 80c360a, tag `v3-doc-2026.12.15-2`). zooza-api-gateway
+vendored it in `f648d1c`; two of its tests used `post_payments` / `/payments` as the example of an unlisted
+operation and were changed to one that is never listed (`255d571`). Image `release_2026-12-15_13-51`;
+`https://api.zooza.app/v3/openapi.json` serves the tagged document. Resolving.
+
 ---
 
 ## Decision Summary
@@ -113,4 +119,9 @@ bank date" guide, for now (no recorded examples to build it from).
 ---
 
 ## Resolution
-<!-- Filled in when status moves to "resolved" -->
+**Resolved on:** 2026-12-15
+**Outcome:** The ten operations are published on /v3 with the agreed groups and costs, documented in the reference
+(new tags Payments, Bank transactions, Refunds, Refund requests, Scheduled payments) and the API overview, and
+routed by the gateway. The "Payments by bank date" guide waits for a recorded payments flow in the demo apps.
+**Related specs/PRs:** API-20261215-002; api-docs 6db9b01, tag v3-doc-2026.12.15-2; zooza-api-gateway 255d571,
+f648d1c, release_2026-12-15_13-51
