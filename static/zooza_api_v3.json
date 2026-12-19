@@ -96,6 +96,18 @@
         {
             "name": "Users",
             "description": "People with a role in the company."
+        },
+        {
+            "name": "Messages",
+            "description": "Bulk messages to clients by email, SMS or push notification, and what happened to each one."
+        },
+        {
+            "name": "Passkeys",
+            "description": "The signed-in user manages their own passkeys: list, add, rename and remove them."
+        },
+        {
+            "name": "Push devices",
+            "description": "The company's mobile app registers the signed-in user's device for push notifications."
         }
     ],
     "paths": {
@@ -14495,6 +14507,1800 @@
                     "cost": 2
                 }
             }
+        },
+        "/message_jobs": {
+            "get": {
+                "operationId": "get_message_jobs",
+                "tags": [
+                    "Messages"
+                ],
+                "summary": "List message jobs",
+                "description": "The company's bulk messages (email, SMS and push) with their progress, newest first. An unknown `status` or `channel` matches nothing. 50 per page unless `page_size` says otherwise.\n\nAccess group: `core_read` · Cost: 2 points.",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "status",
+                        "description": "Only jobs with this status (see `status`).",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "channel",
+                        "description": "Only jobs sent this way: `email`, `sms` or `push`.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "Zero-based page number. Default `0`.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "page_size",
+                        "in": "query",
+                        "description": "Jobs per page. Default `50`.",
+                        "schema": {
+                            "type": "integer",
+                            "default": 20
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "A page of message jobs.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "total": {
+                                            "type": "integer",
+                                            "description": "Total matching items across all pages."
+                                        },
+                                        "page": {
+                                            "type": "integer",
+                                            "nullable": true
+                                        },
+                                        "page_size": {
+                                            "type": "integer",
+                                            "nullable": true
+                                        },
+                                        "settings": {
+                                            "description": "The filters the collection applied (object, or `[]` when none)."
+                                        },
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/MessageJob"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-RateLimit-Limit": {
+                                "$ref": "#/components/headers/X-RateLimit-Limit"
+                            },
+                            "X-RateLimit-Remaining": {
+                                "$ref": "#/components/headers/X-RateLimit-Remaining"
+                            },
+                            "X-RateLimit-Reset": {
+                                "$ref": "#/components/headers/X-RateLimit-Reset"
+                            },
+                            "X-RateLimit-Limit-Day": {
+                                "$ref": "#/components/headers/X-RateLimit-Limit-Day"
+                            },
+                            "X-RateLimit-Remaining-Day": {
+                                "$ref": "#/components/headers/X-RateLimit-Remaining-Day"
+                            },
+                            "X-RateLimit-Reset-Day": {
+                                "$ref": "#/components/headers/X-RateLimit-Reset-Day"
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/RequestError"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Status401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Status403"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Status422"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Status429"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Status503"
+                    },
+                    "504": {
+                        "$ref": "#/components/responses/Status504"
+                    }
+                },
+                "x-zooza-access": {
+                    "groups": [
+                        "core_read"
+                    ],
+                    "cost": 2
+                }
+            },
+            "post": {
+                "operationId": "post_message_jobs",
+                "tags": [
+                    "Messages"
+                ],
+                "summary": "Send a bulk message",
+                "description": "Creates a message job: one message sent by email, SMS or push to many clients. The job is accepted at once and sent in the background; follow it with `GET /message_jobs/{ID}` and its recipients.\n\n**Who receives it.** `params` selects registrations with the same filters as listing registrations (`GET /registrations`); each matched registration's client receives the message once. A push can also, or instead, name clients in `user_ids`. Only registrations of the company are matched.\n\n**Marketing or service.** `params.marketing_messages` is required. `1` makes it a marketing message: only clients who agreed to marketing messages from the company receive it. `0` is a service message to everyone matched.\n\n**Merge tags.** The message (and an email's subject) can use merge tags such as `*|FIRST_NAME|*` or `*|COURSE_NAME|*`, filled in per registration. Email can use every tag, including conditional blocks; SMS and push get plain text, so conditional blocks and formatting are removed.\n\n**Approval.** A job with more recipients than the company's approval threshold is created as `pending_approval` and is not sent until it is approved (`POST /message_jobs/{ID}/approve`, or in the Zooza app). `__view__admin_url` links to it in the Zooza app.\n\n**Limits.** A company whose account Zooza has not verified yet can send only a couple of bulk messages per 24 hours, and a new company with few registrations none; the request is then refused with `invalid_account_status`.\n\n**Sending twice.** The same message to the same audience, sent again while the first job is still in progress, is not sent twice: the answer is the existing job with `deduplicated: true` (still a success). To make retries safe in your own code, send an `idempotency_key`.\n\n**Push.** The company's own mobile app sends the notification to every device the client registered in it. A client with no usable device is skipped (`push_no_device`); nobody gets an email instead. Before sending, `?action=preflight_check` with the same body reports who can be reached, and writes nothing. A push cannot be scheduled.\n\nRequest validation checks types and the fields every message requires. What a channel needs (`subject` for email, an app for push) is checked when the request runs, and a missing one is answered with `400`.\n\nAccess group: `core_write` · Cost: 5 points.",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "action",
+                        "description": "Push only. `preflight_check`: check the push (send the same body as the push itself) and return the checks and figures below, without creating a job or sending anything.",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "preflight_check"
+                            ]
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "type",
+                                    "message",
+                                    "params"
+                                ],
+                                "properties": {
+                                    "type": {
+                                        "type": "string",
+                                        "enum": [
+                                            "email",
+                                            "sms",
+                                            "push"
+                                        ],
+                                        "description": "How to send it: `email`, `sms`, or `push` (a notification in the company's own mobile app)."
+                                    },
+                                    "params": {
+                                        "type": "object",
+                                        "additionalProperties": true,
+                                        "required": [
+                                            "marketing_messages"
+                                        ],
+                                        "description": "The audience: filters of listing registrations (`GET /registrations`), for example `course_id`, `schedule_id`, `billing_period_id`, `registration_id` or `status`, pipe-separated where that operation allows it. List registrations with the same filters first to see who will receive it. For a push sent only to `user_ids`, send just `marketing_messages`.",
+                                        "properties": {
+                                            "marketing_messages": {
+                                                "type": "integer",
+                                                "enum": [
+                                                    0,
+                                                    1
+                                                ],
+                                                "description": "Required. `1`: a marketing message, sent only to clients who agreed to marketing messages. `0`: a service message."
+                                            },
+                                            "guests": {
+                                                "type": "boolean",
+                                                "description": "Email only: also send to the guests named on the registrations."
+                                            },
+                                            "distinct": {
+                                                "type": "boolean",
+                                                "description": "One message per client instead of one per registration. Cannot be combined with `send_to_lecturer`."
+                                            }
+                                        }
+                                    },
+                                    "message": {
+                                        "type": "string",
+                                        "description": "The message: HTML for email, plain text for SMS and push. Merge tags are filled in per recipient."
+                                    },
+                                    "subject": {
+                                        "type": "string",
+                                        "description": "Email: the subject, required. Push: the notification's title. Not used for SMS."
+                                    },
+                                    "template": {
+                                        "type": "string",
+                                        "description": "Email only: name of a Zooza email template whose merge tags the message may use, for example `registration_done`. Without it, the general merge tags."
+                                    },
+                                    "bcc": {
+                                        "type": "string",
+                                        "description": "Email only: comma-separated addresses that get a copy. The company's plan limits how many."
+                                    },
+                                    "send_to_me": {
+                                        "type": "boolean",
+                                        "description": "Email only: send a copy to the user who creates the job."
+                                    },
+                                    "send_to_lecturer": {
+                                        "type": "boolean",
+                                        "description": "Email only: send a copy to the main instructor of each class in the audience."
+                                    },
+                                    "date": {
+                                        "type": "string",
+                                        "format": "date",
+                                        "description": "Email only: send later, on this day (`YYYY-MM-DD`), at `hour` and `minute`. The job waits as `scheduled`. A push with a date is refused."
+                                    },
+                                    "hour": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "maximum": 23,
+                                        "description": "With `date`: the hour."
+                                    },
+                                    "minute": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "maximum": 59,
+                                        "description": "With `date`: the minute."
+                                    },
+                                    "idempotency_key": {
+                                        "type": "string",
+                                        "description": "Your own key for this send, reused when you retry it. While a job with this key is in progress, sending again returns that job (`deduplicated: true`) instead of a second one."
+                                    },
+                                    "user_ids": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "integer"
+                                        },
+                                        "description": "Push only: clients to send to, in addition to (or instead of) the audience of `params`. Each must be a user of the company, any role; otherwise the request is refused with `push_unknown_users`."
+                                    },
+                                    "mobile_app_id": {
+                                        "type": "integer",
+                                        "description": "Push only: which of the company's mobile apps sends it. Can be left out when the company has exactly one app that can send push; otherwise required (`push_app_not_selected`)."
+                                    },
+                                    "data": {
+                                        "type": "object",
+                                        "additionalProperties": true,
+                                        "description": "Push only: your own keys for the app, for example which screen to open. Values reach the app as text; a value that is an object or a list is left out. Keys starting with `zooza_` are reserved and left out: Zooza adds `zooza_type`, `zooza_company_id`, `zooza_message_job_id` and `zooza_registration_id`. The title, message and data together must stay under about 4 KB (`push_message_too_large`)."
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The job that was created (or the existing one, with `deduplicated: true`). With `?action=preflight_check`: the checks and figures instead.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "oneOf": [
+                                        {
+                                            "title": "Job created",
+                                            "type": "object",
+                                            "properties": {
+                                                "job_id": {
+                                                    "type": "integer",
+                                                    "description": "Id of the message job."
+                                                },
+                                                "status": {
+                                                    "type": "string",
+                                                    "description": "The job's status (see `status` of the job), usually `queued`, `scheduled` or `pending_approval`."
+                                                },
+                                                "total_recipients": {
+                                                    "type": "integer",
+                                                    "description": "How many recipients the job has."
+                                                },
+                                                "total_chunks": {
+                                                    "type": "integer",
+                                                    "description": "How many batches it is sent in."
+                                                },
+                                                "progress_token": {
+                                                    "type": "string",
+                                                    "description": "Token for the Zooza app's live progress display."
+                                                },
+                                                "deduplicated": {
+                                                    "type": "boolean",
+                                                    "description": "`true`: the same send was already in progress, and this is that job; nothing new was created."
+                                                },
+                                                "__view__admin_url": {
+                                                    "type": "string",
+                                                    "nullable": true,
+                                                    "description": "Link to the job in the Zooza app, where it can be approved and followed; `null` when it cannot be built."
+                                                }
+                                            }
+                                        },
+                                        {
+                                            "title": "Push preflight check",
+                                            "type": "object",
+                                            "properties": {
+                                                "checks": {
+                                                    "type": "object",
+                                                    "description": "Each check, keyed by its name. A check with severity `error` that is `not_passed` means the push itself would be refused, with the error named below.",
+                                                    "properties": {
+                                                        "push_app_selected": {
+                                                            "type": "object",
+                                                            "description": "A sending app is chosen (`push_app_not_selected`).",
+                                                            "properties": {
+                                                                "name": {
+                                                                    "type": "string"
+                                                                },
+                                                                "result": {
+                                                                    "type": "string",
+                                                                    "enum": [
+                                                                        "passed",
+                                                                        "not_passed"
+                                                                    ]
+                                                                },
+                                                                "severity": {
+                                                                    "type": "string",
+                                                                    "enum": [
+                                                                        "error",
+                                                                        "warning"
+                                                                    ]
+                                                                }
+                                                            }
+                                                        },
+                                                        "push_app_ready": {
+                                                            "type": "object",
+                                                            "description": "The app is active and has push credentials (`push_not_available`).",
+                                                            "properties": {
+                                                                "name": {
+                                                                    "type": "string"
+                                                                },
+                                                                "result": {
+                                                                    "type": "string",
+                                                                    "enum": [
+                                                                        "passed",
+                                                                        "not_passed"
+                                                                    ]
+                                                                },
+                                                                "severity": {
+                                                                    "type": "string",
+                                                                    "enum": [
+                                                                        "error",
+                                                                        "warning"
+                                                                    ]
+                                                                }
+                                                            }
+                                                        },
+                                                        "push_known_users": {
+                                                            "type": "object",
+                                                            "description": "Every id in `user_ids` is a user of the company (`push_unknown_users`).",
+                                                            "properties": {
+                                                                "name": {
+                                                                    "type": "string"
+                                                                },
+                                                                "result": {
+                                                                    "type": "string",
+                                                                    "enum": [
+                                                                        "passed",
+                                                                        "not_passed"
+                                                                    ]
+                                                                },
+                                                                "severity": {
+                                                                    "type": "string",
+                                                                    "enum": [
+                                                                        "error",
+                                                                        "warning"
+                                                                    ]
+                                                                }
+                                                            }
+                                                        },
+                                                        "push_reachable_recipients": {
+                                                            "type": "object",
+                                                            "description": "At least one recipient has a usable device (`push_no_reachable_recipients`).",
+                                                            "properties": {
+                                                                "name": {
+                                                                    "type": "string"
+                                                                },
+                                                                "result": {
+                                                                    "type": "string",
+                                                                    "enum": [
+                                                                        "passed",
+                                                                        "not_passed"
+                                                                    ]
+                                                                },
+                                                                "severity": {
+                                                                    "type": "string",
+                                                                    "enum": [
+                                                                        "error",
+                                                                        "warning"
+                                                                    ]
+                                                                }
+                                                            }
+                                                        },
+                                                        "push_message_size": {
+                                                            "type": "object",
+                                                            "description": "Title, message and data fit in a notification (`push_message_too_large`).",
+                                                            "properties": {
+                                                                "name": {
+                                                                    "type": "string"
+                                                                },
+                                                                "result": {
+                                                                    "type": "string",
+                                                                    "enum": [
+                                                                        "passed",
+                                                                        "not_passed"
+                                                                    ]
+                                                                },
+                                                                "severity": {
+                                                                    "type": "string",
+                                                                    "enum": [
+                                                                        "error",
+                                                                        "warning"
+                                                                    ]
+                                                                }
+                                                            }
+                                                        },
+                                                        "push_unreachable_recipients": {
+                                                            "type": "object",
+                                                            "description": "Warning: some recipients have no usable device and will be skipped.",
+                                                            "properties": {
+                                                                "name": {
+                                                                    "type": "string"
+                                                                },
+                                                                "result": {
+                                                                    "type": "string",
+                                                                    "enum": [
+                                                                        "passed",
+                                                                        "not_passed"
+                                                                    ]
+                                                                },
+                                                                "severity": {
+                                                                    "type": "string",
+                                                                    "enum": [
+                                                                        "error",
+                                                                        "warning"
+                                                                    ]
+                                                                }
+                                                            }
+                                                        }
+                                                    }
+                                                },
+                                                "properties": {
+                                                    "type": "object",
+                                                    "description": "Figures to show before sending, keyed by name.",
+                                                    "properties": {
+                                                        "mobile_app_id": {
+                                                            "type": "object",
+                                                            "description": "The app that would send it.",
+                                                            "properties": {
+                                                                "name": {
+                                                                    "type": "string"
+                                                                },
+                                                                "value": {
+                                                                    "type": "integer",
+                                                                    "nullable": true
+                                                                }
+                                                            }
+                                                        },
+                                                        "mobile_app_options": {
+                                                            "type": "object",
+                                                            "description": "When no app is chosen (or the chosen one is not found) and several can send: ids of the apps to choose from.",
+                                                            "properties": {
+                                                                "name": {
+                                                                    "type": "string"
+                                                                },
+                                                                "value": {
+                                                                    "type": "array",
+                                                                    "items": {
+                                                                        "type": "integer"
+                                                                    }
+                                                                }
+                                                            }
+                                                        },
+                                                        "unknown_user_ids": {
+                                                            "type": "object",
+                                                            "description": "Ids in `user_ids` that are not users of the company.",
+                                                            "properties": {
+                                                                "name": {
+                                                                    "type": "string"
+                                                                },
+                                                                "value": {
+                                                                    "type": "array",
+                                                                    "items": {
+                                                                        "type": "integer"
+                                                                    }
+                                                                }
+                                                            }
+                                                        },
+                                                        "recipients_total": {
+                                                            "type": "object",
+                                                            "description": "Recipients, each client once.",
+                                                            "properties": {
+                                                                "name": {
+                                                                    "type": "string"
+                                                                },
+                                                                "value": {
+                                                                    "type": "integer"
+                                                                }
+                                                            }
+                                                        },
+                                                        "recipients_reachable": {
+                                                            "type": "object",
+                                                            "description": "Recipients with at least one usable device.",
+                                                            "properties": {
+                                                                "name": {
+                                                                    "type": "string"
+                                                                },
+                                                                "value": {
+                                                                    "type": "integer"
+                                                                }
+                                                            }
+                                                        },
+                                                        "recipients_unreachable": {
+                                                            "type": "object",
+                                                            "description": "Recipients who would be skipped.",
+                                                            "properties": {
+                                                                "name": {
+                                                                    "type": "string"
+                                                                },
+                                                                "value": {
+                                                                    "type": "integer"
+                                                                }
+                                                            }
+                                                        },
+                                                        "devices_total": {
+                                                            "type": "object",
+                                                            "description": "Devices the notification would go to.",
+                                                            "properties": {
+                                                                "name": {
+                                                                    "type": "string"
+                                                                },
+                                                                "value": {
+                                                                    "type": "integer"
+                                                                }
+                                                            }
+                                                        },
+                                                        "recipients_notifications_off": {
+                                                            "type": "object",
+                                                            "description": "Reachable recipients whose app last reported notifications switched off. They are still sent to; their phone may not show it.",
+                                                            "properties": {
+                                                                "name": {
+                                                                    "type": "string"
+                                                                },
+                                                                "value": {
+                                                                    "type": "integer"
+                                                                }
+                                                            }
+                                                        },
+                                                        "requires_approval": {
+                                                            "type": "object",
+                                                            "description": "`true`: the job would wait for approval.",
+                                                            "properties": {
+                                                                "name": {
+                                                                    "type": "string"
+                                                                },
+                                                                "value": {
+                                                                    "type": "boolean"
+                                                                }
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-RateLimit-Limit": {
+                                "$ref": "#/components/headers/X-RateLimit-Limit"
+                            },
+                            "X-RateLimit-Remaining": {
+                                "$ref": "#/components/headers/X-RateLimit-Remaining"
+                            },
+                            "X-RateLimit-Reset": {
+                                "$ref": "#/components/headers/X-RateLimit-Reset"
+                            },
+                            "X-RateLimit-Limit-Day": {
+                                "$ref": "#/components/headers/X-RateLimit-Limit-Day"
+                            },
+                            "X-RateLimit-Remaining-Day": {
+                                "$ref": "#/components/headers/X-RateLimit-Remaining-Day"
+                            },
+                            "X-RateLimit-Reset-Day": {
+                                "$ref": "#/components/headers/X-RateLimit-Reset-Day"
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/RequestError"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Status401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Status403"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Status422"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Status429"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Status503"
+                    },
+                    "504": {
+                        "$ref": "#/components/responses/Status504"
+                    }
+                },
+                "x-zooza-access": {
+                    "groups": [
+                        "core_write"
+                    ],
+                    "cost": 5
+                }
+            }
+        },
+        "/message_jobs/{ID}": {
+            "get": {
+                "operationId": "get_message_jobs_id",
+                "tags": [
+                    "Messages"
+                ],
+                "summary": "Get a message job",
+                "description": "One message job with its progress counts. An id of another company, or one that does not exist, returns `[]`.\n\nAccess group: `core_read` · Cost: 1 point.",
+                "parameters": [
+                    {
+                        "name": "ID",
+                        "in": "path",
+                        "description": "Id of the message job.",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The message job.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MessageJob"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-RateLimit-Limit": {
+                                "$ref": "#/components/headers/X-RateLimit-Limit"
+                            },
+                            "X-RateLimit-Remaining": {
+                                "$ref": "#/components/headers/X-RateLimit-Remaining"
+                            },
+                            "X-RateLimit-Reset": {
+                                "$ref": "#/components/headers/X-RateLimit-Reset"
+                            },
+                            "X-RateLimit-Limit-Day": {
+                                "$ref": "#/components/headers/X-RateLimit-Limit-Day"
+                            },
+                            "X-RateLimit-Remaining-Day": {
+                                "$ref": "#/components/headers/X-RateLimit-Remaining-Day"
+                            },
+                            "X-RateLimit-Reset-Day": {
+                                "$ref": "#/components/headers/X-RateLimit-Reset-Day"
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/RequestError"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Status401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Status403"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Status422"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Status429"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Status503"
+                    },
+                    "504": {
+                        "$ref": "#/components/responses/Status504"
+                    }
+                },
+                "x-zooza-access": {
+                    "groups": [
+                        "core_read"
+                    ],
+                    "cost": 1
+                }
+            }
+        },
+        "/message_jobs/{ID}/recipients": {
+            "get": {
+                "operationId": "get_message_jobs_id_recipients",
+                "tags": [
+                    "Messages"
+                ],
+                "summary": "List the recipients of a message job",
+                "description": "Who the job sends to and what happened to each message, read live: an SMS delivery report that arrives later shows here at once. An id of another company is refused with `resource_not_found`. 50 per page unless `page_size` says otherwise.\n\nAccess group: `core_read` · Cost: 2 points.",
+                "parameters": [
+                    {
+                        "name": "ID",
+                        "in": "path",
+                        "description": "Id of the message job.",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "status",
+                        "description": "Only recipients with this status (see `status`).",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "Zero-based page number. Default `0`.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "page_size",
+                        "in": "query",
+                        "description": "Recipients per page. Default `50`.",
+                        "schema": {
+                            "type": "integer",
+                            "default": 20
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "A page of recipients.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "total": {
+                                            "type": "integer",
+                                            "description": "Total matching items across all pages."
+                                        },
+                                        "page": {
+                                            "type": "integer",
+                                            "nullable": true
+                                        },
+                                        "page_size": {
+                                            "type": "integer",
+                                            "nullable": true
+                                        },
+                                        "settings": {
+                                            "description": "The filters the collection applied (object, or `[]` when none)."
+                                        },
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/MessageJobRecipient"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-RateLimit-Limit": {
+                                "$ref": "#/components/headers/X-RateLimit-Limit"
+                            },
+                            "X-RateLimit-Remaining": {
+                                "$ref": "#/components/headers/X-RateLimit-Remaining"
+                            },
+                            "X-RateLimit-Reset": {
+                                "$ref": "#/components/headers/X-RateLimit-Reset"
+                            },
+                            "X-RateLimit-Limit-Day": {
+                                "$ref": "#/components/headers/X-RateLimit-Limit-Day"
+                            },
+                            "X-RateLimit-Remaining-Day": {
+                                "$ref": "#/components/headers/X-RateLimit-Remaining-Day"
+                            },
+                            "X-RateLimit-Reset-Day": {
+                                "$ref": "#/components/headers/X-RateLimit-Reset-Day"
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/RequestError"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Status401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Status403"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Status422"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Status429"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Status503"
+                    },
+                    "504": {
+                        "$ref": "#/components/responses/Status504"
+                    }
+                },
+                "x-zooza-access": {
+                    "groups": [
+                        "core_read"
+                    ],
+                    "cost": 2
+                }
+            }
+        },
+        "/message_jobs/{ID}/approve": {
+            "post": {
+                "operationId": "post_message_jobs_id_approve",
+                "tags": [
+                    "Messages"
+                ],
+                "summary": "Approve a message job",
+                "description": "Approves a job that is `pending_approval`, so it is sent (or waits for its scheduled time). A job in any other status is refused with `custom_error`.\n\nAccess group: `core_write` · Cost: 5 points.",
+                "parameters": [
+                    {
+                        "name": "ID",
+                        "in": "path",
+                        "description": "Id of the message job.",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The job's new status.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "job_id": {
+                                            "type": "integer",
+                                            "description": "Id of the message job."
+                                        },
+                                        "status": {
+                                            "type": "string",
+                                            "description": "The job's status now (see `status` of the job)."
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-RateLimit-Limit": {
+                                "$ref": "#/components/headers/X-RateLimit-Limit"
+                            },
+                            "X-RateLimit-Remaining": {
+                                "$ref": "#/components/headers/X-RateLimit-Remaining"
+                            },
+                            "X-RateLimit-Reset": {
+                                "$ref": "#/components/headers/X-RateLimit-Reset"
+                            },
+                            "X-RateLimit-Limit-Day": {
+                                "$ref": "#/components/headers/X-RateLimit-Limit-Day"
+                            },
+                            "X-RateLimit-Remaining-Day": {
+                                "$ref": "#/components/headers/X-RateLimit-Remaining-Day"
+                            },
+                            "X-RateLimit-Reset-Day": {
+                                "$ref": "#/components/headers/X-RateLimit-Reset-Day"
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/RequestError"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Status401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Status403"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Status422"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Status429"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Status503"
+                    },
+                    "504": {
+                        "$ref": "#/components/responses/Status504"
+                    }
+                },
+                "x-zooza-access": {
+                    "groups": [
+                        "core_write"
+                    ],
+                    "cost": 5
+                }
+            }
+        },
+        "/message_jobs/{ID}/cancel": {
+            "post": {
+                "operationId": "post_message_jobs_id_cancel",
+                "tags": [
+                    "Messages"
+                ],
+                "summary": "Cancel a message job",
+                "description": "Cancels a job that is `pending_approval`, `approved`, `queued` or `sending`. A job that is sending stops after the batch in progress; messages already sent cannot be taken back. A job in any other status (including `scheduled`) is refused with `custom_error`.\n\nAccess group: `core_write` · Cost: 5 points.",
+                "parameters": [
+                    {
+                        "name": "ID",
+                        "in": "path",
+                        "description": "Id of the message job.",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The job, now `cancelled`.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "job_id": {
+                                            "type": "integer",
+                                            "description": "Id of the message job."
+                                        },
+                                        "status": {
+                                            "type": "string",
+                                            "description": "The job's status now (see `status` of the job)."
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        "headers": {
+                            "X-RateLimit-Limit": {
+                                "$ref": "#/components/headers/X-RateLimit-Limit"
+                            },
+                            "X-RateLimit-Remaining": {
+                                "$ref": "#/components/headers/X-RateLimit-Remaining"
+                            },
+                            "X-RateLimit-Reset": {
+                                "$ref": "#/components/headers/X-RateLimit-Reset"
+                            },
+                            "X-RateLimit-Limit-Day": {
+                                "$ref": "#/components/headers/X-RateLimit-Limit-Day"
+                            },
+                            "X-RateLimit-Remaining-Day": {
+                                "$ref": "#/components/headers/X-RateLimit-Remaining-Day"
+                            },
+                            "X-RateLimit-Reset-Day": {
+                                "$ref": "#/components/headers/X-RateLimit-Reset-Day"
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/RequestError"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Status401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Status403"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Status422"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Status429"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Status503"
+                    },
+                    "504": {
+                        "$ref": "#/components/responses/Status504"
+                    }
+                },
+                "x-zooza-access": {
+                    "groups": [
+                        "core_write"
+                    ],
+                    "cost": 5
+                }
+            }
+        },
+        "/user/{User_ID}/passkeys": {
+            "get": {
+                "operationId": "get_user_id_passkeys",
+                "tags": [
+                    "Passkeys"
+                ],
+                "summary": "List my passkeys",
+                "description": "**Not available with partner API tokens.** This operation acts for the user signed in to an app, and partner API tokens act for the company, so a call with one is refused. It is part of the reference so that apps can see the whole flow.\n\nThe signed-in user's passkeys for the domain the app signs in on (the company's own domain, or Zooza's shared one). Every app on the same domain sees the same list. No key material is returned.",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "User_ID",
+                        "required": true,
+                        "description": "Id of the signed-in user. Any other id is refused with `low_permissions`.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The passkeys.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "total": {
+                                            "type": "integer",
+                                            "description": "Total matching items across all pages."
+                                        },
+                                        "page": {
+                                            "type": "integer",
+                                            "nullable": true
+                                        },
+                                        "page_size": {
+                                            "type": "integer",
+                                            "nullable": true
+                                        },
+                                        "settings": {
+                                            "description": "The filters the collection applied (object, or `[]` when none)."
+                                        },
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/Passkey"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/RequestError"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Status401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Status403"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Status422"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Status429"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Status503"
+                    },
+                    "504": {
+                        "$ref": "#/components/responses/Status504"
+                    }
+                },
+                "x-zooza-callable": false,
+                "x-badges": [
+                    {
+                        "name": "Not available with API tokens",
+                        "position": "after",
+                        "color": "#6b7280"
+                    }
+                ]
+            },
+            "post": {
+                "operationId": "post_user_id_passkeys",
+                "tags": [
+                    "Passkeys"
+                ],
+                "summary": "Add a passkey",
+                "description": "**Not available with partner API tokens.** This operation acts for the user signed in to an app, and partner API tokens act for the company, so a call with one is refused. It is part of the reference so that apps can see the whole flow.\n\nChecks the passkey the device created against the challenge and stores it. The user gets an email that a passkey was added.",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "User_ID",
+                        "required": true,
+                        "description": "Id of the signed-in user. Any other id is refused with `low_permissions`.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "challenge_id",
+                                    "credential"
+                                ],
+                                "properties": {
+                                    "challenge_id": {
+                                        "type": "string",
+                                        "description": "From starting to add a passkey."
+                                    },
+                                    "credential": {
+                                        "type": "object",
+                                        "additionalProperties": true,
+                                        "description": "The credential the device created, with binary values base64url-encoded: `id`, `rawId`, `type` and `response` (`clientDataJSON`, `attestationObject`)."
+                                    },
+                                    "name": {
+                                        "type": "string",
+                                        "maxLength": 100,
+                                        "description": "A name for it, for example the device. Optional."
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The passkey that was added.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Passkey"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/RequestError"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Status401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Status403"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Status422"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Status429"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Status503"
+                    },
+                    "504": {
+                        "$ref": "#/components/responses/Status504"
+                    }
+                },
+                "x-zooza-callable": false,
+                "x-badges": [
+                    {
+                        "name": "Not available with API tokens",
+                        "position": "after",
+                        "color": "#6b7280"
+                    }
+                ]
+            }
+        },
+        "/user/{User_ID}/passkeys/registration_options": {
+            "post": {
+                "operationId": "post_user_id_passkeys_registration_options",
+                "tags": [
+                    "Passkeys"
+                ],
+                "summary": "Start adding a passkey",
+                "description": "**Not available with partner API tokens.** This operation acts for the user signed in to an app, and partner API tokens act for the company, so a call with one is refused. It is part of the reference so that apps can see the whole flow.\n\nReturns a one-time challenge and the options to pass to the device's passkey prompt (`navigator.credentials.create()` on the web, or the platform's passkey API in a mobile app). The challenge is valid for 5 minutes and can be used once. Passkeys the user already has on this domain are listed in `exclude_credentials`, so the same device is not added twice.",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "User_ID",
+                        "required": true,
+                        "description": "Id of the signed-in user. Any other id is refused with `low_permissions`.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The challenge and the creation options.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "challenge_id": {
+                                            "type": "string",
+                                            "description": "Send it back when adding the passkey."
+                                        },
+                                        "public_key": {
+                                            "type": "object",
+                                            "additionalProperties": true,
+                                            "description": "The WebAuthn creation options in snake_case (`rp`, `user`, `challenge`, `pub_key_cred_params`, `timeout`, `attestation`, `exclude_credentials`, `authenticator_selection`), binary values base64url-encoded. Map them to the names your passkey library expects (`pubKeyCredParams`, …)."
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/RequestError"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Status401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Status403"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Status422"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Status429"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Status503"
+                    },
+                    "504": {
+                        "$ref": "#/components/responses/Status504"
+                    }
+                },
+                "x-zooza-callable": false,
+                "x-badges": [
+                    {
+                        "name": "Not available with API tokens",
+                        "position": "after",
+                        "color": "#6b7280"
+                    }
+                ]
+            }
+        },
+        "/user/{User_ID}/passkeys/{ID}": {
+            "put": {
+                "operationId": "put_user_id_passkeys_id",
+                "tags": [
+                    "Passkeys"
+                ],
+                "summary": "Rename a passkey",
+                "description": "**Not available with partner API tokens.** This operation acts for the user signed in to an app, and partner API tokens act for the company, so a call with one is refused. It is part of the reference so that apps can see the whole flow.\n\nChanges the name of one of the user's passkeys. Only the name can change.",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "User_ID",
+                        "required": true,
+                        "description": "Id of the signed-in user. Any other id is refused with `low_permissions`.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "ID",
+                        "in": "path",
+                        "description": "Id of the passkey.",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "name"
+                                ],
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "maxLength": 100,
+                                        "description": "The new name."
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The renamed passkey.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Passkey"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/RequestError"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Status401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Status403"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Status422"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Status429"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Status503"
+                    },
+                    "504": {
+                        "$ref": "#/components/responses/Status504"
+                    }
+                },
+                "x-zooza-callable": false,
+                "x-badges": [
+                    {
+                        "name": "Not available with API tokens",
+                        "position": "after",
+                        "color": "#6b7280"
+                    }
+                ]
+            },
+            "delete": {
+                "operationId": "delete_user_id_passkeys_id",
+                "tags": [
+                    "Passkeys"
+                ],
+                "summary": "Remove a passkey",
+                "description": "**Not available with partner API tokens.** This operation acts for the user signed in to an app, and partner API tokens act for the company, so a call with one is refused. It is part of the reference so that apps can see the whole flow.\n\nRemoves one of the user's passkeys; it can no longer be used to sign in. The passkey stays on the device until the user deletes it there.",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "User_ID",
+                        "required": true,
+                        "description": "Id of the signed-in user. Any other id is refused with `low_permissions`.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "ID",
+                        "in": "path",
+                        "description": "Id of the passkey.",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`true` when it was removed.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "boolean"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/RequestError"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Status401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Status403"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Status422"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Status429"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Status503"
+                    },
+                    "504": {
+                        "$ref": "#/components/responses/Status504"
+                    }
+                },
+                "x-zooza-callable": false,
+                "x-badges": [
+                    {
+                        "name": "Not available with API tokens",
+                        "position": "after",
+                        "color": "#6b7280"
+                    }
+                ]
+            }
+        },
+        "/user/{User_ID}/passkeys/prompt": {
+            "put": {
+                "operationId": "put_user_id_passkeys_prompt",
+                "tags": [
+                    "Passkeys"
+                ],
+                "summary": "Stop offering a passkey",
+                "description": "**Not available with partner API tokens.** This operation acts for the user signed in to an app, and partner API tokens act for the company, so a call with one is refused. It is part of the reference so that apps can see the whole flow.\n\nRecords that the user does not want to be offered a passkey on this domain (`dismissed: true`), or undoes it (`dismissed: false`). The answer says whether to offer one now.",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "User_ID",
+                        "required": true,
+                        "description": "Id of the signed-in user. Any other id is refused with `low_permissions`.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "dismissed"
+                                ],
+                                "properties": {
+                                    "dismissed": {
+                                        "type": "boolean",
+                                        "description": "`true`: stop offering. `false`: offer again."
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Whether to offer a passkey now.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "passkey_offer": {
+                                            "type": "boolean",
+                                            "description": "`true`: offer the user a passkey."
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/RequestError"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Status401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Status403"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Status422"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Status429"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Status503"
+                    },
+                    "504": {
+                        "$ref": "#/components/responses/Status504"
+                    }
+                },
+                "x-zooza-callable": false,
+                "x-badges": [
+                    {
+                        "name": "Not available with API tokens",
+                        "position": "after",
+                        "color": "#6b7280"
+                    }
+                ]
+            }
+        },
+        "/user/{User_ID}/push_devices": {
+            "get": {
+                "operationId": "get_user_id_push_devices",
+                "tags": [
+                    "Push devices"
+                ],
+                "summary": "List my push devices",
+                "description": "**Not available with partner API tokens.** This operation acts for the user signed in to an app, and partner API tokens act for the company, so a call with one is refused. It is part of the reference so that apps can see the whole flow.\n\nThe signed-in user's active devices in the mobile app the request comes from. The device token is never returned.",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "User_ID",
+                        "required": true,
+                        "description": "Id of the signed-in user. Any other id is refused with `low_permissions`.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The devices.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "total": {
+                                            "type": "integer",
+                                            "description": "Total matching items across all pages."
+                                        },
+                                        "page": {
+                                            "type": "integer",
+                                            "nullable": true
+                                        },
+                                        "page_size": {
+                                            "type": "integer",
+                                            "nullable": true
+                                        },
+                                        "settings": {
+                                            "description": "The filters the collection applied (object, or `[]` when none)."
+                                        },
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/PushDevice"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/RequestError"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Status401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Status403"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Status422"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Status429"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Status503"
+                    },
+                    "504": {
+                        "$ref": "#/components/responses/Status504"
+                    }
+                },
+                "x-zooza-callable": false,
+                "x-badges": [
+                    {
+                        "name": "Not available with API tokens",
+                        "position": "after",
+                        "color": "#6b7280"
+                    }
+                ]
+            },
+            "post": {
+                "operationId": "post_user_id_push_devices",
+                "tags": [
+                    "Push devices"
+                ],
+                "summary": "Register a push device",
+                "description": "**Not available with partner API tokens.** This operation acts for the user signed in to an app, and partner API tokens act for the company, so a call with one is refused. It is part of the reference so that apps can see the whole flow.\n\nRegisters the device the app runs on for the signed-in user, or refreshes it: the same token again updates the same device, and a token that was registered for another user moves to this one. Register on every app start, whenever the app returns to the foreground and whenever the token changes, whether or not the user allowed notifications (send `notifications_enabled`), so that switching notifications on later in the phone's settings works without opening the app. Remove the device when the user signs out.\n\nSend the **native** token: the APNs device token on iPhone and iPad (hex), the Firebase registration token on Android. A token of another push service is refused by Apple or Google when Zooza sends to it.\n\n**Apple environment.** `environment` must match how the app was signed: `sandbox` only for builds run from Xcode or a development build installed by cable; `production` for TestFlight, App Store and ad hoc builds (including most internal test builds). Take it from the build profile, not from a debug flag. If a send proves the other environment, Zooza corrects the device and keeps the proven one.\n\nA user can have at most 10 active devices in an app; registering an eleventh retires the oldest. At most 60 registrations per user per hour (`push_registration_rate_limited`). The company must have set up push for the platform in the Zooza app first (`push_not_available`).",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "User_ID",
+                        "required": true,
+                        "description": "Id of the signed-in user. Any other id is refused with `low_permissions`.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "provider",
+                                    "platform",
+                                    "token"
+                                ],
+                                "properties": {
+                                    "provider": {
+                                        "type": "string",
+                                        "description": "`apns`: Apple delivers it (iPhone, iPad). `fcm`: Firebase delivers it (Android, or iPhone when the company sends through Firebase).",
+                                        "enum": [
+                                            "apns",
+                                            "fcm"
+                                        ]
+                                    },
+                                    "platform": {
+                                        "type": "string",
+                                        "description": "`ios` or `android`."
+                                    },
+                                    "token": {
+                                        "type": "string",
+                                        "maxLength": 4096,
+                                        "description": "The device's native push token."
+                                    },
+                                    "environment": {
+                                        "type": "string",
+                                        "description": "Apple only: `production` (default) or `sandbox`."
+                                    },
+                                    "token_type": {
+                                        "type": "string",
+                                        "description": "Firebase only: `token` (default) or `fid`."
+                                    },
+                                    "notifications_enabled": {
+                                        "type": "boolean",
+                                        "description": "Whether the user allows notifications on the device now. Left out: the stored value is kept."
+                                    },
+                                    "name": {
+                                        "type": "string",
+                                        "description": "A name for the device, shown to the user."
+                                    },
+                                    "locale": {
+                                        "type": "string",
+                                        "description": "The device's language, for example `sk-SK`."
+                                    },
+                                    "app_version": {
+                                        "type": "string",
+                                        "description": "Version of the app."
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The device.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PushDevice"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/RequestError"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Status401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Status403"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Status422"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Status429"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Status503"
+                    },
+                    "504": {
+                        "$ref": "#/components/responses/Status504"
+                    }
+                },
+                "x-zooza-callable": false,
+                "x-badges": [
+                    {
+                        "name": "Not available with API tokens",
+                        "position": "after",
+                        "color": "#6b7280"
+                    }
+                ]
+            }
+        },
+        "/user/{User_ID}/push_devices/{ID}": {
+            "delete": {
+                "operationId": "delete_user_id_push_devices_id",
+                "tags": [
+                    "Push devices"
+                ],
+                "summary": "Remove a push device",
+                "description": "**Not available with partner API tokens.** This operation acts for the user signed in to an app, and partner API tokens act for the company, so a call with one is refused. It is part of the reference so that apps can see the whole flow.\n\nStops sending to one of the user's devices, for example when they sign out of the app. A device that is not the user's, or already removed, is refused with `push_device_not_found`.",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "User_ID",
+                        "required": true,
+                        "description": "Id of the signed-in user. Any other id is refused with `low_permissions`.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "ID",
+                        "in": "path",
+                        "description": "Id of the device.",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The device was removed.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "id": {
+                                            "type": "integer",
+                                            "description": "Id of the device."
+                                        },
+                                        "removed": {
+                                            "type": "boolean",
+                                            "description": "Always `true`."
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/RequestError"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Status401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Status403"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Status422"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/Status429"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Status503"
+                    },
+                    "504": {
+                        "$ref": "#/components/responses/Status504"
+                    }
+                },
+                "x-zooza-callable": false,
+                "x-badges": [
+                    {
+                        "name": "Not available with API tokens",
+                        "position": "after",
+                        "color": "#6b7280"
+                    }
+                ]
+            }
         }
     },
     "components": {
@@ -20123,6 +21929,21 @@
                         "nullable": true,
                         "description": "When the user verified their phone number; `null` when not verified."
                     },
+                    "email_rejected_at": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "When the address was marked as rejected; `null` when it is not rejected, or when it was rejected before this was recorded."
+                    },
+                    "email_rejected_clearable_from": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "From when an admin may clear the rejection, as far as waiting times go; `null` when the address is not rejected, or when there is nothing to wait for. A clear can still be refused for other reasons."
+                    },
+                    "email_rejected_reason": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "Why the address was rejected, as the email provider reported it: `soft-bounce` (for example a full mailbox), `hard-bounce` (the address does not exist), `spam`, `unsub`, `global-block`, or another provider value. `null` when the address is not rejected or the reason is not known."
+                    },
                     "feedback": {
                         "description": "Whether the user agrees to receive feedback requests (NPS surveys and review requests). When `false`, none are sent.",
                         "type": "boolean"
@@ -20136,7 +21957,11 @@
                         "type": "boolean"
                     },
                     "email_rejected": {
-                        "description": "Whether email to the user's address bounced or was rejected. While `true`, no email is sent to the user. Cleared when the address changes.",
+                        "description": "Whether email to the user's address bounced or was rejected. While `true`, no email is sent to the user. Cleared when the address changes, when a later email is delivered, or by an admin.",
+                        "type": "boolean"
+                    },
+                    "email_rejected_clearable": {
+                        "description": "Whether the rejection is of a kind an admin may clear. `false` for a hard bounce, spam complaint, unsubscribe or block, and when the address is not rejected. Waiting times are in `email_rejected_clearable_from`.",
                         "type": "boolean"
                     },
                     "role": {
@@ -21423,6 +23248,418 @@
                     "processing": false
                 }
             },
+            "MessageJob": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "description": "Id of the message job.",
+                        "type": "integer"
+                    },
+                    "company_id": {
+                        "description": "Id of the company.",
+                        "type": "integer"
+                    },
+                    "total_recipients": {
+                        "description": "How many recipients the job has.",
+                        "type": "integer"
+                    },
+                    "total_chunks": {
+                        "description": "How many batches the recipients are sent in.",
+                        "type": "integer"
+                    },
+                    "chunks_prepared": {
+                        "description": "Batches whose messages are ready.",
+                        "type": "integer"
+                    },
+                    "chunks_sent": {
+                        "description": "Batches already sent.",
+                        "type": "integer"
+                    },
+                    "sent_count": {
+                        "description": "Recipients the message was sent to.",
+                        "type": "integer"
+                    },
+                    "failed_count": {
+                        "description": "Recipients the message could not be sent to.",
+                        "type": "integer"
+                    },
+                    "skipped_count": {
+                        "description": "Recipients left out, for example a duplicate phone number in an SMS job or a push recipient without a usable device.",
+                        "type": "integer"
+                    },
+                    "delivery_pending_count": {
+                        "description": "SMS accepted by the provider and waiting for a delivery report. Always `0` for email and push.",
+                        "type": "integer"
+                    },
+                    "delivered_count": {
+                        "description": "SMS reported delivered. Always `0` for email and push.",
+                        "type": "integer"
+                    },
+                    "undelivered_count": {
+                        "description": "SMS reported not delivered. Always `0` for email and push.",
+                        "type": "integer"
+                    },
+                    "approval_threshold": {
+                        "description": "The recipient count above which this job needed approval.",
+                        "type": "integer"
+                    },
+                    "approved_by": {
+                        "description": "Id of the user who approved it; `0` when it needed no approval or is not approved yet.",
+                        "type": "integer"
+                    },
+                    "created_by": {
+                        "description": "Id of the user who created it.",
+                        "type": "integer"
+                    },
+                    "is_marketing_message": {
+                        "description": "`1`: a marketing message, sent only to clients who agreed to marketing messages. `0`: a service message.",
+                        "type": "integer"
+                    },
+                    "channel": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "How the message is sent: `email`, `sms` or `push` (a notification in the company's own mobile app).",
+                        "enum": [
+                            "email",
+                            "sms",
+                            "push",
+                            null
+                        ]
+                    },
+                    "status": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "`pending_approval`: more recipients than the approval threshold, waiting for someone to approve it. `approved`: approved, about to be queued. `scheduled`: waits for its send time (email only). `queued`, then `sending`: being sent. `completed`: every recipient was handled (see the counts). `cancelled`: cancelled before it was sent. `failed`: the job stopped on an error (see `error_message`).",
+                        "enum": [
+                            "pending_approval",
+                            "approved",
+                            "queued",
+                            "sending",
+                            "completed",
+                            "cancelled",
+                            "failed",
+                            "scheduled",
+                            null
+                        ]
+                    },
+                    "subject": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "Subject of an email, or title of a push notification; `null` for SMS."
+                    },
+                    "query_params": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "The audience filters the job was created with (`params` of the request), as a JSON-encoded object."
+                    },
+                    "message_template": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "What was sent, as a JSON-encoded object: `message`, `subject`, and the channel's options (for email `template`, `bcc`, `send_at`, `send_to_me`, `send_to_lecturer`; for push `mobile_app_id`, `user_ids`, `data`)."
+                    },
+                    "approved_at": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "When it was approved (`YYYY-MM-DD HH:MM:SS`); `null` when not."
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "When it was created (`YYYY-MM-DD HH:MM:SS`)."
+                    },
+                    "completed_at": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "When every recipient was handled (`YYYY-MM-DD HH:MM:SS`); `null` until then."
+                    },
+                    "delivery_finalized_at": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "SMS only: when delivery reports stopped being awaited (`YYYY-MM-DD HH:MM:SS`); reports can arrive for about 48 hours after sending. `null` until then, and for email and push."
+                    },
+                    "error_message": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "Why the job failed; `null` otherwise."
+                    }
+                },
+                "example": {
+                    "id": 2635,
+                    "company_id": 1,
+                    "channel": "email",
+                    "status": "completed",
+                    "subject": "Spring term starts next week",
+                    "query_params": "{\"advanced_search\":1,\"billing_period_id\":\"42\",\"marketing_messages\":0}",
+                    "message_template": "{\"message\":\"<p>Hello *|FIRST_NAME|*, see you on Monday.</p>\",\"subject\":\"Spring term starts next week\",\"template\":false,\"bcc\":false,\"send_at\":null,\"attachments\":[],\"send_to_me\":true,\"send_to_lecturer\":false}",
+                    "total_recipients": 2,
+                    "total_chunks": 2,
+                    "chunks_prepared": 2,
+                    "chunks_sent": 2,
+                    "sent_count": 2,
+                    "failed_count": 0,
+                    "skipped_count": 0,
+                    "delivery_pending_count": 0,
+                    "delivered_count": 0,
+                    "undelivered_count": 0,
+                    "approval_threshold": 3,
+                    "approved_by": 0,
+                    "approved_at": null,
+                    "created_by": 1,
+                    "created_at": "2026-11-16 15:46:07",
+                    "completed_at": "2026-11-16 15:46:08",
+                    "delivery_finalized_at": null,
+                    "is_marketing_message": 0,
+                    "error_message": null
+                }
+            },
+            "MessageJobRecipient": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "description": "Id of the recipient row.",
+                        "type": "integer"
+                    },
+                    "job_id": {
+                        "description": "Id of the message job.",
+                        "type": "integer"
+                    },
+                    "chunk_id": {
+                        "description": "Id of the batch the recipient was sent in.",
+                        "type": "integer"
+                    },
+                    "company_id": {
+                        "description": "Id of the company.",
+                        "type": "integer"
+                    },
+                    "registration_id": {
+                        "description": "Id of the registration the recipient was found through; `0` for a push recipient given by `user_ids`.",
+                        "type": "integer"
+                    },
+                    "user_id": {
+                        "description": "Id of the client.",
+                        "type": "integer"
+                    },
+                    "email": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "The client's email address."
+                    },
+                    "phone": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "The phone number an SMS went to (`+421…`); `null` for email and push, and for an SMS recipient whose number is not valid."
+                    },
+                    "status": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "`pending`, `prepared` and `sending`: not sent yet. `sent`: handed to the provider; final for email and push. `delivered` and `undelivered`: the SMS delivery report. `bounced`: the email bounced. `rejected`: the provider refused it. `failed`: it could not be sent (see `error_key`). `skipped`: left out (see `error_key`).",
+                        "enum": [
+                            "pending",
+                            "prepared",
+                            "sending",
+                            "sent",
+                            "delivered",
+                            "bounced",
+                            "rejected",
+                            "undelivered",
+                            "failed",
+                            "skipped",
+                            null
+                        ]
+                    },
+                    "payload": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "What was sent to this recipient, with merge tags filled in, as a JSON-encoded object."
+                    },
+                    "external_id": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "The provider's id of the message."
+                    },
+                    "error_message": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "Details of a failure, in English, for support; may change. Use `error_key` in code."
+                    },
+                    "error_key": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "Machine-readable reason for `failed`, `rejected`, `undelivered` or `skipped`; `null` otherwise. Values include `duplicate_number` (SMS: the number already gets this message), `push_no_device` (the client has no usable device in the app), `push_rejected` (the push provider refused the device) and `push_credential_invalid` (the app's push credentials were refused)."
+                    },
+                    "sent_at": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "When it was sent (`YYYY-MM-DD HH:MM:SS`); `null` until then."
+                    },
+                    "status_updated_at": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "When `status` last changed (`YYYY-MM-DD HH:MM:SS`)."
+                    }
+                },
+                "example": {
+                    "id": 1226,
+                    "job_id": 866,
+                    "chunk_id": 774,
+                    "company_id": 1,
+                    "registration_id": 50481,
+                    "user_id": 11133,
+                    "email": "jana.example@example.com",
+                    "phone": "+421900000001",
+                    "status": "delivered",
+                    "payload": "{\"phone\":\"+421900000001\",\"text\":\"Class moved to 5 pm today.\"}",
+                    "external_id": "57037202",
+                    "error_message": null,
+                    "error_key": null,
+                    "sent_at": "2026-08-28 13:41:53",
+                    "status_updated_at": "2026-08-28 13:48:16"
+                }
+            },
+            "Passkey": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "description": "Id of the passkey.",
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "Name the user gave it, for example the device it is on."
+                    },
+                    "created": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "When it was added (`YYYY-MM-DD HH:MM:SS`)."
+                    },
+                    "last_used_at": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "When it was last used to sign in (`YYYY-MM-DD HH:MM:SS`); `null` if never."
+                    },
+                    "backup_eligible": {
+                        "description": "`true` when the passkey can be synced to the user's other devices (for example through iCloud Keychain or Google Password Manager).",
+                        "type": "boolean"
+                    }
+                },
+                "example": {
+                    "id": 12,
+                    "name": "My iPhone",
+                    "created": "2026-12-18 10:12:44",
+                    "last_used_at": "2026-12-19 08:03:10",
+                    "backup_eligible": true
+                }
+            },
+            "PushDevice": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "description": "Id of the device.",
+                        "type": "integer"
+                    },
+                    "company_id": {
+                        "description": "Id of the company whose app it is registered in.",
+                        "type": "integer"
+                    },
+                    "mobile_app_id": {
+                        "description": "Id of the mobile app.",
+                        "type": "integer"
+                    },
+                    "user_id": {
+                        "description": "Id of the user signed in on the device.",
+                        "type": "integer"
+                    },
+                    "application_id": {
+                        "description": "Id of the API key the app registered it with.",
+                        "type": "integer"
+                    },
+                    "notifications_enabled": {
+                        "description": "Whether notifications were switched on when the app last registered the device: `1` on, `0` off, `null` when the app did not say. Notifications are sent either way.",
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "provider": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "Who delivers to it: `apns` (Apple, iPhone and iPad) or `fcm` (Firebase).",
+                        "enum": [
+                            "apns",
+                            "fcm",
+                            null
+                        ]
+                    },
+                    "token_type": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "Firebase only: `token` (a registration token) or `fid`; `null` for Apple."
+                    },
+                    "environment": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "Apple only: `production` or `sandbox`, the Apple push server the token belongs to; `null` for Firebase. Zooza corrects it once a send proves the other one."
+                    },
+                    "platform": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "`ios` or `android`."
+                    },
+                    "name": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "Name of the device, as the app sent it."
+                    },
+                    "locale": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "Language of the device, as the app sent it, for example `sk-SK`."
+                    },
+                    "app_version": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "Version of the app, as the app sent it."
+                    },
+                    "created": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "When it was first registered (`YYYY-MM-DD HH:MM:SS`)."
+                    },
+                    "last_seen_at": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "When the app last registered it (`YYYY-MM-DD HH:MM:SS`). A device not seen for 60 days is not sent to."
+                    },
+                    "invalidated_at": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "When it stopped being used (`YYYY-MM-DD HH:MM:SS`); `null` while active."
+                    },
+                    "invalid_reason": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "Why it stopped: `removed_by_user`, `device_limit` (the user went over 10 devices in the app and this was the oldest), or the reason the push provider refused it (for example `Unregistered`); `null` while active."
+                    }
+                },
+                "example": {
+                    "id": 2,
+                    "company_id": 1,
+                    "mobile_app_id": 1,
+                    "user_id": 1,
+                    "application_id": 1,
+                    "provider": "apns",
+                    "token_type": null,
+                    "environment": "production",
+                    "platform": "ios",
+                    "notifications_enabled": 1,
+                    "name": "iPhone",
+                    "locale": "sk-SK",
+                    "app_version": "1.0.3",
+                    "created": "2026-12-19 18:01:24",
+                    "last_seen_at": "2026-12-19 18:07:54",
+                    "invalidated_at": null,
+                    "invalid_reason": null
+                }
+            },
             "Error": {
                 "description": "The body of a `401`, `403`, `404`, `422`, `429`, `503` or `504`.",
                 "type": "object",
@@ -21851,11 +24088,11 @@
     "x-zooza-groups": {
         "core_read": {
             "title": "Read core data",
-            "description": "Read programmes, classes, sessions, attendance, the calendar, registrations, invoices, payments, bank transactions, refunds, refund requests, scheduled payments, venues, users and agreements."
+            "description": "Read programmes, classes, sessions, attendance, the calendar, registrations, invoices, payments, bank transactions, refunds, refund requests, scheduled payments, venues, users, agreements and sent messages."
         },
         "core_write": {
             "title": "Write core data",
-            "description": "Create and change programmes, classes, sessions, registrations, extra fields, invoices and payments."
+            "description": "Create and change programmes, classes, sessions, registrations, extra fields, invoices and payments, and send messages."
         }
     },
     "x-zooza-token-endpoint": {
@@ -24578,6 +26815,126 @@
             "description": "Returned when a numeric setting is outside its allowed range. The value is the allowed range, for example `1–12`.",
             "message": "The value is outside the allowed range",
             "value": "in_message"
+        },
+        {
+            "code": "0390",
+            "name": "email_rejected_too_recent",
+            "area": "Communication",
+            "description": "Returned when an admin clears a client's rejected email address too soon after it was rejected, or within 7 days of the last time it was cleared. The value is the date and time from which it can be cleared.",
+            "message": "This email address can't be unblocked yet. It can be unblocked from",
+            "value": "in_message"
+        },
+        {
+            "code": "0391",
+            "name": "email_rejected_clear_rate_limited",
+            "area": "Communication",
+            "description": "Returned when the company has already cleared the maximum number of rejected email addresses in the last 24 hours.",
+            "message": "Your company has unblocked the maximum number of email addresses for today. Try again tomorrow.",
+            "value": "none"
+        },
+        {
+            "code": "0392",
+            "name": "email_rejected_not_clearable",
+            "area": "Communication",
+            "description": "Returned when a client's rejected email address cannot be cleared because the address does not exist, the recipient reported the email as spam, or unsubscribed.",
+            "message": "This email address can't be unblocked: it doesn't exist, or the client marked our emails as spam or unsubscribed. Ask the client for another email address.",
+            "value": "none"
+        },
+        {
+            "code": "0393",
+            "name": "email_address_rejected",
+            "area": "Communication",
+            "description": "Returned when an email is sent to a single booking whose client's email address is rejected. The client's user id is returned next to the message.",
+            "message": "Emails to this address are blocked because earlier emails were rejected. You can unblock it in the client's details.",
+            "value": "alongside"
+        },
+        {
+            "code": "0394",
+            "name": "passkey_app_already_registered",
+            "area": "Authentication and access",
+            "description": "Returned when a passkey app is submitted for review, or switched to its own domain, while its iOS app ID, or Android package with one of its signing-certificate fingerprints, is already in use by another active passkey app (submitted, approved or verified on its own domain). A draft holds no identity. The message ends with the field.",
+            "message": "This app is already registered for passkeys",
+            "value": "in_message"
+        },
+        {
+            "code": "0395",
+            "name": "passkey_app_not_submittable",
+            "area": "Authentication and access",
+            "description": "Returned when a passkey app cannot be submitted for review: it is already submitted or approved, uses its own domain, has no iOS or Android identity, or is deactivated. The message ends with the reason.",
+            "message": "This app can't be submitted for review",
+            "value": "in_message"
+        },
+        {
+            "code": "0396",
+            "name": "passkey_domain_not_verified",
+            "area": "Authentication and access",
+            "description": "Returned when a passkey app is switched to its own domain but the domain does not host association files that list the app. The message ends with the first check that failed.",
+            "message": "We couldn't verify that your domain lists this app for passkeys",
+            "value": "in_message"
+        },
+        {
+            "code": "0397",
+            "name": "push_not_available",
+            "area": "Communication",
+            "description": "Returned when a device is registered for push notifications, or a push notification is sent, through a mobile app that has no active credential for that transport (Apple or Firebase). The message ends with the transport.",
+            "message": "Push notifications are not available for this app",
+            "value": "in_message"
+        },
+        {
+            "code": "0398",
+            "name": "push_credential_invalid",
+            "area": "Communication",
+            "description": "Returned when Apple or Google refuses a mobile app's push credential, or an uploaded credential cannot be read. The message ends with the transport.",
+            "message": "The push credential could not be used",
+            "value": "in_message"
+        },
+        {
+            "code": "0399",
+            "name": "push_device_not_found",
+            "area": "Communication",
+            "description": "Returned when a push device is removed or a test notification is sent, but the user has no such device registered in the mobile app.",
+            "message": "No push device is registered for this user in this app",
+            "value": "none"
+        },
+        {
+            "code": "0400",
+            "name": "push_no_reachable_recipients",
+            "area": "Communication",
+            "description": "Returned when a push notification is sent but none of its recipients has a device that can receive it.",
+            "message": "None of the recipients can receive push notifications",
+            "value": "none"
+        },
+        {
+            "code": "0401",
+            "name": "push_app_not_selected",
+            "area": "Communication",
+            "description": "Returned when a push notification is sent without choosing a mobile app, and the company has more than one app that can send, or none.",
+            "message": "Choose which mobile app sends the push notification",
+            "value": "none"
+        },
+        {
+            "code": "0402",
+            "name": "push_unknown_users",
+            "area": "Communication",
+            "description": "Returned when a push notification is addressed to users who do not belong to the company. The message ends with their ids.",
+            "message": "Some recipients do not belong to this company",
+            "value": "in_message"
+        },
+        {
+            "code": "0403",
+            "name": "push_message_too_large",
+            "area": "Communication",
+            "description": "Returned when a push notification's title, text and data cannot fit the 4 KB limit Apple and Google set.",
+            "message": "The push notification is too long",
+            "value": "none"
+        },
+        {
+            "code": "0404",
+            "name": "push_registration_rate_limited",
+            "area": "Communication",
+            "description": "Returned when a user registers push devices more often than the hourly limit allows.",
+            "message": "Too many push device registrations, please try again later",
+            "value": "none"
         },
         {
             "code": "9999",

@@ -150,5 +150,7 @@ Language: [Node.js / Python / PHP / other]`}</AiPrompt>
 - [Error codes](error-codes.md): every `400` error code and what it means
 - Guides: [Find registrations](guides/find-registrations.md), [Change a registration](guides/change-a-registration.md),
   [Set up a term](guides/set-up-a-term.md)
+- Mobile apps: [Passkeys](mobile-apps/passkeys.md), [Push notifications](mobile-apps/push-notifications.md),
+  [Push troubleshooting](mobile-apps/push-troubleshooting.md)
 - [Keys](keys.md): creating, rotating and revoking keys, and security practices
 - [API reference](/api/reference): every operation

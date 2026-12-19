@@ -2,7 +2,7 @@
 /**
  * Validates api/llm/tools.yaml (the agent tool catalogue) against static/zooza_api_v3.json.
  *
- * Fails when a tool points at an operation that doesn't exist, when names repeat or aren't
+ * Fails when a tool points at an operation that doesn't exist or isn't callable with API tokens, when names repeat or aren't
  * snake_case verb-first, or when a write (POST/PUT/PATCH/DELETE) isn't marked `confirm: true`.
  * Groups and costs are read from the document, never from the catalogue, so they can't drift.
  *
@@ -35,6 +35,10 @@ for (const tool of catalogue.tools || []) {
   const op = doc.paths?.[tool.path]?.[method.toLowerCase()];
   if (!op) {
     errors.push(`${where}: ${method} ${tool.path} is not an operation in static/zooza_api_v3.json`);
+    continue;
+  }
+  if (op['x-zooza-callable'] === false) {
+    errors.push(`${where}: ${method} ${tool.path} is not available with API tokens (x-zooza-callable: false), so no agent can call it`);
     continue;
   }
   if (WRITES.includes(method) && tool.confirm !== true) errors.push(`${where}: writes must set confirm: true`);

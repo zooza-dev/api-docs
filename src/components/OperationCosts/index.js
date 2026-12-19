@@ -14,7 +14,8 @@ export default function OperationCosts() {
   for (const [path, item] of Object.entries(doc.paths || {})) {
     for (const method of METHODS) {
       const op = item[method];
-      if (!op) continue;
+      // Not callable with API tokens (x-zooza-callable: false): no group and no cost, so not in this table.
+      if (!op || op['x-zooza-callable'] === false) continue;
       const tag = (op.tags && op.tags[0]) || '';
       // Operations without x-zooza-access (the token request and GET /me) need no group and are free.
       const access = op['x-zooza-access'] || { groups: [], cost: 0 };
