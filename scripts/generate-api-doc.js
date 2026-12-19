@@ -37,7 +37,10 @@ const METHODS = ['get', 'put', 'post', 'delete', 'options', 'head', 'patch', 'tr
 // Access lives only in access.json. The subset may still carry the old per-operation keys; they are dropped.
 const ACCESS_KEYS = ['x-zooza-access', 'x-zooza-cost', 'x-zooza-groups'];
 // Document-level keys the generator owns. Anything the inputs say about them is replaced.
-const DOC_ACCESS_KEYS = ['x-zooza-access-defaults', 'x-zooza-tiers', 'x-zooza-groups', 'x-zooza-token-endpoint'];
+// api-v1's marker for an operation documented for the whole flow but refused with partner tokens.
+const NOT_CALLABLE = 'x-zooza-callable';
+const NOT_CALLABLE_BADGE = { name: 'Not available with API tokens', position: 'after', color: '#6b7280' };
+const DOC_ACCESS_KEYS =['x-zooza-access-defaults', 'x-zooza-tiers', 'x-zooza-groups', 'x-zooza-token-endpoint'];
 // Component types pruned when no operation reaches them. securitySchemes are reached by name, not $ref.
 const PRUNABLE = ['schemas', 'responses', 'parameters', 'headers', 'requestBodies', 'examples', 'links', 'callbacks'];
 
@@ -290,6 +293,7 @@ function generate() {
   const endpoints = access.endpoints;
   const seenIds = new Map();
   const exposed = new Set();
+  const notCallable = new Set();
   for (const { path: p, method, op } of [...operations(doc)]) {
     const key = `${method.toUpperCase()} ${p}`;
     if (!op.operationId) errors.push(`${key} has no operationId`);
@@ -300,6 +304,15 @@ function generate() {
     if (gatewayOps.has(`${method} ${p}`)) continue;
 
     const rule = endpoints[op.operationId];
+    // Not callable (handoff api-v1-to-api-docs-20261219-003): api-v1 documents it for the whole flow, but it acts for
+    // a user signed in to an app, which a partner token never is. Kept without access, marker kept, with a badge.
+    if (op[NOT_CALLABLE] === false) {
+      notCallable.add(op.operationId);
+      if (rule) errors.push(`access.json names ${op.operationId}, which api-v1 marks ${NOT_CALLABLE}: false. Not-callable operations never get access.`);
+      op['x-badges'] = [NOT_CALLABLE_BADGE];
+      continue;
+    }
+    if (op[NOT_CALLABLE] !== undefined) errors.push(`${key}: ${NOT_CALLABLE} may only be false`);
     if (!rule) {
       delete doc.paths[p][method];
       log.push(`left out (not in access.json): ${op.operationId || key}`);
@@ -318,7 +331,7 @@ function generate() {
 
   // The hard failure: access.json opens an operation the subset doesn't have (a typo, or a rename upstream).
   for (const id of Object.keys(endpoints)) {
-    if (!exposed.has(id)) {
+    if (!exposed.has(id) && !notCallable.has(id)) {
       errors.push(`access.json names ${id}, which isn't in the subset (api-v1 ${lock.commit.slice(0, 10)}). A typo, or the operation was renamed.`);
     }
   }
@@ -359,6 +372,10 @@ function generate() {
     if (gatewayOps.has(`${method} ${p}`)) continue;
     const a = op['x-zooza-access'];
     const key = `${method.toUpperCase()} ${p}`;
+    if (op[NOT_CALLABLE] === false) {
+      if (a) errors.push(`${key}: marked ${NOT_CALLABLE}: false but has x-zooza-access`);
+      continue;
+    }
     if (!a || !Array.isArray(a.groups) || !a.groups.length) errors.push(`${key}: x-zooza-access needs non-empty groups`);
     for (const g of (a && a.groups) || []) if (!doc['x-zooza-groups'][g]) errors.push(`${key}: group ${g} isn't in x-zooza-groups`);
     if (!a || !isPositiveInt(a.cost)) errors.push(`${key}: x-zooza-access cost must be a positive integer`);

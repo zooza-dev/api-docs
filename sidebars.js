@@ -88,6 +88,12 @@ const sidebars = {
           items: ['api/guides/find-registrations', 'api/guides/change-a-registration', 'api/guides/cancel-a-registration', 'api/guides/set-up-a-term'],
         },
         {
+          type: 'category',
+          label: 'Mobile apps',
+          collapsed: false,
+          items: ['api/mobile-apps/passkeys', 'api/mobile-apps/push-notifications', 'api/mobile-apps/push-troubleshooting'],
+        },
+        {
           // Rendered by Scalar from static/zooza_api_v3.json (see docusaurus.config.js).
           type: 'link',
           label: 'API reference',

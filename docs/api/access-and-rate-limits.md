@@ -32,6 +32,11 @@ groups it holds. A key with several groups may call the operations of all of the
   they are each operation's `x-zooza-access` (`{"groups": […], "cost": …}`), and the reference shows them at the end
   of each operation's description.
 - Calling an operation outside the key's groups answers `403`.
+- **Some operations in the reference carry the badge "Not available with API tokens".** They act for a person
+  signed in to an app, for example managing their passkeys or registering their phone for push notifications.
+  A key's token acts for the company, never for such a person, so no access group includes these operations and a
+  call with a key's token is refused. They are in the reference so that you can see an app's whole flow, and they
+  aren't in the table of costs below.
 - **A key can never do more than its owner.** The token acts as the [owner named in the token
   request](authentication.md#owner-email), and access groups only narrow what that owner may do.
 - A change to a key's groups applies to tokens requested after the change (so within 60 minutes at most). See

@@ -83,6 +83,9 @@ const PROSE_DOCS = [
   'api/guides/change-a-registration.md',
   'api/guides/cancel-a-registration.md',
   'api/guides/set-up-a-term.md',
+  'api/mobile-apps/passkeys.md',
+  'api/mobile-apps/push-notifications.md',
+  'api/mobile-apps/push-troubleshooting.md',
   'widgets/index.md',
   'widgets/embed-methods.md',
   'widgets/registration-widget.md',
@@ -126,6 +129,7 @@ const operationCostsMarkdown = () => {
   for (const [p, item] of Object.entries(doc.paths || {})) {
     for (const m of ['get', 'post', 'put', 'patch', 'delete']) {
       const op = item[m];
+      if (op && op['x-zooza-callable'] === false) continue; // not callable with API tokens: no group, no cost
       // Operations without x-zooza-access (the token request and GET /me) need no group and are free.
       const access = op && (op['x-zooza-access'] || { groups: [], cost: 0 });
       if (op) rows.push(`| ${m.toUpperCase()} /v3${p} | ${access.groups.join(', ') || 'any key'} | ${access.cost} |`);

@@ -13,11 +13,11 @@
     "groups": {
         "core_read": {
             "title": "Read core data",
-            "description": "Read programmes, classes, sessions, attendance, the calendar, registrations, invoices, payments, bank transactions, refunds, refund requests, scheduled payments, venues, users and agreements."
+            "description": "Read programmes, classes, sessions, attendance, the calendar, registrations, invoices, payments, bank transactions, refunds, refund requests, scheduled payments, venues, users, agreements and sent messages."
         },
         "core_write": {
             "title": "Write core data",
-            "description": "Create and change programmes, classes, sessions, registrations, extra fields, invoices and payments."
+            "description": "Create and change programmes, classes, sessions, registrations, extra fields, invoices and payments, and send messages."
         }
     },
     "endpoints": {
@@ -68,6 +68,13 @@
         "get_refunds": { "groups": ["core_read"], "cost": 2 },
         "get_refund_requests": { "groups": ["core_read"], "cost": 2 },
         "get_refund_requests_id": { "groups": ["core_read"] },
-        "get_scheduled_payments": { "groups": ["core_read"], "cost": 2 }
+        "get_scheduled_payments": { "groups": ["core_read"], "cost": 2 },
+
+        "get_message_jobs": { "groups": ["core_read"], "cost": 2 },
+        "post_message_jobs": { "groups": ["core_write"], "cost": 5 },
+        "get_message_jobs_id": { "groups": ["core_read"] },
+        "get_message_jobs_id_recipients": { "groups": ["core_read"], "cost": 2 },
+        "post_message_jobs_id_approve": { "groups": ["core_write"], "cost": 5 },
+        "post_message_jobs_id_cancel": { "groups": ["core_write"], "cost": 5 }
     }
 }
