@@ -1,7 +1,7 @@
 ---
 spec_id: DOC-20261221-001
 title: "Starter apps: customer apps published as open source, with a docs page each"
-status: in_progress
+status: implemented
 created: 2026-12-21
 updated: 2026-12-21
 author: api-docs
@@ -12,7 +12,7 @@ depends_on: [DOC-20261120-002]
 related_handoffs: []
 tags: [starter-apps, open-source, examples, v3]
 feature_branch: "feature-starter-apps"
-changelog: "include"
+changelog: "exclude"
 changelog_version: ""
 changelog_date: ""
 docs_version: ""
@@ -61,7 +61,7 @@ render → docs page → one confirmation → one-commit public repo, tag `v1.0.
 - [x] Screenshots from a real local run, pseudonymised, reviewed by eye
 - [x] `zooza-platform/attendance-dashboard` public, one commit, tag `v1.0.0`, private vulnerability reporting on
 - [x] `npm run build` passes
-- [ ] Deployed to staging, then production
+- [x] Deployed to staging, then production
 - [x] Skill `publish-starter-app` written, with both scripts
 
 ## Project Context
@@ -86,3 +86,4 @@ render → docs page → one confirmation → one-commit public repo, tag `v1.0.
   tag and release `v1.0.0`). Screenshots from the owner's test company, October 2026, every person, class and
   instructor pseudonymised in the browser. The repo also ships `docs/cloudflare-access.md` (the Zero Trust setup),
   added at the owner's request. Its README follows the zooza-mcp-server style and tells the use case generically.
+- 2026-12-21: promoted to implemented at the production deploy; changelog exclude (owner).
