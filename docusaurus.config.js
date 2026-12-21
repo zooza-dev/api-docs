@@ -176,6 +176,7 @@ const config = {
         items: [
           { to: '/quickstart', label: 'Quickstart', position: 'left' },
           { to: '/examples', label: 'Examples', position: 'left' },
+          { to: '/starter-apps', label: 'Starter apps', position: 'left' },
           { to: '/widgets', label: 'Widgets', position: 'left' },
           { to: '/api', label: 'API', position: 'left' },
           {
@@ -195,6 +196,7 @@ const config = {
               { label: 'Quickstart', to: '/quickstart' },
               { label: 'Concepts', to: '/concepts' },
               { label: 'Examples', to: '/examples' },
+              { label: 'Starter apps', to: '/starter-apps' },
               { label: 'Widgets', to: '/widgets' },
               { label: 'API Reference', to: '/api' },
               { label: 'Enums', to: '/enums' },

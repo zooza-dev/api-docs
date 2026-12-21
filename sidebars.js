@@ -46,6 +46,12 @@ const sidebars = {
     },
     {
       type: 'category',
+      label: 'Starter apps',
+      link: { type: 'doc', id: 'starter-apps/index' },
+      items: ['starter-apps/attendance-dashboard'],
+    },
+    {
+      type: 'category',
       label: 'Widgets',
       link: { type: 'doc', id: 'widgets/index' },
       items: [
