@@ -163,6 +163,10 @@ On a `feature-starter-<name>` branch of api-docs (branch from `origin/test`):
   (concrete extensions and what each would use), **Run it locally**, **Deploy it**. Describe API calls
   in prose and tables with reference links; no pasted JSON.
 - Add a row to the table in `docs/starter-apps/index.md` and the page to `sidebars.js` under "Starter apps".
+- **zooza.dev page (optional).** zooza.dev may have a builder page that matches the app. Look for one in
+  `https://zooza.dev/sitemap.xml`. If one exists and answers 200, add a `| **On zooza.dev** | [<page title>](<url>) |`
+  row to the fact table, under **Code**. If there's none, leave the row out. Never link a page that isn't live yet.
+  When zooza_platform reports in a handoff that a matching page has gone live, add the row to the existing app page.
 - `node scripts/check-api-wording.js && node scripts/check-terminology.js`, then `npm run build`.
 - A spec in `specs/` for the page (DOC prefix), `changelog: include`.
 

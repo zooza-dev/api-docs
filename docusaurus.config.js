@@ -180,6 +180,11 @@ const config = {
           { to: '/widgets', label: 'Widgets', position: 'left' },
           { to: '/api', label: 'API', position: 'left' },
           {
+            href: 'https://zooza.dev',
+            label: 'zooza.dev',
+            position: 'right',
+          },
+          {
             href: 'https://zooza.app',
             label: 'Go to app',
             position: 'right',
@@ -207,6 +212,7 @@ const config = {
             items: [
               { label: 'Zooza App', href: 'https://zooza.app' },
               { label: 'Zooza Website', href: 'https://zooza.online' },
+              { label: 'zooza.dev: build on Zooza', href: 'https://zooza.dev' },
               { label: 'Support', href: 'mailto:support@zooza.online' },
             ],
           },

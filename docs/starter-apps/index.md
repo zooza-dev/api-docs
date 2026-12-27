@@ -8,7 +8,8 @@ sidebar_label: Overview
 
 Starter apps are complete, working applications that Zooza customers use every day, published as open source
 so you can start from working code instead of a blank page. Each one is a small, focused tool built on the
-[Zooza API](../api/index.md), with its code on [GitHub](https://github.com/zooza-platform).
+[Zooza API](../api/index.md), with its code on [GitHub](https://github.com/zooza-platform). For what else you
+can build on Zooza, with guides per activity and per tool, see [zooza.dev](https://zooza.dev).
 
 Every starter app page covers:
 

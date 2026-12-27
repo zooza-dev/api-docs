@@ -96,4 +96,5 @@ Tool names and the exact set change as the server evolves. The assistant always 
 
 - [Integration examples](./examples/index.md): patterns with copy-paste code, including an [AI chatbot that knows the logged-in client](./examples/chatbot-logged-in-client.md)
 - [API overview](./api/index.md) and [Getting started with the API](./api/getting-started.md)
+- [zooza.dev](https://zooza.dev): builder guides and pages for building with [Claude Code](https://zooza.dev/with/claude-code/), [Cursor](https://zooza.dev/with/cursor/), [ChatGPT](https://zooza.dev/with/chatgpt/) and [Lovable](https://zooza.dev/with/lovable/). Agents can read [`zooza.dev/llms.txt`](https://zooza.dev/llms.txt)
 - [Setup file for AI coding agents](pathname:///agent-setup.md): point Claude Code, Cursor or another coding agent at `https://docs.zooza.online/agent-setup.md` before it writes an integration
