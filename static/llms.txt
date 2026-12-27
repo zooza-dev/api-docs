@@ -20,6 +20,11 @@ then a company owner creates an API key in the Zooza app under Developers > API 
 need the widget API key shown in the Zooza admin under Team & Settings > Publish. The API runs in three regions
 (Europe, UK, UAE) with stable, versioned endpoints described by an OpenAPI 3.0 spec.
 
+Builder guides and use cases live on zooza.dev: https://zooza.dev/llms.txt (make-ups, sibling discounts,
+waitlists and trials, booking apps per activity, building with Claude Code, Cursor, ChatGPT, Lovable or
+WordPress). Authentication for agents on one page: https://zooza.dev/auth.md. These docs are the reference
+for how each part works.
+
 ## Getting Started
 
 - [Quickstart](https://docs.zooza.online/quickstart/): Five-minute guide to embedding your first widget or making your first API call.

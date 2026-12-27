@@ -154,3 +154,6 @@ Language: [Node.js / Python / PHP / other]`}</AiPrompt>
   [Push troubleshooting](mobile-apps/push-troubleshooting.md)
 - [Keys](keys.md): creating, rotating and revoking keys, and security practices
 - [API reference](/api/reference): every operation
+
+Use cases and builder guides, such as make-up sessions, sibling discounts, waitlists and building with Claude Code,
+Cursor or Lovable, are on [zooza.dev](https://zooza.dev).
