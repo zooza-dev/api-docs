@@ -15,6 +15,7 @@ sidebar_label: Attendance dashboard
 | **Stack** | Cloudflare Worker (TypeScript) and a static page (plain JavaScript, no build step). No database |
 | **Login** | Cloudflare Access (one-time PIN by email, or your identity provider) |
 | **API** | `/v3`, read only, `core_read` group. About 6 points for a month's report |
+| **On zooza.dev** | [Build a read-only attendance report for partners](https://zooza.dev/build/attendance-report/) |
 
 ![The participants view: a summary strip and one line per participant with their tally and attendance rate](/img/starter-apps/attendance-dashboard/participants.png)
 

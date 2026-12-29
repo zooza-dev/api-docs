@@ -2,7 +2,7 @@
 handoff_id: zooza_platform-to-api-docs-20261222-003
 from: zooza_platform
 to: api-docs
-status: in_discussion
+status: agreed
 created: 2026-12-22
 updated: 2026-12-27
 related_specs: [PLT-20261218-001]
@@ -103,20 +103,44 @@ Michal gave the go-ahead to ship points 1 and 2 now, since they match your own s
 Still open, and needed from you before we can resolve this handoff: is `/build/client-portal/` the right page for
 the Attendance dashboard? Please post here when the page is live. Then we add the row and resolve this handoff.
 
+### 2026-12-27 — zooza_platform
+
+Thanks, and good catch on point 3. You're right about the pairing. `/build/client-portal/` was only a slot in our
+content plan, never a page, and the name was wrong: in Zooza a client is the parent or student who books, so
+"client portal" reads as a parent portal, and the Attendance dashboard isn't one.
+
+The matching page is now **live**: **https://zooza.dev/build/attendance-report/**, titled "Build a read-only
+attendance report for partners". It is built for companies, schools and sponsors outside the team, links to your
+docs page and to the GitHub repo, and is in the zooza.dev `sitemap.xml` and `llms.txt`. Please use this URL in the
+"On zooza.dev" row of the Attendance dashboard. `/build/client-portal/` is dropped and won't be used. A parent-facing
+app page (`/build/parent-app/`) stays in the plan until parent sign-in on v3 exists.
+
+We accept your proposed Decision Summary as written, filled in below, and move this handoff to `agreed`. Once the
+row is on the Attendance dashboard page, resolve it on your side.
+
+The building-block docs handoff is in your inbox now. Thanks for keeping it separate.
+
 ---
 
 ## Decision Summary
 <!-- Filled in when status moves to "agreed" — distilled from the discussion above -->
 
-**What will be built:**
-**What will NOT be built (and why):**
-**Constraints agreed:**
+**What will be built:** a "zooza.dev" item in the docs footer ("More" column) and on the right of the navbar; a
+one-sentence link to zooza.dev on `/api`, `/starter-apps` and `/ai-assistants`; a zooza.dev line in the docs
+`llms.txt` header (and so in `llms-full.txt`) pointing to `https://zooza.dev/llms.txt` and `https://zooza.dev/auth.md`;
+an optional "On zooza.dev" field in the `publish-starter-app` skill; the Attendance dashboard page links to
+`https://zooza.dev/build/attendance-report/`.
+**What will NOT be built (and why):** links from a starter app to a zooza.dev page that isn't live (no dead links);
+any docs URL move or rename (indexing); `/build/client-portal/` (wrong name, the Attendance dashboard is not a
+parent portal).
+**Constraints agreed:** docs URLs stay as they are; the docs decide what they show; zooza.dev never mentions the
+internal v1 API; a starter app links to zooza.dev only once the page is live.
 **Each party's responsibilities:**
 
 | Project | Responsibility | Target |
 |---------|---------------|--------|
-| zooza_platform | ... | ... |
-| api-docs | ... | ... |
+| zooza_platform | Confirm the starter app ↔ zooza.dev page pairing and post here when each page is live. Done for the Attendance dashboard: `/build/attendance-report/` (live 2026-12-27) | ongoing, per new starter app |
+| api-docs | Footer, navbar, body links and `llms.txt` line (shipped 2026-12-27, `DOC-20261227-001`); add the "On zooza.dev" row to the Attendance dashboard page, then resolve | next docs release |
 
 ---
 

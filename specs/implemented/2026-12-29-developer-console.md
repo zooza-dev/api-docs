@@ -1,7 +1,7 @@
 ---
 spec_id: DOC-20261229-001
 title: "Start builders at the developer console"
-status: in_progress
+status: implemented
 created: 2026-12-29
 updated: 2026-12-29
 author: api-docs
