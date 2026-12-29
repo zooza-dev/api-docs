@@ -6,8 +6,8 @@ sidebar_position: 6
 
 # Keys
 
-An API key lets a server integration act for one Zooza company. Keys are managed in the Zooza app under
-**Developers → API keys**, and only a company **owner** can create or change them.
+An API key lets a server integration act for one Zooza company. Keys are managed in the [developer console](https://developers.zooza.app) under
+**API keys**, and only a company **owner** can create or change them.
 
 ## What a key is
 
@@ -25,7 +25,7 @@ and its tier follows the company's Zooza plan.
 
 ## Creating a key
 
-1. As an owner, open **Developers → API keys** in the Zooza app and create a key.
+1. As an owner, open **API keys** in the [developer console](https://developers.zooza.app) and create a key.
 2. Give it a label that says what it's for.
 3. Copy the `client_secret` into your secret store straight away. It's shown only now.
 

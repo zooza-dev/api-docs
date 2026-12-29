@@ -51,6 +51,10 @@ The Zooza MCP server connects AI assistants that support the [Model Context Prot
 | **Permissions** | Exactly what your Zooza user can do in the app, nothing more |
 | **Source code** | Open source: [github.com/zooza-dev/zooza-mcp-server](https://github.com/zooza-dev/zooza-mcp-server) |
 
+The **MCP connector** area of the [developer console](https://developers.zooza.app) shows the same URL, step-by-step
+setup for Claude, ChatGPT, Claude Code and other MCP clients, and recipes to copy into a scheduled agent. See
+[Developer console](developer-console.md#mcp-connector).
+
 ### Connect it
 
 **Claude Desktop:** add the server to `claude_desktop_config.json` (macOS: `~/Library/Application Support/Claude/`, Windows: `%APPDATA%\Claude\`), restart Claude, and sign in when prompted:

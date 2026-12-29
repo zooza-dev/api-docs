@@ -47,7 +47,8 @@ sequenceDiagram
     Z-->>S: JSON + X-RateLimit-* headers
 ```
 
-1. **Get a key.** A company owner creates it in the Zooza app under **Developers → API keys**. See
+1. **Get a key.** Sign up at [developer-signup.zooza.online](https://developer-signup.zooza.online), or sign in to
+   the [developer console](https://developers.zooza.app) if you're already on Zooza. A company owner creates the key under **API keys**. See
    [Keys](keys.md).
 2. **Exchange it for a token.** `POST /v3/token` returns a bearer token that lasts 60 minutes. See
    [Authentication](authentication.md).

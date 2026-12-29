@@ -14,12 +14,15 @@ can do, and list the company's programmes. Every step is read-only, so nothing i
 
 You need:
 
-- a Zooza company, and an account with the **owner** role in it;
+- a Zooza company, and an account with the **owner** role in it. New to Zooza? Sign up at
+  [developer-signup.zooza.online](https://developer-signup.zooza.online): you get a new company with you as its
+  owner, with no data yet;
 - a server-side environment with cURL, Node.js 18+ or Python 3 (the secret must never run in a browser).
 
 ## 1. Create a key
 
-A company owner creates keys in the Zooza app: **Developers → API keys → New key**. Other roles can't create keys.
+Sign in to the [developer console](https://developers.zooza.app) and open **API keys → Create an API key**. Only a company owner can create keys. Other
+roles can sign in to the console, but can't create keys.
 
 A new key has:
 

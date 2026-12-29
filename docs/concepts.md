@@ -107,8 +107,8 @@ Zooza uses **two distinct types of API keys** that are not interchangeable:
 
 | Key type | Where to find it | Used for |
 |----------|-----------------|----------|
-| **Widget API key** | **Team & Settings > Publish** — displayed for each widget | Embedding widgets on your website |
-| **API key** (`client_id` + `client_secret`) | Created by a company owner in the Zooza app under **Developers → API keys**. The secret is shown once | Your server's access to the REST API, via short-lived access tokens |
+| **Widget API key** | The developer console under **Widgets**, or **Team & Settings > Publish** in the Zooza app — shown for each widget | Embedding widgets on your website |
+| **API key** (`client_id` + `client_secret`) | Created by a company owner in the [developer console](https://developers.zooza.app) under **API keys**. The secret is shown once | Your server's access to the REST API, via short-lived access tokens |
 
 :::warning
 A widget API key **cannot** be used for REST API calls, and vice versa. They serve completely different purposes.

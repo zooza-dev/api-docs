@@ -19,12 +19,12 @@ Apple's and Google's documentation.
 ## Before you start
 
 - **An Apple Developer account** for an iOS app, a **Google Play developer account** for an Android app, or both.
-- **Your company's Zooza account, signed in as the owner.** Only the owner sees **Developers → Mobile apps**.
+- **Your company's Zooza account, signed in as the owner.** Only the owner can register a mobile app in the [developer console](https://developers.zooza.app).
 - No paid plan is needed.
 
 ## 1. Register the mobile app
 
-In Zooza, open **Developers → Mobile apps** and add a mobile app:
+In the [developer console](https://developers.zooza.app), open **Mobile apps** and add a mobile app:
 
 | Field | What to enter |
 |---|---|

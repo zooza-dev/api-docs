@@ -37,8 +37,8 @@ Each app's page says which kind it is.
 
 ## Before you start
 
-1. You need a Zooza account. Create one at [signup.zooza.online](https://signup.zooza.online).
-2. The company owner creates an API key in the Zooza app under **Developers → API keys**. See
+1. You need a Zooza account. Sign up at [developer-signup.zooza.online](https://developer-signup.zooza.online).
+2. The company owner creates an API key in the [developer console](https://developers.zooza.app) under **API keys**. See
    [Getting started with the API](../api/getting-started.md).
 3. Each call costs points from your account's budget. Every app page lists what its calls cost; the
    budgets are on [Access and rate limits](../api/access-and-rate-limits.md).

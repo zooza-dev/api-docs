@@ -87,7 +87,7 @@ export default function Home() {
             REST API and widgets.
           </p>
           <div className={styles.heroActions}>
-            <a className={styles.buttonPrimary} href="https://signup.zooza.online">
+            <a className={styles.buttonPrimary} href="https://developer-signup.zooza.online">
               Create a free account
             </a>
             <Link className={styles.buttonSecondary} to="/quickstart">
@@ -153,15 +153,15 @@ export default function Home() {
               <h3>Create an account</h3>
               <p>
                 Sign up for free at{' '}
-                <a href="https://signup.zooza.online">signup.zooza.online</a>.
+                <a href="https://developer-signup.zooza.online">developer-signup.zooza.online</a>.
               </p>
             </li>
             <li>
               <span className={styles.stepNumber}>2</span>
               <h3>Get your keys</h3>
               <p>
-                Use your widget key from the admin, or create an API key under
-                Developers → API keys and{' '}
+                Copy your widget key, or create an API key, in the{' '}
+                <a href="https://developers.zooza.app">developer console</a>, then{' '}
                 <Link to="/api/getting-started">make your first API call</Link>.
               </p>
             </li>
