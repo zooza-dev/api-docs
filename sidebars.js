@@ -15,6 +15,11 @@ const sidebars = {
     },
     {
       type: 'doc',
+      id: 'developer-console',
+      label: 'Developer console',
+    },
+    {
+      type: 'doc',
       id: 'make-up-sessions',
       label: 'Make-up sessions',
     },

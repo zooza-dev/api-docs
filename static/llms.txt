@@ -15,10 +15,12 @@ Zooza already handles the parts that are hard to get right:
 - Class and course listings, schedules, venue and franchise maps
 - Multi-company networks (franchises, multi-brand operators)
 
-Getting access is self-serve: create a free Zooza account at https://signup.zooza.online,
-then a company owner creates an API key in the Zooza app under Developers > API keys. Widgets only
-need the widget API key shown in the Zooza admin under Team & Settings > Publish. The API runs in three regions
-(Europe, UK, UAE) with stable, versioned endpoints described by an OpenAPI 3.0 spec.
+Getting access is self-serve: sign up at https://developer-signup.zooza.online (a new company with you as
+its owner), or sign in to the developer console at https://developers.zooza.app if you're already on Zooza.
+A company owner creates an API key there under API keys. Widgets only need the widget key, shown in the
+developer console under Widgets. What each area of the console does, with screenshots:
+https://docs.zooza.online/developer-console/. The API runs in three regions (Europe, UK, UAE) with stable,
+versioned endpoints described by an OpenAPI 3.0 spec.
 
 Builder guides and use cases live on zooza.dev: https://zooza.dev/llms.txt (make-ups, sibling discounts,
 waitlists and trials, booking apps per activity, building with Claude Code, Cursor, ChatGPT, Lovable or
@@ -28,6 +30,7 @@ for how each part works.
 ## Getting Started
 
 - [Quickstart](https://docs.zooza.online/quickstart/): Five-minute guide to embedding your first widget or making your first API call.
+- [Developer console](https://docs.zooza.online/developer-console/): Where a builder starts: sign up at developer-signup.zooza.online or sign in at developers.zooza.app; what each console area does (Overview, API keys, Widgets, Mobile apps, MCP connector), with a screenshot of each. Only a company owner creates API keys and registers mobile apps.
 - [Concepts & Glossary](https://docs.zooza.online/concepts/): Definitions for all Zooza-specific terminology — programmes, classes, sessions, places, blocks, and more.
 
 ## How Zooza handles it

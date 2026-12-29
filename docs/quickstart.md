@@ -27,12 +27,13 @@ Widgets are pre-built Zooza components that you embed directly on your website. 
 
 #### Step 1: Get your widget API key
 
-1. Log into the [Zooza app](https://zooza.app).
-2. Go to **Team & Settings > Publish**.
-3. Click on your widget name to open the detail view.
-4. Copy your **API key**.
+1. Sign in to the [developer console](https://developers.zooza.app). New to Zooza? Sign up first at
+   [developer-signup.zooza.online](https://developer-signup.zooza.online).
+2. Open **Widgets**. It shows your widget key and a ready embed code for each widget.
+3. Copy the **widget key**.
 
-![Publish screen in Zooza](/img/publish-widgets.png)
+The widget's settings (colours, texts, form fields) stay in the Zooza app under **Team & Settings > Publish**. See
+[Developer console](developer-console.md#widgets).
 
 #### Step 2: Add the embed code
 
@@ -75,7 +76,7 @@ Here is the embed snippet (registration form — for other widgets change data-z
 
 Tasks:
 1. Tell me where to place this snippet on my page. Both lines can stay together in the <body>, or the loader <script> can move into <head> so the widget starts loading earlier — recommend what fits my site.
-2. Replace YOUR_API_KEY with my widget key from Team & Settings > Publish — ask me for it.
+2. Replace YOUR_API_KEY with my widget key from Widgets in the Zooza developer console — ask me for it.
 3. Set ZOOZA_API_URL to my region: Europe https://api.zooza.app, UK https://uk.api.zooza.app, UAE https://asia.api.zooza.app.`}</AiPrompt>
 
 ---
@@ -94,8 +95,10 @@ so test writes carefully.
 
 #### Prerequisites
 
-- A Zooza account with at least one programme.
-- An **API key**. A company owner creates it in the Zooza app under **Developers → API keys**. You get a
+- A Zooza account with at least one programme. New to Zooza? Sign up at
+  [developer-signup.zooza.online](https://developer-signup.zooza.online). You get a new company with you as its
+  owner, with no data yet, so add a programme first.
+- An **API key**. A company owner creates it in the [developer console](https://developers.zooza.app) under **API keys**. You get a
   `client_id` (e.g. `zk_4768b32989b7303eac7ff30e`) and a `client_secret`. The secret is shown only once.
 - cURL or Node.js 18+.
 

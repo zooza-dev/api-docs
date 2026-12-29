@@ -134,7 +134,7 @@ The app is deliberately small. These are the extensions customers ask for most, 
 ## Run it locally
 
 You need Node 22, a Zooza company with a programme that has sessions and marked attendance, and an API key
-with the `core_read` group (the company owner creates one under **Developers → API keys**, see
+with the `core_read` group (the company owner creates one in the [developer console](https://developers.zooza.app) under **API keys**, see
 [Getting started](../api/getting-started.md)).
 
 ```bash

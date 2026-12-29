@@ -42,6 +42,6 @@ Want to see the range first? The [design gallery](./design-gallery.md) shows eve
 
 ## Before you start
 
-1. Create a free account at [signup.zooza.online](https://signup.zooza.online).
-2. Copy your widget key from **Team & Settings > Publish**. For API examples, a company owner creates an API key in the Zooza app under **Developers → API keys**. See [Getting started with the API](../api/getting-started.md).
+1. Create a free account at [developer-signup.zooza.online](https://developer-signup.zooza.online), or sign in to the [developer console](https://developers.zooza.app) if you're already on Zooza.
+2. Copy your widget key from **Widgets** in the developer console. For API examples, a company owner creates an API key under **API keys** in the developer console. See [Getting started with the API](../api/getting-started.md).
 3. Choose your region's API URL: Europe `https://api.zooza.app`, UK `https://uk.api.zooza.app`, UAE `https://asia.api.zooza.app`.

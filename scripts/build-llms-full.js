@@ -54,6 +54,7 @@ function apiExampleMarkdown(_match, attrs) {
 const PROSE_DOCS = [
   'concepts.md',
   'quickstart.md',
+  'developer-console.md',
   'make-up-sessions.md',
   'ai-assistants.md',
   'examples/index.md',
@@ -105,6 +106,23 @@ function stripFrontmatter(content) {
   const end = content.indexOf('\n---', 3);
   if (end === -1) return content;
   return content.slice(end + 4).trimStart();
+}
+
+const SITE = 'https://docs.zooza.online';
+
+/**
+ * Relative links and images as absolute URLs, so an agent reading llms-full.txt can open the page or the screenshot
+ * it points to: `](../api/keys.md#creating-a-key)` -> `](https://docs.zooza.online/api/keys/#creating-a-key)`,
+ * `](/img/x.png)` -> `](https://docs.zooza.online/img/x.png)`.
+ */
+function absoluteLinks(content, relPath) {
+  return content
+    .replace(/\]\(\/(?!\/)([^)\s]*)\)/g, (_m, p) => `](${SITE}/${p})`)
+    .replace(/\]\((?![a-z]+:|#|\/)([^)\s#]+?)\.mdx?(#[^)\s]*)?\)/g, (_m, target, anchor) => {
+      let p = path.posix.normalize(path.posix.join(path.posix.dirname(relPath), target));
+      p = p.replace(/(^|\/)index$/, '');
+      return `](${SITE}/${p ? `${p}/` : ''}${anchor || ''})`;
+    });
 }
 
 function stripMdxImports(content) {
@@ -174,6 +192,7 @@ for (const relPath of PROSE_DOCS) {
     .replace(/<ChatButton[^>]*>([^<]*)<\/ChatButton>/g, '$1: support@zooza.online')
     .replace(/^<ApiExample([^>]*)\/>$/gm, apiExampleMarkdown)
     .replace(/^<PreflightOperations \/>$/m, () => preflightOperationsMarkdown());
+  content = absoluteLinks(content, relPath);
   parts.push(content.trim(), '', '---', '');
 }
 

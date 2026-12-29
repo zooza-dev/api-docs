@@ -20,7 +20,7 @@ error you see.
 
 ## Before you start
 
-- **The app is registered in Zooza** as a mobile app, under **Developers → Mobile apps**, with its iOS app ID and
+- **The app is registered in Zooza** as a mobile app, under **Mobile apps** in the [developer console](https://developers.zooza.app), with its iOS app ID and
   Android package name. See [Passkeys in your mobile app](passkeys.md#1-register-the-mobile-app).
 - **The app's keys are linked to that mobile app**, so Zooza knows which app a device registers through.
 

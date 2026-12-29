@@ -24,6 +24,16 @@ for them again.
 
 If the base URL is missing, ask which region their Zooza account is in.
 
+If the developer has **no API key yet**, don't make one up and don't ask for the secret. Tell them where to get it:
+
+1. New to Zooza: sign up at https://developer-signup.zooza.online. They get a new company with themselves as owner,
+   with no data yet, so they add a programme before the first calls.
+2. Already on Zooza: sign in to the developer console at https://developers.zooza.app.
+3. A company **owner** opens **API keys** there and creates a key. The `client_secret` is shown once: they put it in
+   an environment variable themselves.
+
+What each area of the developer console does, with screenshots: https://docs.zooza.online/developer-console/
+
 ## Secrets: rules you must follow
 
 - The **`client_secret` is secret.** Never ask the developer to paste it into this chat, and never write it into code,
@@ -152,6 +162,8 @@ Keys act on the company's **live data**. There is no sandbox.
 
   Check field names against it before relying on them.
 - **Guide pages:**
+  - [Developer console](https://docs.zooza.online/developer-console/): where keys, widget keys, mobile apps and
+    the MCP connector are
   - [Getting started](https://docs.zooza.online/api/getting-started/)
   - [Authentication](https://docs.zooza.online/api/authentication/)
   - [Access and rate limits](https://docs.zooza.online/api/access-and-rate-limits/)
