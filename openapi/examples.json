@@ -4,7 +4,6 @@
         "getting-started/01-who-am-i",
         "set-up-a-term/01-venues-and-rooms",
         "set-up-a-term/02-term-blocks",
-        "set-up-a-term/03-instructors",
         "set-up-a-term/07-create-sessions",
         "set-up-a-term/08-sessions-bare-array",
         "set-up-a-term/12-read-sessions",
@@ -15,15 +14,16 @@
         "update-registration/05-check-a-cancel",
         "update-registration/06-apply-a-cancel",
         "update-registration/11-unknown-status-value",
-        "set-up-a-term/10-read-class",
-        "search-registrations/01-list-newest",
-        "search-registrations/07-classes-of-a-programme",
-        "search-registrations/14-one-registration"
+        "search-registrations/01-list-newest"
     ],
     "blocked": {
         "set-up-a-term/04-create-programme": "ExtraField.field_options comes back as [] (handoff api-docs-to-api-v1-20261122-001, A1)",
         "set-up-a-term/05-create-class": "Class.start/end \"0000-00-00\", priority_registration_phase null (A2, A3)",
         "set-up-a-term/11-read-programme": "ExtraField.field_options comes back as [] (A1)",
-        "search-registrations/06-programme-list": "ExtraField.field_options comes back as [] (A1)"
+        "search-registrations/06-programme-list": "ExtraField.field_options comes back as [] (A1)",
+        "set-up-a-term/03-instructors": "Recorded before some always-returned fields existed (api-v1 97f863081b); record it again",
+        "set-up-a-term/10-read-class": "Recorded before some always-returned fields existed (api-v1 97f863081b); record it again",
+        "search-registrations/07-classes-of-a-programme": "Recorded before some always-returned fields existed (api-v1 97f863081b); record it again",
+        "search-registrations/14-one-registration": "Recorded before some always-returned fields existed (api-v1 97f863081b); record it again"
     }
 }

@@ -3,7 +3,7 @@
     "info": {
         "version": "3.0.0",
         "title": "Zooza API",
-        "description": "The Zooza API gives your integration access to a Zooza company's programmes, classes, sessions,\nregistrations, attendance, payments and invoices.\n\n## Regions\n\nEach region has its own host (see the server list). A key works only in the region of the company\nthat created it.\n\n## Authentication\n\nExchange your key's `client_id` and `client_secret`, together with the email of an owner of the\ncompany, for an access token at `POST /v3/token`. Send the token as `Authorization: Bearer <token>`.\nTokens last 60 minutes and there is no refresh token: request a new one when it expires.\n\n## Company\n\nA key acts for the company that created it, and only for that company.\n\n## Access groups\n\nEach operation lists the access groups that may call it (`x-zooza-groups`). A key holds one or more\ngroups and may call the operations of all of them. `GET /v3/me` lists everything your key may call.\n\n## Rate limits\n\nEvery operation costs points (`x-zooza-cost`) against your key's budget per minute and per day. The\n`X-RateLimit-*` headers report that budget **in points, not in requests**. Over budget, the API\nanswers `429` with `Retry-After`. `GET /v3/me` costs nothing and shows what is left.\n\n## Dates and times\n\nDates and times are in the local time of your region, without an offset: EU `Europe/Bratislava`, UK\n`Europe/London`, ASIA `Asia/Dubai`. Dates are `YYYY-MM-DD`, date-times `YYYY-MM-DD HH:MM:SS`.\n\n## Amounts\n\nWhether prices include VAT depends on the company's VAT setting. By default prices include VAT, and\nVAT is calculated out of them. A company can instead enter prices without VAT, and VAT is then added\non top.\n\n## Lists and pagination\n\nMost lists share one envelope: `{total, page, page_size, settings, data}`, where `page` is zero-based,\n`page_size` is the number per page and `data` holds the items (`GET /v3/events`, `/schedules`,\n`/customer_invoices`, `/places`, `/users`, `/attendance`, `/payments`, `/inbound_payments`, `/refunds`,\n`/refund_requests`, `/scheduled_payments`). `/attendance` adds\n`total_capped`: its `total` stops counting at 10,000. Three lists differ:\n\n- `GET /v3/courses` returns a plain array of every programme, without pagination.\n- `GET /v3/registrations` returns `{total, total_capped, page, offset, results}`: the items are in\n  `results`, and `total` stops counting at 500 (`total_capped` says when).\n- `GET /v3/calendar` returns `{settings, info, data}` for one date range, without pagination;\n  `GET /v3/attendance/view` returns a plain array.\n\n## Errors\n\n- `401`, `403`, `422`, `429`, `503` and `504` use the `Error` body: `error`, `message`, `request_id`\n  and, on `422`, `errors` with every problem found (up to 100).\n- `400` uses the `RequestError` envelope: `errors` and `request_valid`, with messages in the company's\n  language. Each entry maps a four-digit error code to its message. Branch on the code, not the message:\n  codes never change meaning, messages are reworded and translated. Every code, with its English\n  message, is listed in the error code reference (`x-zooza-error-codes` in this document).\n- Any operation can also answer `404` with the `Error` body (no such path), or `500` with either body.\n- `POST /v3/token` answers with OAuth error bodies (`error`, `error_description`).\n\n## Field naming\n\nFields that start with `__` are copied from a related record or calculated by Zooza, so lists can be read\nwithout extra requests. They are read-only: to change one, change the record it comes from.\n\n| Pattern | Meaning | Example |\n|---|---|---|\n| `__{record}__{field}` | `{field}` of a related record | `__courses__price` on a class is the price of its programme |\n| `__calc__{name}` | A value Zooza calculates | `__calc__debt` on a registration is the total it has been charged |\n| `__view__{name}` | A value shaped for display | |\n\nFields without the prefix belong to the record itself."
+        "description": "The Zooza API gives your integration access to a Zooza company's programmes, classes, sessions,\nregistrations, attendance, payments and invoices.\n\n## Regions\n\nEach region has its own host (see the server list). A key works only in the region of the company\nthat created it.\n\n## Authentication\n\nExchange your key's `client_id` and `client_secret`, together with the email of an owner of the\ncompany, for an access token at `POST /v3/token`. Send the token as `Authorization: Bearer <token>`.\nTokens last 60 minutes and there is no refresh token: request a new one when it expires.\n\n## Company\n\nA key acts for the company that created it, and only for that company.\n\n## Access groups\n\nEach operation lists the access groups that may call it (`x-zooza-groups`). A key holds one or more\ngroups and may call the operations of all of them. `GET /v3/me` lists everything your key may call.\n\n## Rate limits\n\nEvery operation costs points (`x-zooza-cost`) against your key's budget per minute and per day. The\n`X-RateLimit-*` headers report that budget **in points, not in requests**. Over budget, the API\nanswers `429` with `Retry-After`. `GET /v3/me` costs nothing and shows what is left.\n\n## Dates and times\n\nDates and times are in the local time of your region, without an offset: EU `Europe/Bratislava`, UK\n`Europe/London`, ASIA `Asia/Dubai`. Dates are `YYYY-MM-DD`, date-times `YYYY-MM-DD HH:MM:SS`.\n\n## Amounts\n\nWhether prices include VAT depends on the company's VAT setting. By default prices include VAT, and\nVAT is calculated out of them. A company can instead enter prices without VAT, and VAT is then added\non top.\n\n## Lists and pagination\n\nMost lists share one envelope: `{total, page, page_size, settings, data}`, where `page` is zero-based,\n`page_size` is the number per page and `data` holds the items (`GET /v3/events`, `/schedules`,\n`/customer_invoices`, `/places`, `/users`, `/attendance`, `/payments`, `/inbound_payments`, `/refunds`,\n`/refund_requests`, `/scheduled_payments`). `/attendance` adds\n`total_capped`: its `total` stops counting at 10,000. Three lists differ:\n\n- `GET /v3/courses` returns a plain array of every programme, without pagination.\n- `GET /v3/registrations` returns `{total, total_capped, page, offset, results}`: the items are in\n  `results`, and `total` stops counting at 500 (`total_capped` says when); pages past it can still be read.\n- `GET /v3/calendar` returns `{settings, info, data}` for one date range, without pagination;\n  `GET /v3/attendance/view` returns a plain array.\n\n## Errors\n\n- `401`, `403`, `422`, `429`, `503` and `504` use the `Error` body: `error`, `message`, `request_id`\n  and, on `422`, `errors` with every problem found (up to 100).\n- `400` uses the `RequestError` envelope: `errors` and `request_valid`, with messages in the company's\n  language. Each entry maps a four-digit error code to its message. Branch on the code, not the message:\n  codes never change meaning, messages are reworded and translated. Every code, with its English\n  message, is listed in the error code reference (`x-zooza-error-codes` in this document).\n- Any operation can also answer `404` with the `Error` body (no such path), or `500` with either body.\n- `POST /v3/token` answers with OAuth error bodies (`error`, `error_description`).\n\n## Field naming\n\nFields that start with `__` are copied from a related record or calculated by Zooza, so lists can be read\nwithout extra requests. They are read-only: to change one, change the record it comes from.\n\n| Pattern | Meaning | Example |\n|---|---|---|\n| `__{record}__{field}` | `{field}` of a related record | `__courses__price` on a class is the price of its programme |\n| `__calc__{name}` | A value Zooza calculates | `__calc__debt` on a registration is the total it has been charged |\n| `__view__{name}` | A value shaped for display | |\n\nFields without the prefix belong to the record itself."
     },
     "servers": [
         {
@@ -509,7 +509,8 @@
                     "Sessions"
                 ],
                 "summary": "Create sessions",
-                "description": "Creates sessions from `events`. Each item needs `date_string`, `time_string`, `course_id`, `schedule_id`, `trainer_id` and `place_id`; items missing any of them are skipped without an error, so compare the number of sessions returned with the number sent. New sessions are `scheduled`, and no client is notified. A session created without `billable` is billable.",
+                "x-zooza-repeat": "duplicate",
+                "description": "Creates sessions from `events`. Each item needs `date_string`, `time_string`, `course_id`, `schedule_id`, `trainer_id` and `place_id`; items missing any of them are skipped without an error, so compare the number of sessions returned with the number sent. Every programme, class, instructor, venue, room and pay rate in `events` must belong to the company, or already be used by its classes or sessions; any other one refuses the whole request with `resource_not_found`, which names it, and nothing is created. New sessions are `scheduled`, and no client is notified. A session created without `billable` is billable.\n\n**Sending it twice** creates the sessions a second time.",
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -675,7 +676,8 @@
                     "Sessions"
                 ],
                 "summary": "Update several sessions",
-                "description": "Each item in `events` identifies a session by `id` and carries the fields to change, as in `PUT /events/{ID}` (the summary fields are not read here). Cancelling a session and creating its make-up session treat `billable` as described there.",
+                "x-zooza-repeat": "side_effect",
+                "description": "Each item in `events` identifies a session by `id` and carries the fields to change, as in `PUT /events/{ID}` (the summary fields are not read here). Cancelling a session and creating its make-up session treat `billable` as described there.\n\n**Sending it twice** changes nothing more, with two exceptions: `replacement_date` creates another make-up session each time, and with `notify` clients are emailed again whenever `replacement_date` or `cancellation_reasoning_public` is sent. Other changes email clients only when a value actually changes.",
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -977,7 +979,8 @@
                     "Sessions"
                 ],
                 "summary": "Update a session",
-                "description": "Changes a session. What the request does depends on the body, checked in this order:\n\n- `summary_public_locked`: locks or unlocks the public summary and returns `true`. Nothing else in the body is read.\n\n- `summary`: saves the staff summary and returns `true`. Nothing else in the body is read.\n\n- `summary_public`: saves the summary shown to clients and returns `true`. Nothing else in the body is read.\n\n- Otherwise: the fields sent are changed and the session is returned.\n\n`cancellation_reasoning`, `cancellation_reasoning_public` and `replacement_date` take effect only together with `status`. `place_id` and `room_id` must be sent together. Clients are emailed only when `notify` is true **and** the status, public cancellation reason, replacement date, instructor, venue or date changed.\n\nCancelling a session (`status`: `unplanned`) does not change its `billable`: a cancelled session stays charged for unless the request also sends `billable`: `false`. When the cancel creates a make-up session (`replacement_date`), the make-up session takes the `billable` value the cancelled session had before the request, and a cancelled session that was billable becomes `billable`: `false`, so the pair is charged for once. A `billable` sent in the same request then applies to the cancelled session only when it was not billable before.\n\nRequest validation checks types and the fields every operation of this endpoint requires. The fields a particular operation needs are checked when the request runs, and a missing one is answered with `400`.",
+                "x-zooza-repeat": "side_effect",
+                "description": "Changes a session. What the request does depends on the body, checked in this order:\n\n- `summary_public_locked`: locks or unlocks the public summary and returns `true`. Nothing else in the body is read.\n\n- `summary`: saves the staff summary and returns `true`. Nothing else in the body is read.\n\n- `summary_public`: saves the summary shown to clients and returns `true`. Nothing else in the body is read.\n\n- Otherwise: the fields sent are changed and the session is returned.\n\n`cancellation_reasoning`, `cancellation_reasoning_public` and `replacement_date` take effect only together with `status`. `place_id` and `room_id` must be sent together. Clients are emailed only when `notify` is true **and** the status, public cancellation reason, replacement date, instructor, venue or date changed.\n\nCancelling a session (`status`: `unplanned`) does not change its `billable`: a cancelled session stays charged for unless the request also sends `billable`: `false`. When the cancel creates a make-up session (`replacement_date`), the make-up session takes the `billable` value the cancelled session had before the request, and a cancelled session that was billable becomes `billable`: `false`, so the pair is charged for once. A `billable` sent in the same request then applies to the cancelled session only when it was not billable before.\n\nRequest validation checks types and the fields every operation of this endpoint requires. The fields a particular operation needs are checked when the request runs, and a missing one is answered with `400`. In a currency without decimals (JPY, KRW, VND, CLP, KMF, XOF, BIF) amounts must be whole numbers; one with a fraction is refused with `invalid_value`, which names the field.\n\n**Sending it twice** changes nothing more, with two exceptions: `replacement_date` creates another make-up session each time, and with `notify` clients are emailed again whenever `replacement_date` or `cancellation_reasoning_public` is sent. Other changes email clients only when a value actually changes.",
                 "parameters": [
                     {
                         "name": "ID",
@@ -1205,7 +1208,8 @@
                     "Extra fields"
                 ],
                 "summary": "Set an extra field on a registration",
-                "description": "Sets one extra field (`column`) of a registration to `value`. It does not define a new field: every registration has one set of extra fields, created on first write. `dob` is copied to the participant's date of birth and `full_name` to the participant's first and last name. For `address`, `value` may be an object.",
+                "x-zooza-repeat": "no_effect",
+                "description": "Sets one extra field (`column`) of a registration to `value`. It does not define a new field: every registration has one set of extra fields, created on first write. `dob` is copied to the participant's date of birth and `full_name` to the participant's first and last name. For `address`, `value` may be an object.\n\n**Sending it twice** changes nothing more.",
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -1405,7 +1409,8 @@
                     }
                 ],
                 "summary": "Update an extra field",
-                "description": "Same as `POST /extra_fields`, addressed by the id of the registration's extra-fields record (`id` in the registration's `extra_fields`), not by a registration id. An invalid or missing `column` returns `null` without an error.",
+                "x-zooza-repeat": "no_effect",
+                "description": "Same as `POST /extra_fields`, addressed by the id of the registration's extra-fields record (`id` in the registration's `extra_fields`), not by a registration id. An invalid or missing `column` returns `null` without an error.\n\n**Sending it twice** changes nothing more.",
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -1818,7 +1823,7 @@
                     "Attendance"
                 ],
                 "summary": "Get a session's attendance register",
-                "description": "Returns the attendance register of one session: one row per registration, oldest registration first. Rows marked ignored or deleted are left out. For sessions joined together, the register covers all of them. To read attendance across many sessions at once, use `GET /attendance_records`.",
+                "description": "Returns the attendance register of one session: one row per registration, oldest registration first. Rows marked ignored or deleted are left out. For sessions joined together, the register covers all of them. To read attendance across many sessions at once, use `GET /attendance`.",
                 "parameters": [
                     {
                         "in": "query",
@@ -2043,7 +2048,7 @@
                     "Registrations"
                 ],
                 "summary": "Search registrations",
-                "description": "Searches the company's registrations. Always send `advanced_search=1`. Default: 20 per page, newest first, deleted registrations left out. `total` stops counting at 500 (`total_capped` says when).\n\n`advanced_search=1` is required; a request without it is answered with `422`.",
+                "description": "Searches the company's registrations. Always send `advanced_search=1`. Default: 20 per page, newest first, deleted registrations left out. `total` stops counting at 500 (`total_capped` says when), but pages past it can still be read: to read everything, page until a page has fewer registrations than `page_size`. A page past the end returns an empty `results`.\n\n`advanced_search=1` is required; a request without it is answered with `422`.",
                 "parameters": [
                     {
                         "in": "query",
@@ -2349,7 +2354,8 @@
                     "Registrations"
                 ],
                 "summary": "Update a registration",
-                "description": "One endpoint for several operations. The request is checked in this order and the first match handles it:\n\n1. `?action=preflight_check` with body `action: change_status`: previews the status change and writes nothing.\n2. A `billing` object: changes the billing profile or bank account the registration invoices with. A body with only `billing` returns the registration's billing settings; with other fields as well, the request goes on to the next steps.\n3. `notify_alternate_email` or `notify_alternate_email_only`: sets the alternate notification email and returns the registration. Nothing else in the body is read.\n4. `?confirm_registration=1`: sets the status to `registered`, whatever it was, and returns `{status}`.\n5. `slots`, `notify`, `business_order` or `notify_about_upcoming_events`: changes those and returns the registration. Nothing else in the body is read.\n6. A body `action`: runs that one action (see `action`) and returns its result.\n7. `actions`: runs several actions, in order.\n8. `?confirm_late=1`: confirms a late registration.\n9. Otherwise: changes the fields sent (`company_note`, `public_note`, `note`, `downpayment`, `downpayment_due`, `extra_replacements_limit`, `replacement_rules_exempt`, `payments_managed_by`, `invoice_profile`, `vat_level`) and returns the registration.\n\nEach field's description says which step or `action` reads it.\n\nRequest validation checks types and the fields every operation of this endpoint requires. The fields a particular `action` needs are checked when the request runs, and a missing one is answered with `400`. Compare the fields you sent with the description of the `action` you chose.",
+                "x-zooza-repeat": "side_effect",
+                "description": "One endpoint for several operations. The request is checked in this order and the first match handles it:\n\n1. `?action=preflight_check` with body `action: change_status`: previews the status change and writes nothing.\n2. A `billing` object: changes the billing profile or bank account the registration invoices with. A body with only `billing` returns the registration's billing settings; with other fields as well, the request goes on to the next steps.\n3. `notify_alternate_email` or `notify_alternate_email_only`: sets the alternate notification email and returns the registration. Nothing else in the body is read.\n4. `?confirm_registration=1`: sets the status to `registered`, whatever it was, and returns `{status}`.\n5. `slots`, `notify`, `business_order` or `notify_about_upcoming_events`: changes those and returns the registration. Nothing else in the body is read.\n6. A body `action`: runs that one action (see `action`) and returns its result.\n7. `actions`: runs several actions, in order.\n8. `?confirm_late=1`: confirms a late registration.\n9. Otherwise: changes the fields sent (`company_note`, `public_note`, `note`, `downpayment`, `downpayment_due`, `extra_replacements_limit`, `replacement_rules_exempt`, `payments_managed_by`, `invoice_profile`, `vat_level`) and returns the registration.\n\nEach field's description says which step or `action` reads it.\n\nRequest validation checks types and the fields every operation of this endpoint requires. The fields a particular `action` needs are checked when the request runs, and a missing one is answered with `400`. Compare the fields you sent with the description of the `action` you chose. In a currency without decimals (JPY, KRW, VND, CLP, KMF, XOF, BIF) amounts must be whole numbers; one with a fraction is refused with `invalid_value`, which names the field.\n\n**Sending it twice** changes nothing more for plain fields, but `change_status` with `send_confirmation` and an `email` block send the email again each time. `unregister_from_segment` sent again is refused.",
                 "parameters": [
                     {
                         "name": "ID",
@@ -2592,6 +2598,13 @@
                                         "type": "object",
                                         "description": "With `action: change_status` (and in a preflight check): what to do with the registrations linked to this one. Required when cancelling a registration that has linked registrations; a preflight check lists the options."
                                     },
+                                    "decisions": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "object"
+                                        },
+                                        "description": "With `action: change_status` to `canceled` (and in a preflight check): what to do with the accommodation rooms the person leaves, one object per room: `reservation_id`, `release` (`release` or `keep`) and `price` (`apply`, `keep`, or `custom` with `amount`). Needed only when a registration with a room is cancelled now; a preflight check lists the rooms and what each needs in `affected`. With `schedule_at` nothing is asked: the rooms are settled when the cancellation takes effect."
+                                    },
                                     "email": {
                                         "type": "object",
                                         "description": "With `action: change_status`: an email to send the client, with `subject`, `body` and `template`. Sent only when all three are given."
@@ -2753,7 +2766,8 @@
                     "Programmes"
                 ],
                 "summary": "Create a programme",
-                "description": "Creates a programme. Required: `name`, `public`, `online_registration`, `registration_type`, `course_type`. Payment settings not sent are copied from the company's defaults. Optional `schedules` and `payment_schedules` create classes (without sessions) and payment plans in the same call.\n\nTo create several programmes at once, send them as `items`, each with the fields above. The other fields of the body are then ignored, and the response is an array of the created programmes; an item that cannot be created is left out of it.",
+                "x-zooza-repeat": "duplicate",
+                "description": "Creates a programme. Required: `name`, `public`, `online_registration`, `registration_type`, `course_type`. Payment settings not sent are copied from the company's defaults. Optional `schedules` and `payment_schedules` create classes (without sessions) and payment plans in the same call.\n\nTo create several programmes at once, send them as `items`, each with the fields above. The other fields of the body are then ignored, and the response is an array of the created programmes; an item that cannot be created is left out of it.\n\n`name`, `public`, `online_registration`, `registration_type` and `course_type` are required: for the programme, or for each entry of `items` when you send `items`. In a currency without decimals (JPY, KRW, VND, CLP, KMF, XOF, BIF) prices must be whole numbers; one with a fraction is refused with `invalid_value`, which names the field. Nothing is created then.\n\n**Sending it twice** creates a second programme, and its classes again when `schedules` was sent.",
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -2996,7 +3010,8 @@
                     "Programmes"
                 ],
                 "summary": "Update a programme",
-                "description": "Changes a programme of the company. A deleted programme returns `resource_not_found`. What the request does depends on the body:\n\n- `billing`: changes the billing profile or bank account the programme invoices with. A body with only `billing` returns the programme's billing settings instead of the programme; with other fields as well, those are applied too.\n\n- `action: clone_settings`: copies one group of this programme's settings (`settings_group`) to the programmes in `course_ids` and returns `{success}`. Other fields are ignored.\n\n- Otherwise: the fields sent are changed and the programme is returned.",
+                "x-zooza-repeat": "no_effect",
+                "description": "Changes a programme of the company. A deleted programme returns `resource_not_found`. What the request does depends on the body:\n\n- `billing`: changes the billing profile or bank account the programme invoices with. A body with only `billing` returns the programme's billing settings instead of the programme; with other fields as well, those are applied too.\n\n- `action: clone_settings`: copies one group of this programme's settings (`settings_group`) to the programmes in `course_ids` and returns `{success}`. Other fields are ignored.\n\n- Otherwise: the fields sent are changed and the programme is returned.\n\nIn a currency without decimals (JPY, KRW, VND, CLP, KMF, XOF, BIF) prices must be whole numbers; one with a fraction is refused with `invalid_value`, which names the field. Nothing is changed then.\n\n**Sending it twice** changes nothing more.",
                 "parameters": [
                     {
                         "name": "ID",
@@ -4040,13 +4055,23 @@
                     "Classes"
                 ],
                 "summary": "Create a class",
-                "description": "Creates a class in a programme and returns it. Required: `course_id`, `name`, `room_id`, `trainer_id`, `capacity`, `all_day`, `online_registration`. No sessions are created: add them with `POST /events`. Without `billing_period_id`, the class gets the company's most recently created billing period.",
+                "x-zooza-repeat": "duplicate",
+                "description": "Creates a class in a programme and returns it. Required: `course_id`, `name`, `room_id`, `trainer_id`, `capacity`, `all_day`, `online_registration`. No sessions are created: add them with `POST /events`. Without `billing_period_id`, the class gets the company's most recently created billing period.\n\nIn a currency without decimals (JPY, KRW, VND, CLP, KMF, XOF, BIF) prices must be whole numbers; one with a fraction is refused with `invalid_value`, which names the field. Nothing is created then.\n\n**Sending it twice** creates a second class.",
                 "requestBody": {
                     "required": true,
                     "content": {
                         "application/json": {
                             "schema": {
                                 "type": "object",
+                                "required": [
+                                    "course_id",
+                                    "name",
+                                    "room_id",
+                                    "trainer_id",
+                                    "capacity",
+                                    "all_day",
+                                    "online_registration"
+                                ],
                                 "properties": {
                                     "course_id": {
                                         "type": "integer",
@@ -4299,7 +4324,8 @@
                     "Classes"
                 ],
                 "summary": "Update a class",
-                "description": "Changes a class of the company. Send only the fields to change.\n\n- Send a `billing` object to change the billing profile or bank account the class invoices with. A body with only `billing` returns the class's billing settings instead of the class; with other fields as well, those are changed too and the class is returned.\n\n- Otherwise the fields are changed and the class is returned.\n\nChanging `course_id` also moves the class's sessions and registrations to that programme. Changing the instructor, pay rate, duration or venue changes the sessions only when the matching `update_mode_*` is `upcoming` or `all`. `online_registration`, `all_day`, `in_trial` and `in_retention` are switched on only by a JSON `true`; any other value switches them off.",
+                "x-zooza-repeat": "no_effect",
+                "description": "Changes a class of the company. Send only the fields to change.\n\n- Send a `billing` object to change the billing profile or bank account the class invoices with. A body with only `billing` returns the class's billing settings instead of the class; with other fields as well, those are changed too and the class is returned.\n\n- Otherwise the fields are changed and the class is returned.\n\nChanging `course_id` also moves the class's sessions and registrations to that programme. Changing the instructor, pay rate, duration or venue changes the sessions only when the matching `update_mode_*` is `upcoming` or `all`. `online_registration`, `all_day`, `in_trial` and `in_retention` are switched on only by a JSON `true`; any other value switches them off.\n\nIn a currency without decimals (JPY, KRW, VND, CLP, KMF, XOF, BIF) prices must be whole numbers; one with a fraction is refused with `invalid_value`, which names the field. The class is not changed then.\n\n**Sending it twice** changes nothing more.",
                 "parameters": [
                     {
                         "name": "ID",
@@ -4926,7 +4952,8 @@
                     "Payments"
                 ],
                 "summary": "Record payments",
-                "description": "Records one or more entries on the payments ledger of registrations or product orders: a payment received (cash, bank transfer, direct debit), a charge, a discount, a correction or a refund. Send an array of entries; each is recorded on its own, so some can succeed while others fail. The answer is the same array with `payment_processed` added to each entry. Zooza gives every amount the sign its kind needs (money received positive, charges negative), so send amounts as positive numbers. A payment on a booking whose payments are managed by another booking is recorded on that booking. Recording a payment can send the client a confirmation and issue an invoice, as in the Zooza app.",
+                "x-zooza-repeat": "side_effect",
+                "description": "Records one or more entries on the payments ledger of registrations or product orders: a payment received (cash, bank transfer, direct debit), a charge, a discount, a correction or a refund. Send an array of entries; each is recorded on its own, so some can succeed while others fail. The answer is the same array with `payment_processed` added to each entry. Zooza gives every amount the sign its kind needs (money received positive, charges negative), so send amounts as positive numbers. A payment on a booking whose payments are managed by another booking is recorded on that booking. Recording a payment can send the client a confirmation and issue an invoice, as in the Zooza app.\n\nIn a currency without decimals (JPY, KRW, VND, CLP, KMF, XOF, BIF) amounts must be whole numbers; one with a fraction is refused with `invalid_value`, which names the field. The other entries of the request are still recorded.\n\n**Sending it twice** records the payments again: nothing checks whether an entry was already recorded, and a confirmation or an invoice can follow again.",
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -5340,6 +5367,14 @@
                         "in": "query",
                         "name": "invoice_profile_unattributed",
                         "description": "`true`: only transactions not attributed to any billing profile.",
+                        "schema": {
+                            "type": "boolean"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "has_suggestions",
+                        "description": "`true`: only transactions waiting to be matched that have at least one suggestion (see `suggestions`). `false`: only transactions without one.",
                         "schema": {
                             "type": "boolean"
                         }
@@ -6063,7 +6098,8 @@
                     "Invoices"
                 ],
                 "summary": "Create a customer invoice",
-                "description": "Issues an invoice for a registration (`order_type: course`, `order_id` = registration id) or a product order (`order_type: product`, `order_id` = order id) through the company's invoicing provider. Any other order type is refused with `wrong_parameters_sent`. The invoice is queued and created shortly after; if one is already pending for the registration or order, that one is returned. Once its PDF exists the client is emailed it unless `notify_customer` is false.",
+                "x-zooza-repeat": "side_effect",
+                "description": "Issues an invoice for a registration (`order_type: course`, `order_id` = registration id) or a product order (`order_type: product`, `order_id` = order id) through the company's invoicing provider. Any other order type is refused with `wrong_parameters_sent`. The invoice is queued and created shortly after; if one is already pending for the registration or order, that one is returned. Once its PDF exists the client is emailed it unless `notify_customer` is false.\n\n`order_type` and `order_id` are required.\n\n**Sending it twice** with `start` and `end`, creates a second invoice for the same period and sends it again once the first is processed (while the first is still being processed, the same invoice is returned). Without them, the period is already invoiced and the call is refused with `invoice_nothing_to_bill`.",
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -6708,7 +6744,7 @@
                     "Users"
                 ],
                 "summary": "List users",
-                "description": "Everyone with a role in the company, staff and clients alike, sorted by last name, paginated (50 per page). To list the people who can be assigned as a class or session instructor (`trainer_id`), send `roles=owner|main_member|member|external_member|assistant`.",
+                "description": "Everyone with a role in the company, staff and clients alike, sorted by last name (people with the same last name by id, so pages never overlap), paginated (50 per page; `page`, `page_size`). To list the people who can be assigned as a class or session instructor (`trainer_id`), send `roles=owner|main_member|member|external_member|assistant`.",
                 "parameters": [
                     {
                         "in": "query",
@@ -6719,6 +6755,23 @@
                             "pattern": "^(owner|main_member|member|external_member|assistant|receptionist|customer|inactive|inactive_customer)(\\|(owner|main_member|member|external_member|assistant|receptionist|customer|inactive|inactive_customer))*$"
                         },
                         "example": "owner|main_member|member|external_member|assistant"
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "Zero-based page number. Default `0`. A page past the end returns an empty `data`.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "page_size",
+                        "in": "query",
+                        "description": "Users per page. Default `50`.",
+                        "schema": {
+                            "type": "integer",
+                            "default": 50
+                        }
                     }
                 ],
                 "responses": {
@@ -6933,7 +6986,8 @@
                     "Messages"
                 ],
                 "summary": "Send a bulk message",
-                "description": "Creates a message job: one message sent by email, SMS or push to many clients. The job is accepted at once and sent in the background; follow it with `GET /message_jobs/{ID}` and its recipients.\n\n**Who receives it.** `params` selects registrations with the same filters as listing registrations (`GET /registrations`); each matched registration's client receives the message once. A push can also, or instead, name clients in `user_ids`. Only registrations of the company are matched.\n\n**Marketing or service.** `params.marketing_messages` is required. `1` makes it a marketing message: only clients who agreed to marketing messages from the company receive it. `0` is a service message to everyone matched.\n\n**Merge tags.** The message (and an email's subject) can use merge tags such as `*|FIRST_NAME|*` or `*|COURSE_NAME|*`, filled in per registration. Email can use every tag, including conditional blocks; SMS and push get plain text, so conditional blocks and formatting are removed.\n\n**Approval.** A job with more recipients than the company's approval threshold is created as `pending_approval` and is not sent until it is approved (`POST /message_jobs/{ID}/approve`, or in the Zooza app). `__view__admin_url` links to it in the Zooza app.\n\n**Limits.** A company whose account Zooza has not verified yet can send only a couple of bulk messages per 24 hours, and a new company with few registrations none; the request is then refused with `invalid_account_status`.\n\n**Sending twice.** The same message to the same audience, sent again while the first job is still in progress, is not sent twice: the answer is the existing job with `deduplicated: true` (still a success). To make retries safe in your own code, send an `idempotency_key`.\n\n**Push.** The company's own mobile app sends the notification to every device the client registered in it. A client with no usable device is skipped (`push_no_device`); nobody gets an email instead. Before sending, `?action=preflight_check` with the same body reports who can be reached, and writes nothing. A push cannot be scheduled.\n\nRequest validation checks types and the fields every message requires. What a channel needs (`subject` for email, an app for push) is checked when the request runs, and a missing one is answered with `400`.",
+                "x-zooza-repeat": "side_effect",
+                "description": "Creates a message job: one message sent by email, SMS or push to many clients. The job is accepted at once and sent in the background; follow it with `GET /message_jobs/{ID}` and its recipients.\n\n**Who receives it.** `params` selects registrations with the same filters as listing registrations (`GET /registrations`); each matched registration's client receives the message once. A push can also, or instead, name clients in `user_ids`. Only registrations of the company are matched.\n\n**Marketing or service.** `params.marketing_messages` is required. `1` makes it a marketing message: only clients who agreed to marketing messages from the company receive it. `0` is a service message to everyone matched.\n\n**Merge tags.** The message (and an email's subject) can use merge tags such as `*|FIRST_NAME|*` or `*|COURSE_NAME|*`, filled in per registration. Email can use every tag, including conditional blocks; SMS and push get plain text, so conditional blocks and formatting are removed.\n\n**Approval.** A job with more recipients than the company's approval threshold is created as `pending_approval` and is not sent until it is approved (`POST /message_jobs/{ID}/approve`, or in the Zooza app). `__view__admin_url` links to it in the Zooza app.\n\n**Limits.** A company whose account Zooza has not verified yet can send only a couple of bulk messages per 24 hours, and a new company with few registrations none; the request is then refused with `invalid_account_status`.\n\n**Sending twice.** The same message to the same audience is not sent twice while the first job waits for approval or is approved, or for a short time after it starts sending: the answer is the existing job with `deduplicated: true` (still a success). Sent again after that, or after the first job finished, failed or was cancelled, it is sent again. To make retries safe in your own code, send an `idempotency_key`: the same key is recognised under the same rules.\n\n**Push.** The company's own mobile app sends the notification to every device the client registered in it. A client with no usable device is skipped (`push_no_device`); nobody gets an email instead. Before sending, `?action=preflight_check` with the same body reports who can be reached, and writes nothing. A push cannot be scheduled.\n\nRequest validation checks types and the fields every message requires. What a channel needs (`subject` for email, an app for push) is checked when the request runs, and a missing one is answered with `400`.",
                 "parameters": [
                     {
                         "in": "query",
@@ -7637,7 +7691,8 @@
                     "Messages"
                 ],
                 "summary": "Approve a message job",
-                "description": "Approves a job that is `pending_approval`, so it is sent (or waits for its scheduled time). A job in any other status is refused with `custom_error`.",
+                "x-zooza-repeat": "no_effect",
+                "description": "Approves a job that is `pending_approval`, so it is sent (or waits for its scheduled time). A job in any other status is refused with `custom_error`.\n\n**Sending it twice** is refused: the job is no longer waiting for approval. Nothing changes.",
                 "parameters": [
                     {
                         "name": "ID",
@@ -7725,7 +7780,8 @@
                     "Messages"
                 ],
                 "summary": "Cancel a message job",
-                "description": "Cancels a job that is `pending_approval`, `approved`, `queued` or `sending`. A job that is sending stops after the batch in progress; messages already sent cannot be taken back. A job in any other status (including `scheduled`) is refused with `custom_error`.",
+                "x-zooza-repeat": "no_effect",
+                "description": "Cancels a job that is `pending_approval`, `approved`, `queued` or `sending`. A job that is sending stops after the batch in progress; messages already sent cannot be taken back. A job in any other status (including `scheduled`) is refused with `custom_error`.\n\n**Sending it twice** is refused: the job can no longer be cancelled. Nothing changes.",
                 "parameters": [
                     {
                         "name": "ID",
@@ -7889,7 +7945,8 @@
                     "Passkeys"
                 ],
                 "summary": "Add a passkey",
-                "description": "**Not available with partner API tokens.** This operation acts for the user signed in to an app, and partner API tokens act for the company, so a call with one is refused. It is part of the reference so that apps can see the whole flow.\n\nChecks the passkey the device created against the challenge and stores it. The user gets an email that a passkey was added.",
+                "x-zooza-repeat": "no_effect",
+                "description": "**Not available with partner API tokens.** This operation acts for the user signed in to an app, and partner API tokens act for the company, so a call with one is refused. It is part of the reference so that apps can see the whole flow.\n\nChecks the passkey the device created against the challenge and stores it. The user gets an email that a passkey was added.\n\n**Sending it twice** is refused with `passkey_challenge_expired`: a challenge can be used once. The passkey is added once.",
                 "parameters": [
                     {
                         "in": "path",
@@ -7974,7 +8031,8 @@
                     "Passkeys"
                 ],
                 "summary": "Start adding a passkey",
-                "description": "**Not available with partner API tokens.** This operation acts for the user signed in to an app, and partner API tokens act for the company, so a call with one is refused. It is part of the reference so that apps can see the whole flow.\n\nReturns a one-time challenge and the options to pass to the device's passkey prompt (`navigator.credentials.create()` on the web, or the platform's passkey API in a mobile app). The challenge is valid for 5 minutes and can be used once. Passkeys the user already has on this domain are listed in `exclude_credentials`, so the same device is not added twice.",
+                "x-zooza-repeat": "duplicate",
+                "description": "**Not available with partner API tokens.** This operation acts for the user signed in to an app, and partner API tokens act for the company, so a call with one is refused. It is part of the reference so that apps can see the whole flow.\n\nReturns a one-time challenge and the options to pass to the device's passkey prompt (`navigator.credentials.create()` on the web, or the platform's passkey API in a mobile app). The challenge is valid for 5 minutes and can be used once. Passkeys the user already has on this domain are listed in `exclude_credentials`, so the same device is not added twice.\n\n**Sending it twice** returns a new challenge; the earlier ones expire unused.",
                 "parameters": [
                     {
                         "in": "path",
@@ -8040,7 +8098,8 @@
                     "Passkeys"
                 ],
                 "summary": "Rename a passkey",
-                "description": "**Not available with partner API tokens.** This operation acts for the user signed in to an app, and partner API tokens act for the company, so a call with one is refused. It is part of the reference so that apps can see the whole flow.\n\nChanges the name of one of the user's passkeys. Only the name can change.",
+                "x-zooza-repeat": "no_effect",
+                "description": "**Not available with partner API tokens.** This operation acts for the user signed in to an app, and partner API tokens act for the company, so a call with one is refused. It is part of the reference so that apps can see the whole flow.\n\nChanges the name of one of the user's passkeys. Only the name can change.\n\n**Sending it twice** changes nothing more.",
                 "parameters": [
                     {
                         "in": "path",
@@ -8122,7 +8181,8 @@
                     "Passkeys"
                 ],
                 "summary": "Remove a passkey",
-                "description": "**Not available with partner API tokens.** This operation acts for the user signed in to an app, and partner API tokens act for the company, so a call with one is refused. It is part of the reference so that apps can see the whole flow.\n\nRemoves one of the user's passkeys; it can no longer be used to sign in. The passkey stays on the device until the user deletes it there.",
+                "x-zooza-repeat": "no_effect",
+                "description": "**Not available with partner API tokens.** This operation acts for the user signed in to an app, and partner API tokens act for the company, so a call with one is refused. It is part of the reference so that apps can see the whole flow.\n\nRemoves one of the user's passkeys; it can no longer be used to sign in. The passkey stays on the device until the user deletes it there.\n\n**Sending it twice** is refused with `resource_not_found`. Nothing changes.",
                 "parameters": [
                     {
                         "in": "path",
@@ -8186,7 +8246,8 @@
                     "Passkeys"
                 ],
                 "summary": "Stop offering a passkey",
-                "description": "**Not available with partner API tokens.** This operation acts for the user signed in to an app, and partner API tokens act for the company, so a call with one is refused. It is part of the reference so that apps can see the whole flow.\n\nRecords that the user does not want to be offered a passkey on this domain (`dismissed: true`), or undoes it (`dismissed: false`). The answer says whether to offer one now.",
+                "x-zooza-repeat": "no_effect",
+                "description": "**Not available with partner API tokens.** This operation acts for the user signed in to an app, and partner API tokens act for the company, so a call with one is refused. It is part of the reference so that apps can see the whole flow.\n\nRecords that the user does not want to be offered a passkey on this domain (`dismissed: true`), or undoes it (`dismissed: false`). The answer says whether to offer one now.\n\n**Sending it twice** changes nothing more.",
                 "parameters": [
                     {
                         "in": "path",
@@ -8342,7 +8403,8 @@
                     "Push devices"
                 ],
                 "summary": "Register a push device",
-                "description": "**Not available with partner API tokens.** This operation acts for the user signed in to an app, and partner API tokens act for the company, so a call with one is refused. It is part of the reference so that apps can see the whole flow.\n\nRegisters the device the app runs on for the signed-in user, or refreshes it: the same token again updates the same device, and a token that was registered for another user moves to this one. Register on every app start, whenever the app returns to the foreground and whenever the token changes, whether or not the user allowed notifications (send `notifications_enabled`), so that switching notifications on later in the phone's settings works without opening the app. Remove the device when the user signs out.\n\nSend the **native** token: the APNs device token on iPhone and iPad (hex), the Firebase registration token on Android. A token of another push service is refused by Apple or Google when Zooza sends to it.\n\n**Apple environment.** `environment` must match how the app was signed: `sandbox` only for builds run from Xcode or a development build installed by cable; `production` for TestFlight, App Store and ad hoc builds (including most internal test builds). Take it from the build profile, not from a debug flag. If a send proves the other environment, Zooza corrects the device and keeps the proven one.\n\nA user can have at most 10 active devices in an app; registering an eleventh retires the oldest. At most 60 registrations per user per hour (`push_registration_rate_limited`). The company must have set up push for the platform in the Zooza app first (`push_not_available`).",
+                "x-zooza-repeat": "no_effect",
+                "description": "**Not available with partner API tokens.** This operation acts for the user signed in to an app, and partner API tokens act for the company, so a call with one is refused. It is part of the reference so that apps can see the whole flow.\n\nRegisters the device the app runs on for the signed-in user, or refreshes it: the same token again updates the same device, and a token that was registered for another user moves to this one. Register on every app start, whenever the app returns to the foreground and whenever the token changes, whether or not the user allowed notifications (send `notifications_enabled`), so that switching notifications on later in the phone's settings works without opening the app. Remove the device when the user signs out.\n\nSend the **native** token: the APNs device token on iPhone and iPad (hex), the Firebase registration token on Android. A token of another push service is refused by Apple or Google when Zooza sends to it.\n\n**Apple environment.** `environment` must match how the app was signed: `sandbox` only for builds run from Xcode or a development build installed by cable; `production` for TestFlight, App Store and ad hoc builds (including most internal test builds). Take it from the build profile, not from a debug flag. If a send proves the other environment, Zooza corrects the device and keeps the proven one.\n\nA user can have at most 10 active devices in an app; registering an eleventh retires the oldest. At most 60 registrations per user per hour (`push_registration_rate_limited`). The company must have set up push for the platform in the Zooza app first (`push_not_available`).\n\n**Sending it twice** updates the same device; nothing is added.",
                 "parameters": [
                     {
                         "in": "path",
@@ -8455,7 +8517,8 @@
                     "Push devices"
                 ],
                 "summary": "Remove a push device",
-                "description": "**Not available with partner API tokens.** This operation acts for the user signed in to an app, and partner API tokens act for the company, so a call with one is refused. It is part of the reference so that apps can see the whole flow.\n\nStops sending to one of the user's devices, for example when they sign out of the app. A device that is not the user's, or already removed, is refused with `push_device_not_found`.",
+                "x-zooza-repeat": "no_effect",
+                "description": "**Not available with partner API tokens.** This operation acts for the user signed in to an app, and partner API tokens act for the company, so a call with one is refused. It is part of the reference so that apps can see the whole flow.\n\nStops sending to one of the user's devices, for example when they sign out of the app. A device that is not the user's, or already removed, is refused with `push_device_not_found`.\n\n**Sending it twice** is refused with `push_device_not_found`. Nothing changes.",
                 "parameters": [
                     {
                         "in": "path",
@@ -8536,6 +8599,7 @@
             "Past": {
                 "name": "past",
                 "in": "query",
+                "x-zooza-switch": true,
                 "description": "Only sessions that have already started. The value is not read: `past=false` filters as well, so leave the parameter out to include future sessions.",
                 "schema": {
                     "type": "boolean"
@@ -8544,6 +8608,7 @@
             "Upcoming_Events": {
                 "name": "upcoming_events",
                 "in": "query",
+                "x-zooza-switch": true,
                 "description": "Only sessions from the start of today onwards. The value is not read: `upcoming_events=false` filters as well.",
                 "schema": {
                     "type": "boolean"
@@ -8867,6 +8932,7 @@
             "Lead_Only": {
                 "name": "lead_only",
                 "in": "query",
+                "x-zooza-switch": true,
                 "description": "Only lead-collection classes. The value is not read: `lead_only=false` filters as well, so leave the parameter out to include all classes.",
                 "schema": {
                     "type": "boolean"
@@ -8875,6 +8941,7 @@
             "In_Progress": {
                 "name": "in_progress",
                 "in": "query",
+                "x-zooza-switch": true,
                 "description": "Only classes running now (started, not yet ended). The value is not read: `false` filters as well.",
                 "schema": {
                     "type": "boolean"
@@ -8883,6 +8950,7 @@
             "Ended": {
                 "name": "ended",
                 "in": "query",
+                "x-zooza-switch": true,
                 "description": "Only classes that have ended. The value is not read: `false` filters as well.",
                 "schema": {
                     "type": "boolean"
@@ -8891,6 +8959,7 @@
             "Not_Started": {
                 "name": "not_started",
                 "in": "query",
+                "x-zooza-switch": true,
                 "description": "Only classes that have not started yet. The value is not read: `false` filters as well.",
                 "schema": {
                     "type": "boolean"
@@ -8986,7 +9055,8 @@
             "Schedule_Groups": {
                 "name": "schedule_groups",
                 "in": "query",
-                "description": "With `schedule_id`: widens the class filter to every class in the same class group as that class. Ignored without `schedule_id`.",
+                "x-zooza-switch": true,
+                "description": "With `schedule_id`: widens the class filter to every class in the same class group as that class. Ignored without `schedule_id`. The value is not read as true or false: any value but `0` widens it, `schedule_groups=false` included, so leave the parameter out to keep the filter to that class.",
                 "schema": {
                     "type": "boolean"
                 }
@@ -9555,6 +9625,91 @@
                         "description": "The company's note for the customer, shown in their customer profile. HTML limited to basic formatting and links. Only returned by some query variants (e.g. export)."
                     }
                 },
+                "required": [
+                    "__calc__buyer_person_id",
+                    "__calc__course_payment",
+                    "__calc__current_value",
+                    "__calc__customer_person_id",
+                    "__calc__has_any_payment_schedule",
+                    "__calc__has_payment_schedule",
+                    "__calc__paid",
+                    "__calc__payments__last_received_at",
+                    "__calc__registration_fee",
+                    "__calc__remaining_events",
+                    "__calc__scheduled_payments__next_payment",
+                    "__calc__scheduled_payments__processed_payments",
+                    "__calc__scheduled_payments__total_payments",
+                    "__calc__unpaid_since",
+                    "__payment_schedules_templates__name",
+                    "awaiting_payment_note",
+                    "awaiting_payment_source",
+                    "awaiting_payment_until",
+                    "billing_period_id",
+                    "buyer",
+                    "canceled_at",
+                    "canceled_by_name",
+                    "canceled_by_user_id",
+                    "cancellation_category",
+                    "cancellation_reason",
+                    "cancellation_reason_id",
+                    "cancellation_reason_label",
+                    "company_note",
+                    "course_id",
+                    "created",
+                    "currency",
+                    "currency_rate",
+                    "customer",
+                    "ef_address",
+                    "ef_business_address",
+                    "ef_business_id",
+                    "ef_business_name",
+                    "ef_citizenship",
+                    "ef_dob",
+                    "ef_extra_field_1",
+                    "ef_extra_field_10",
+                    "ef_extra_field_11",
+                    "ef_extra_field_12",
+                    "ef_extra_field_13",
+                    "ef_extra_field_14",
+                    "ef_extra_field_15",
+                    "ef_extra_field_2",
+                    "ef_extra_field_3",
+                    "ef_extra_field_4",
+                    "ef_extra_field_5",
+                    "ef_extra_field_6",
+                    "ef_extra_field_7",
+                    "ef_extra_field_8",
+                    "ef_extra_field_9",
+                    "ef_full_name",
+                    "ef_identification_number",
+                    "ef_tax_id",
+                    "ef_vat",
+                    "email",
+                    "events_attended",
+                    "first_event",
+                    "first_name",
+                    "full_name",
+                    "internal_note",
+                    "last_name",
+                    "note",
+                    "origin",
+                    "payment_balance",
+                    "payment_debt",
+                    "payment_method",
+                    "payment_paid",
+                    "payment_schedule_order_id",
+                    "payment_status",
+                    "phone",
+                    "registration_id",
+                    "registrations_count",
+                    "role",
+                    "schedule_id",
+                    "scheduled_status",
+                    "status",
+                    "status_change_scheduled_at",
+                    "updated",
+                    "user_id"
+                ],
                 "example": {
                     "registration_id": 155126,
                     "note": "",
@@ -10379,7 +10534,115 @@
                         "nullable": true,
                         "description": "Billing profile and bank account resolution for this booking (resolved values and the inheritance chain)."
                     }
-                }
+                },
+                "required": [
+                    "__calc__additional_balance",
+                    "__calc__additional_debt",
+                    "__calc__balance",
+                    "__calc__buyer_person_id",
+                    "__calc__current_value",
+                    "__calc__customer_person_id",
+                    "__calc__debt",
+                    "__calc__guest_email",
+                    "__calc__guest_notify",
+                    "__calc__guest_user_id",
+                    "__calc__has_any_payment_schedule",
+                    "__calc__has_payment_schedule",
+                    "__calc__has_segments",
+                    "__calc__order_summary",
+                    "__calc__paid",
+                    "__calc__payments__last_received_at",
+                    "__calc__remaining_events",
+                    "__calc__scheduled_debt",
+                    "__calc__scheduled_payments__next_payment",
+                    "__calc__scheduled_payments__processed_payments",
+                    "__calc__scheduled_payments__total_payments",
+                    "__calc__unpaid_since",
+                    "__courses__get_extra_fields_from",
+                    "__courses__name",
+                    "__events__first_event",
+                    "__extra_fields__full_name",
+                    "__payment_schedules_templates__name",
+                    "__schedules__name",
+                    "__users__email",
+                    "__users__first_name",
+                    "__users__full_name",
+                    "__users__last_name",
+                    "__users__phone",
+                    "after_trial_course_id",
+                    "after_trial_schedule_id",
+                    "attendance_management",
+                    "awaiting_payment_note",
+                    "awaiting_payment_reason",
+                    "awaiting_payment_source",
+                    "awaiting_payment_until",
+                    "billing_period_id",
+                    "booking_link_sent",
+                    "business_order",
+                    "canceled_by_user_id",
+                    "cancellation_reason",
+                    "cancellation_reason_id",
+                    "company_id",
+                    "company_note",
+                    "course_id",
+                    "created",
+                    "currency",
+                    "currency_rate",
+                    "deleted_at",
+                    "deleted_by_user_id",
+                    "downpayment",
+                    "downpayment_due",
+                    "extra_replacements_limit",
+                    "first_followup_sent",
+                    "guest_id",
+                    "iban",
+                    "iban_account_holder",
+                    "id",
+                    "in_retention",
+                    "next",
+                    "note",
+                    "notify",
+                    "notify_about_upcoming_events",
+                    "notify_alternate_email",
+                    "notify_alternate_email_only",
+                    "nudge_state",
+                    "offline_charge_available",
+                    "origin",
+                    "parent",
+                    "payment_method",
+                    "payment_schedule_id",
+                    "payment_status",
+                    "payments_managed_by",
+                    "preferred_payment_schedule",
+                    "previous",
+                    "process_course_trial_automation",
+                    "public_note",
+                    "replacement_rules_exempt",
+                    "retention_notification_sent",
+                    "schedule_id",
+                    "scheduled_status",
+                    "second_followup_sent",
+                    "slots",
+                    "status",
+                    "status_before_delete",
+                    "status_change_scheduled_at",
+                    "swift",
+                    "trial_ended",
+                    "trial_ends",
+                    "trial_lost",
+                    "trial_lost_confirmation_sent",
+                    "trial_started",
+                    "trial_won",
+                    "updated",
+                    "user_id",
+                    "utm_campaign",
+                    "utm_content",
+                    "utm_medium",
+                    "utm_source",
+                    "utm_term",
+                    "value",
+                    "vat_level"
+                ]
             },
             "RegistrationExtraFields": {
                 "type": "object",
@@ -11457,6 +11720,155 @@
                         "description": "The programme's classes. List endpoint only."
                     }
                 },
+                "required": [
+                    "__calc__available_currencies",
+                    "__calc__fee_cash",
+                    "__calc__fee_direct_debit",
+                    "__calc__fee_online_card",
+                    "__calc__fee_online_transfer",
+                    "__calc__max_age",
+                    "__calc__min_age",
+                    "__calc__price",
+                    "__calc__registration_url",
+                    "__calc__registrations_count",
+                    "__calc__schedules_count",
+                    "additional_session_payment_deadline_days",
+                    "additional_session_payment_mode",
+                    "additional_session_pricing_mode",
+                    "additional_session_unit_price",
+                    "additional_sessions_limit",
+                    "additional_sessions_settings",
+                    "admin_managed_replacements",
+                    "aliquot_settings",
+                    "allow_additional_sessions",
+                    "allow_cancellation_discount",
+                    "allow_custom_replacements",
+                    "allow_replacement_cancellation",
+                    "allow_replacements",
+                    "allow_replacements_from_other_companies",
+                    "allow_replacements_waitlist",
+                    "allow_reschedule_of_replacements",
+                    "allow_rescheduling_of_events",
+                    "allow_using_replacement_credits_as_discount",
+                    "archive",
+                    "auto_approve_custom_replacements",
+                    "auto_approve_rescheduled_events",
+                    "auto_waitlist_notification",
+                    "automatically_add_schedules_to_retention",
+                    "automatically_add_schedules_to_trial",
+                    "billable_events",
+                    "cash",
+                    "code",
+                    "collect_feedback_start",
+                    "collect_reviews_start",
+                    "color",
+                    "company_id",
+                    "constant_symbol",
+                    "course_type",
+                    "created",
+                    "custom_email",
+                    "custom_email_event_notification",
+                    "custom_email_lead",
+                    "custom_label_email",
+                    "custom_label_first_name",
+                    "custom_label_last_name",
+                    "custom_label_note",
+                    "custom_label_phone",
+                    "default_email_signature",
+                    "delayed_start_max_days",
+                    "deleted_at",
+                    "description",
+                    "direct_debit",
+                    "direct_debit_mandate_id_format",
+                    "direct_debit_mandate_id_rules",
+                    "direct_debit_mandate_id_rules_by_provider",
+                    "direct_debit_provider",
+                    "direct_debit_scheme",
+                    "downpayment",
+                    "downpayment_cap",
+                    "downpayment_due_days",
+                    "downpayment_due_type",
+                    "downpayment_value",
+                    "enforce_reschedule_window_on_trainers",
+                    "event_notification",
+                    "events_budget",
+                    "extra_fields",
+                    "feedback_after_course",
+                    "feedback_during_course",
+                    "flexible_replacements_limit",
+                    "for_children",
+                    "force_full_first_installment",
+                    "get_basic_fields_from",
+                    "get_extra_fields_from",
+                    "hide_before",
+                    "hide_if_full",
+                    "iban",
+                    "iban_account_holder",
+                    "id",
+                    "late_registrations",
+                    "limit_reschedule_to_once",
+                    "money_collection",
+                    "name",
+                    "onboarding",
+                    "online_card",
+                    "online_card_provider",
+                    "online_registration",
+                    "online_transfer",
+                    "online_transfer_provider",
+                    "payment_mode",
+                    "payment_schedule_is_mandatory",
+                    "payments_managed_by_buyer",
+                    "price",
+                    "price_type",
+                    "priority",
+                    "priority_registration",
+                    "priority_registration_allow_multiple",
+                    "priority_registration_audience",
+                    "priority_registration_offset",
+                    "priority_registration_public_offset",
+                    "public",
+                    "registration_display_mode",
+                    "registration_fee",
+                    "registration_slots_max",
+                    "registration_slots_min",
+                    "registration_type",
+                    "replacement_time_limit",
+                    "replacement_time_limit_type",
+                    "replacements_limit",
+                    "replacements_limit_per_events",
+                    "replacements_settings",
+                    "replacements_settings_other_companies",
+                    "reschedule_max_days_ahead",
+                    "reschedule_window_unit",
+                    "reschedule_window_value",
+                    "reserve_seat_for_trial_attendees",
+                    "retention_days",
+                    "retention_message",
+                    "retention_notify_days_before",
+                    "retention_settings",
+                    "retention_type",
+                    "reviews_after_class_ended",
+                    "reviews_after_first_session",
+                    "reviews_after_registration",
+                    "schedule_end_date_format",
+                    "schedule_start_date_format",
+                    "specific_symbol",
+                    "swift",
+                    "target_audience",
+                    "track_attendance",
+                    "trial_events_capacity",
+                    "trial_events_limit",
+                    "trial_events_limit_type",
+                    "trial_length",
+                    "trial_length_type",
+                    "trial_type",
+                    "unit_price",
+                    "unit_price_trial",
+                    "upcoming_events_notification",
+                    "url",
+                    "use_extra_fields",
+                    "widgets_published"
+                ],
                 "example": {
                     "id": 3949,
                     "company_id": 1,
@@ -12180,6 +12592,106 @@
                         }
                     }
                 },
+                "required": [
+                    "__calc__booked_income",
+                    "__calc__current_price",
+                    "__calc__debt_balance",
+                    "__calc__debt_issued",
+                    "__calc__debt_paid",
+                    "__calc__debt_updated",
+                    "__calc__effective_capacity",
+                    "__calc__events__elapsed",
+                    "__calc__events__elapsed_billable",
+                    "__calc__events__total",
+                    "__calc__events__total_billable",
+                    "__calc__events__total_custom_replacements",
+                    "__calc__events__total_nonbillable",
+                    "__calc__events__total_scheduled",
+                    "__calc__events__total_unplanned",
+                    "__calc__has_shared_sessions",
+                    "__calc__late",
+                    "__calc__max_age",
+                    "__calc__min_age",
+                    "__calc__nps",
+                    "__calc__nps_detractors",
+                    "__calc__nps_promoters",
+                    "__calc__possible_income",
+                    "__calc__price",
+                    "__calc__registered",
+                    "__calc__registration_fee",
+                    "__calc__registration_url",
+                    "__calc__segments",
+                    "__calc__total_avg_nps_score",
+                    "__calc__total_requests",
+                    "__calc__trial_ended",
+                    "__calc__trial_lost",
+                    "__calc__trial_not_started",
+                    "__calc__trial_started",
+                    "__calc__trial_won",
+                    "__calc__unit_price",
+                    "__calc__waitlist",
+                    "__courses__billable_events",
+                    "__courses__events_budget",
+                    "__courses__money_collection",
+                    "__courses__price",
+                    "__courses__price_type",
+                    "__courses__registration_fee",
+                    "__courses__registration_type",
+                    "__courses__schedule_end_date_format",
+                    "__courses__schedule_start_date_format",
+                    "__courses__unit_price",
+                    "__view__admin_url",
+                    "__view__priority_registration_public_start",
+                    "__view__priority_registration_start",
+                    "__view__registration_url_active",
+                    "all_day",
+                    "billable_events",
+                    "billing_period_id",
+                    "capacity",
+                    "company_id",
+                    "course_id",
+                    "custom_end",
+                    "custom_start",
+                    "deleted_at",
+                    "deleted_by_user_id",
+                    "description",
+                    "duration",
+                    "end",
+                    "events_budget",
+                    "extra_capacity",
+                    "extra_capacity_usage",
+                    "glue_set_id",
+                    "id",
+                    "in_retention",
+                    "in_trial",
+                    "lead_collection_money_collection_enabled",
+                    "name",
+                    "note",
+                    "notify_trainer_on_cancellation",
+                    "online_meeting_id",
+                    "online_meeting_provider",
+                    "online_registration",
+                    "origin",
+                    "place_id",
+                    "previous",
+                    "price",
+                    "priority_registration",
+                    "priority_registration_phase",
+                    "public",
+                    "registration_fee",
+                    "registrations_cap",
+                    "room_id",
+                    "schedule_type",
+                    "segments_config",
+                    "start",
+                    "status",
+                    "status_before_delete",
+                    "time",
+                    "total_events",
+                    "trainer_id",
+                    "trainer_rate_type_id",
+                    "unit_price"
+                ],
                 "example": {
                     "company_id": 1,
                     "id": 1091786,
@@ -12581,6 +13093,64 @@
                         "description": "`true` when the session actually shares the room with at least one other class's session on this date, that is when `glued_with` is not empty. A session of a shared-sessions set that runs alone is `false`."
                     }
                 },
+                "required": [
+                    "__calc__attendance__attended",
+                    "__calc__attendance__canceled",
+                    "__calc__attendance__deleted",
+                    "__calc__attendance__going",
+                    "__calc__attendance__hold",
+                    "__calc__attendance__ignore",
+                    "__calc__attendance__noshow",
+                    "__calc__attendance__waitlist",
+                    "__calc__effective_capacity",
+                    "__calc__event_number",
+                    "__calc__event_place",
+                    "__calc__event_trainer",
+                    "__calc__glue_key",
+                    "__schedule_segments__id",
+                    "__schedule_segments__name",
+                    "billable",
+                    "canceled_at",
+                    "canceled_by",
+                    "cancellation_reasoning",
+                    "cancellation_reasoning_public",
+                    "company_id",
+                    "course_id",
+                    "created",
+                    "date",
+                    "deleted_at",
+                    "deleted_by_user_id",
+                    "duration",
+                    "id",
+                    "is_custom_replacement_event",
+                    "live_stream",
+                    "name",
+                    "original_date",
+                    "original_trainer_id",
+                    "place_id",
+                    "replaced_by",
+                    "replacement_for",
+                    "rescheduled_by",
+                    "room_id",
+                    "schedule_id",
+                    "status",
+                    "status_before_delete",
+                    "substituted",
+                    "summary",
+                    "summary_filled_at",
+                    "summary_filled_by",
+                    "summary_public",
+                    "summary_public_filled_at",
+                    "summary_public_filled_by",
+                    "summary_public_locked",
+                    "summary_public_unlocked_by",
+                    "trainer_id",
+                    "trainer_payout_percentage",
+                    "trainer_rate_type_id",
+                    "updated",
+                    "video_expires_in",
+                    "video_expiry"
+                ],
                 "example": {
                     "id": 12267,
                     "company_id": 1,
@@ -12998,6 +13568,26 @@
                         "$ref": "#/components/schemas/Session"
                     }
                 },
+                "required": [
+                    "attendance",
+                    "cancellation_reason",
+                    "capacity_type",
+                    "company_id",
+                    "created",
+                    "credit_id",
+                    "event",
+                    "event_id",
+                    "id",
+                    "is_free_event",
+                    "modified",
+                    "notification_queued_at",
+                    "notification_sent",
+                    "notification_sent_at",
+                    "registration",
+                    "registration_id",
+                    "replacement_for",
+                    "type"
+                ],
                 "example": {
                     "id": 240985,
                     "event_id": 9012106,
@@ -13244,7 +13834,50 @@
                         "type": "boolean",
                         "description": "`true` for the session at its current date. `false` for the extra copy that marks a rescheduled session's original slot; that copy is otherwise identical, so place it by `original_date`, not `date`."
                     }
-                }
+                },
+                "required": [
+                    "all_day",
+                    "attendance_count",
+                    "attended",
+                    "billable",
+                    "canceled",
+                    "canceled_by",
+                    "capacity",
+                    "course_color",
+                    "course_id",
+                    "course_name",
+                    "date",
+                    "date_time",
+                    "duration",
+                    "event_name",
+                    "event_number",
+                    "event_status",
+                    "free_event",
+                    "has_online_meeting",
+                    "has_public_summary",
+                    "id",
+                    "is_actual",
+                    "is_actual_in_range",
+                    "is_custom_replacement_event",
+                    "is_original_in_range",
+                    "noshow",
+                    "original_date",
+                    "pid",
+                    "place",
+                    "place_id",
+                    "place_short",
+                    "registration_type",
+                    "registrations",
+                    "room_id",
+                    "schedule_id",
+                    "schedule_name",
+                    "time",
+                    "total_attendance",
+                    "track_attendance",
+                    "trainer",
+                    "trainer_id",
+                    "url"
+                ]
             },
             "Invoice": {
                 "type": "object",
@@ -13442,12 +14075,6 @@
                                         }
                                     }
                                 }
-                            },
-                            "key": {
-                                "type": "string"
-                            },
-                            "email": {
-                                "type": "string"
                             }
                         }
                     },
@@ -13549,6 +14176,35 @@
                         "type": "boolean"
                     }
                 },
+                "required": [
+                    "box_id",
+                    "company_id",
+                    "created",
+                    "currency",
+                    "display_number",
+                    "display_number_file",
+                    "engine",
+                    "engine_data",
+                    "engine_error_code",
+                    "engine_response",
+                    "engine_return_code",
+                    "has_document_url",
+                    "id",
+                    "invoice_buyer_id",
+                    "invoice_data",
+                    "invoice_no",
+                    "invoice_profile_id",
+                    "invoice_series_id",
+                    "invoice_series_name",
+                    "options",
+                    "order_id",
+                    "order_type",
+                    "period_end",
+                    "period_start",
+                    "total_gross",
+                    "total_net",
+                    "updated"
+                ],
                 "example": {
                     "invoice_profile_id": 3,
                     "id": 4292,
@@ -13660,7 +14316,17 @@
                             }
                         ]
                     }
-                }
+                },
+                "required": [
+                    "active",
+                    "column_name",
+                    "course_id",
+                    "custom_label",
+                    "description",
+                    "field_options",
+                    "field_order",
+                    "id"
+                ]
             },
             "ExtraFieldAgeLimit": {
                 "type": "object",
@@ -13775,7 +14441,17 @@
                             "text"
                         ]
                     }
-                }
+                },
+                "required": [
+                    "company_id",
+                    "course_id",
+                    "is_mandatory",
+                    "name",
+                    "question_active_after",
+                    "question_active_during",
+                    "question_id",
+                    "type"
+                ]
             },
             "Agreement": {
                 "description": "Agreement will contain masked fields if it is not requested by eligible user.\nMasked fields:\n    - company_id\n    - order\n    - mandatory\n    - valid_from\n    - type\n    - for\n    - apply_for\nAlso only following types of agreements are returned:\n    - checkout\n    - registration\n    - feedback\n",
@@ -14043,7 +14719,37 @@
                         "nullable": true,
                         "description": "Rooms at this venue."
                     }
-                }
+                },
+                "required": [
+                    "__calc__registration_url",
+                    "about",
+                    "city",
+                    "company_id",
+                    "created",
+                    "events",
+                    "google_linked_at",
+                    "google_location_address",
+                    "google_location_resource",
+                    "google_location_title",
+                    "google_review_link_status",
+                    "google_review_url",
+                    "id",
+                    "instructions",
+                    "latitude",
+                    "longitude",
+                    "modified",
+                    "name",
+                    "pid",
+                    "place",
+                    "region",
+                    "rooms",
+                    "status",
+                    "street",
+                    "subdivision",
+                    "subdivisions",
+                    "upcoming",
+                    "zip"
+                ]
             },
             "BillingPeriod": {
                 "type": "object",
@@ -14086,6 +14792,16 @@
                         "type": "boolean"
                     }
                 },
+                "required": [
+                    "active",
+                    "company_id",
+                    "created",
+                    "id",
+                    "modified",
+                    "name",
+                    "period_end",
+                    "period_start"
+                ],
                 "example": {
                     "id": 310,
                     "company_id": 1,
@@ -14189,7 +14905,27 @@
                         "nullable": true,
                         "description": "The user's membership in the requesting company (role, created, updated)."
                     }
-                }
+                },
+                "required": [
+                    "avatar",
+                    "created",
+                    "email",
+                    "email_rejected",
+                    "email_rejected_at",
+                    "email_rejected_clearable",
+                    "email_rejected_clearable_from",
+                    "email_rejected_reason",
+                    "email_verified",
+                    "email_verified_at",
+                    "feedback",
+                    "first_name",
+                    "id",
+                    "last_name",
+                    "phone",
+                    "phone_verified",
+                    "phone_verified_at",
+                    "updated"
+                ]
             },
             "UserRole": {
                 "type": "object",
@@ -14363,6 +15099,29 @@
                         "$ref": "#/components/schemas/PaymentRequest"
                     }
                 },
+                "required": [
+                    "amount",
+                    "bic",
+                    "created",
+                    "created_by",
+                    "currency",
+                    "due_date",
+                    "id",
+                    "information_for_beneficiary",
+                    "modified",
+                    "modified_by",
+                    "note",
+                    "order_id",
+                    "order_type",
+                    "origin",
+                    "payers_bank_reference",
+                    "payers_iban",
+                    "payers_reference",
+                    "posting_date",
+                    "transaction_type",
+                    "value_date",
+                    "variable_symbol"
+                ],
                 "example": {
                     "id": 121278,
                     "order_id": 249771,
@@ -14681,6 +15440,10 @@
                     "llm_alternative_targets": {
                         "description": "Other bookings the assistant considered."
                     },
+                    "paired_by_name": {
+                        "description": "`true` when Zooza matched the transaction by the payer's name in the bank text (a bank that sends no payer IBAN), with the exact amount the booking owed.",
+                        "type": "boolean"
+                    },
                     "registration": {
                         "description": "The registration the transaction was matched to; `null` when it is not matched to one.",
                         "type": "object",
@@ -14690,8 +15453,152 @@
                                 "$ref": "#/components/schemas/RegistrationDetail"
                             }
                         ]
+                    },
+                    "suggestions": {
+                        "description": "Likely bookings for a transaction still waiting to be matched (`status` `new`), best first; `[]` when there are none or the transaction is no longer `new`. A suggestion whose booking was cancelled, deleted or no longer owes anything is left out.",
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "user_id": {
+                                    "type": "integer",
+                                    "description": "Id of the customer."
+                                },
+                                "order_id": {
+                                    "type": "integer",
+                                    "nullable": true,
+                                    "description": "Id of the booking (see `order_type`); `null` when only the customer is suggested."
+                                },
+                                "order_type": {
+                                    "type": "string",
+                                    "nullable": true,
+                                    "enum": [
+                                        "course",
+                                        "product",
+                                        null
+                                    ],
+                                    "description": "`course`: `order_id` is a registration. `product`: a product order. `null` with no booking."
+                                },
+                                "customer_name": {
+                                    "type": "string",
+                                    "nullable": true,
+                                    "description": "Name of the customer."
+                                },
+                                "attendee_name": {
+                                    "type": "string",
+                                    "nullable": true,
+                                    "description": "Name of the attendee of a registration; `null` for a product order."
+                                },
+                                "course_name": {
+                                    "type": "string",
+                                    "nullable": true,
+                                    "description": "Name of the programme."
+                                },
+                                "schedule_name": {
+                                    "type": "string",
+                                    "nullable": true,
+                                    "description": "Name of the class."
+                                },
+                                "schedule_summary": {
+                                    "type": "object",
+                                    "nullable": true,
+                                    "description": "When the class runs; `null` without a class.",
+                                    "properties": {
+                                        "weekdays": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "integer"
+                                            },
+                                            "description": "Days of the week of its sessions, ISO numbers (`1` = Monday)."
+                                        },
+                                        "time": {
+                                            "type": "string",
+                                            "nullable": true,
+                                            "description": "Start time, `HH:MM`."
+                                        },
+                                        "duration": {
+                                            "type": "integer",
+                                            "nullable": true,
+                                            "description": "Length of a session in minutes."
+                                        }
+                                    }
+                                },
+                                "balance": {
+                                    "type": "number",
+                                    "nullable": true,
+                                    "description": "The booking's balance at the time of the request; negative while it owes."
+                                },
+                                "currency": {
+                                    "type": "string",
+                                    "description": "Currency of `balance`."
+                                },
+                                "source": {
+                                    "type": "string",
+                                    "enum": [
+                                        "learned_text",
+                                        "name",
+                                        "pairer",
+                                        "agent"
+                                    ],
+                                    "description": "What found it: `learned_text` (the payer's bank text matched a booking before), `name` (the payer's name), `pairer` (the reference, customer id or known account, held back for a check), `agent` (Zooza's matching assistant)."
+                                },
+                                "reason": {
+                                    "type": "string",
+                                    "enum": [
+                                        "namesake",
+                                        "several_customers",
+                                        "amount_differs_from_balance",
+                                        "several_owing_bookings",
+                                        "nothing_owing",
+                                        "held_for_review",
+                                        "agent_proposal"
+                                    ],
+                                    "description": "Why it was not matched automatically: `namesake` (another customer has the same surname), `several_customers` (the text fits several customers), `amount_differs_from_balance`, `several_owing_bookings`, `nothing_owing`, `held_for_review` (held back as a possible duplicate), `agent_proposal` (suggested by the assistant)."
+                                },
+                                "rank": {
+                                    "type": "integer",
+                                    "description": "Position in the list, `1` first."
+                                }
+                            }
+                        }
                     }
                 },
+                "required": [
+                    "amount",
+                    "company_id",
+                    "covered_by_filter_id",
+                    "create_invoice",
+                    "created",
+                    "filter_creation_status",
+                    "id",
+                    "ignored_by_filter_id",
+                    "inbound_id",
+                    "invoice_profile_id",
+                    "llm_alternative_targets",
+                    "llm_confidence",
+                    "llm_decision",
+                    "llm_duplicate_of",
+                    "llm_evaluated_at",
+                    "llm_reasoning_en",
+                    "llm_reasoning_locale",
+                    "note",
+                    "order_id",
+                    "order_type",
+                    "origin",
+                    "original_transaction_data",
+                    "paired_automatically",
+                    "paired_by_name",
+                    "paired_by_payer_account_id",
+                    "parser_log",
+                    "payers_iban",
+                    "payment_id",
+                    "posting_date",
+                    "provider",
+                    "registration",
+                    "status",
+                    "suggestions",
+                    "transaction_id"
+                ],
                 "example": {
                     "id": 13045,
                     "inbound_id": 0,
@@ -14727,7 +15634,9 @@
                     "ignored_by_filter_id": 0,
                     "filter_creation_status": null,
                     "covered_by_filter_id": 0,
-                    "paired_by_payer_account_id": null
+                    "paired_by_payer_account_id": null,
+                    "paired_by_name": false,
+                    "suggestions": []
                 }
             },
             "Refund": {
@@ -14850,6 +15759,30 @@
                         "$ref": "#/components/schemas/ProductOrder"
                     }
                 },
+                "required": [
+                    "amount",
+                    "created",
+                    "created_by",
+                    "currency",
+                    "due_date",
+                    "id",
+                    "modified",
+                    "note",
+                    "order_id",
+                    "order_type",
+                    "origin",
+                    "original_payment_method",
+                    "payment_request_id",
+                    "posting_date",
+                    "provider",
+                    "provider_refund_id",
+                    "refund_kind",
+                    "source",
+                    "status",
+                    "transaction_type",
+                    "value_date",
+                    "variable_symbol"
+                ],
                 "example": {
                     "id": 97053,
                     "order_id": 50802,
@@ -14984,6 +15917,27 @@
                         "$ref": "#/components/schemas/User"
                     }
                 },
+                "required": [
+                    "amount",
+                    "company_id",
+                    "created",
+                    "created_by",
+                    "error_code",
+                    "id",
+                    "order_id",
+                    "order_type",
+                    "payment_id",
+                    "payment_request_id",
+                    "provider",
+                    "provider_refund_id",
+                    "request",
+                    "response",
+                    "result",
+                    "sign",
+                    "source",
+                    "updated",
+                    "user"
+                ],
                 "example": {
                     "id": 345,
                     "payment_id": 50245,
@@ -15114,6 +16068,28 @@
                         ]
                     }
                 },
+                "required": [
+                    "admin_note",
+                    "amount",
+                    "amount_overridden",
+                    "company_id",
+                    "context",
+                    "created",
+                    "currency",
+                    "customer_note",
+                    "id",
+                    "max_refundable",
+                    "order_id",
+                    "order_type",
+                    "policy_amount",
+                    "policy_ref",
+                    "reason",
+                    "resolved_at",
+                    "resolved_by",
+                    "status",
+                    "user",
+                    "user_id"
+                ],
                 "example": {
                     "id": 5437,
                     "company_id": 1,
@@ -15299,6 +16275,36 @@
                         "$ref": "#/components/schemas/RegistrationDetail"
                     }
                 },
+                "required": [
+                    "__calc__adjustments_total",
+                    "__calc__effective_amount",
+                    "amount",
+                    "amount_note",
+                    "company_id",
+                    "currency",
+                    "currency_rate",
+                    "discount_amount",
+                    "discount_amount_note",
+                    "id",
+                    "loyalty_discount_amount",
+                    "loyalty_discount_amount_note",
+                    "loyalty_discount_amount_payment_id",
+                    "notified",
+                    "notify_at",
+                    "offline_charge_available",
+                    "order_id",
+                    "order_payment_schedule_id",
+                    "order_type",
+                    "processed",
+                    "schedule_discount_amount",
+                    "schedule_discount_amount_note",
+                    "scheduled_at",
+                    "sent_to_offline_charge",
+                    "status",
+                    "updated",
+                    "warn_at",
+                    "warned"
+                ],
                 "example": {
                     "id": 26351,
                     "company_id": 1,
@@ -15603,6 +16609,34 @@
                         "description": "Why the job failed; `null` otherwise."
                     }
                 },
+                "required": [
+                    "approval_threshold",
+                    "approved_at",
+                    "approved_by",
+                    "channel",
+                    "chunks_prepared",
+                    "chunks_sent",
+                    "company_id",
+                    "completed_at",
+                    "created_at",
+                    "created_by",
+                    "delivered_count",
+                    "delivery_finalized_at",
+                    "delivery_pending_count",
+                    "error_message",
+                    "failed_count",
+                    "id",
+                    "is_marketing_message",
+                    "message_template",
+                    "query_params",
+                    "sent_count",
+                    "skipped_count",
+                    "status",
+                    "subject",
+                    "total_chunks",
+                    "total_recipients",
+                    "undelivered_count"
+                ],
                 "example": {
                     "id": 2635,
                     "company_id": 1,
@@ -15718,6 +16752,23 @@
                         "description": "When `status` last changed (`YYYY-MM-DD HH:MM:SS`)."
                     }
                 },
+                "required": [
+                    "chunk_id",
+                    "company_id",
+                    "email",
+                    "error_key",
+                    "error_message",
+                    "external_id",
+                    "id",
+                    "job_id",
+                    "payload",
+                    "phone",
+                    "registration_id",
+                    "sent_at",
+                    "status",
+                    "status_updated_at",
+                    "user_id"
+                ],
                 "example": {
                     "id": 1226,
                     "job_id": 866,
@@ -19133,6 +20184,190 @@
             "area": "Communication",
             "description": "Returned when a user registers push devices more often than the hourly limit allows.",
             "message": "Too many push device registrations, please try again later",
+            "value": "none"
+        },
+        {
+            "code": "0405",
+            "name": "inbound_payment_already_paired",
+            "area": "Payments",
+            "description": "Returned when an incoming bank payment is matched to a booking or order, or ignored, but it has already been matched by someone else or automatically.",
+            "message": "This payment has already been paired",
+            "value": "none"
+        },
+        {
+            "code": "0406",
+            "name": "payment_agent_run_closed",
+            "area": "Payments",
+            "description": "Returned when Zooza's payment matching assistant asks for data on a check that has already finished or timed out.",
+            "message": "This payment check has already finished or timed out.",
+            "value": "none"
+        },
+        {
+            "code": "0407",
+            "name": "accommodation_age_band_in_use",
+            "area": "Requests and validation",
+            "description": "Returned when an age band of a hotel is deleted while a package still has a price for it, or a guest is booked in it. The message ends with the band's name.",
+            "message": "This age band can't be deleted while a package has a price for it or a guest is booked in it",
+            "value": "in_message"
+        },
+        {
+            "code": "0408",
+            "name": "accommodation_room_reserved",
+            "area": "Requests and validation",
+            "description": "Returned when a hotel room, a stay package or a package on a product is removed or blocked while a room in it is reserved. The message ends with the labels of the reserved rooms.",
+            "message": "This can't be done while a hotel room is reserved",
+            "value": "in_message"
+        },
+        {
+            "code": "0409",
+            "name": "accommodation_unit_in_overlapping_package",
+            "area": "Requests and validation",
+            "description": "Returned when a hotel room would be in two stay packages that share a night. The message ends with the room's label and the other package's name.",
+            "message": "This hotel room is already in a package with overlapping dates",
+            "value": "in_message"
+        },
+        {
+            "code": "0410",
+            "name": "accommodation_package_item_via_package",
+            "area": "Requests and validation",
+            "description": "Returned when a stay package is added to a product as an ordinary product item. It is added on the package itself.",
+            "message": "An accommodation package is added to a product in the package itself, not as a product item.",
+            "value": "none"
+        },
+        {
+            "code": "0411",
+            "name": "accommodation_mandatory_packages_overlap",
+            "area": "Requests and validation",
+            "description": "Returned when a product would have two mandatory stay packages that share a night. The message ends with the other package's name.",
+            "message": "A product can't have two mandatory accommodation packages with overlapping dates",
+            "value": "in_message"
+        },
+        {
+            "code": "0412",
+            "name": "accommodation_unit_not_available",
+            "area": "Requests and validation",
+            "description": "Returned when a booking or an order plans more rooms of a type than the stay package has free. The message ends with the room type.",
+            "message": "No free room of this type is left",
+            "value": "in_message"
+        },
+        {
+            "code": "0413",
+            "name": "accommodation_over_capacity",
+            "area": "Requests and validation",
+            "description": "Returned when more guests are planned in a hotel room than it takes, its extra bed included. The message ends with the room type.",
+            "message": "There are more guests than the room can take",
+            "value": "in_message"
+        },
+        {
+            "code": "0414",
+            "name": "accommodation_person_placed_twice",
+            "area": "Requests and validation",
+            "description": "Returned when a person is planned in two rooms of a stay package, or already has a bed in it. The message ends with the guest, by their position in the request.",
+            "message": "A guest can only be in one room",
+            "value": "in_message"
+        },
+        {
+            "code": "0415",
+            "name": "accommodation_person_without_room",
+            "area": "Requests and validation",
+            "description": "Returned when a booking plans rooms but a participant is neither in one nor marked as needing none. The message ends with the guest, by their position in the request.",
+            "message": "Choose a room for every participant, or mark who doesn't need one",
+            "value": "in_message"
+        },
+        {
+            "code": "0416",
+            "name": "accommodation_room_too_many_adults",
+            "area": "Requests and validation",
+            "description": "Returned when more adults are planned in a hotel room than it allows. The message ends with the room type.",
+            "message": "There are more adults than the room allows",
+            "value": "in_message"
+        },
+        {
+            "code": "0417",
+            "name": "accommodation_room_without_adult",
+            "area": "Requests and validation",
+            "description": "Returned when a hotel requires an adult in every room and a planned room has none. The message ends with the room type.",
+            "message": "There must be an adult in every room",
+            "value": "in_message"
+        },
+        {
+            "code": "0418",
+            "name": "accommodation_room_empty",
+            "area": "Requests and validation",
+            "description": "Returned when a planned hotel room has no guests. The message ends with the room type.",
+            "message": "A chosen room has no guests",
+            "value": "in_message"
+        },
+        {
+            "code": "0419",
+            "name": "accommodation_guest_date_of_birth_missing",
+            "area": "Requests and validation",
+            "description": "Returned when a hotel guest's date of birth decides the price or who may share the room, and none is known. The message ends with the guest, by their position in the request.",
+            "message": "Enter the guest's date of birth",
+            "value": "in_message"
+        },
+        {
+            "code": "0420",
+            "name": "accommodation_mandatory_not_chosen",
+            "area": "Requests and validation",
+            "description": "Returned when a booked product includes a mandatory stay package and no room was chosen in it. The message ends with the package's name.",
+            "message": "Accommodation is required, please choose a room",
+            "value": "in_message"
+        },
+        {
+            "code": "0421",
+            "name": "accommodation_everyone_waitlisted",
+            "area": "Requests and validation",
+            "description": "Not returned as an error. Names the notice in a price preview that every participant would go on the waiting list, so no rooms would be booked.",
+            "message": "Everyone will be on the waiting list, so no accommodation will be booked",
+            "value": "none"
+        },
+        {
+            "code": "0422",
+            "name": "accommodation_decision_missing",
+            "area": "Requests and validation",
+            "description": "Returned when a change to a booked hotel room needs a decision about its price, who pays, or whether to give the room back, and the request did not make it. The message ends with the room and the missing decision.",
+            "message": "Decide what happens with the hotel room before you continue",
+            "value": "in_message"
+        },
+        {
+            "code": "0423",
+            "name": "accommodation_reservation_released",
+            "area": "Requests and validation",
+            "description": "Returned when a hotel room that was already given back is changed. The message ends with the room's label.",
+            "message": "This hotel room has already been released and can't be changed",
+            "value": "in_message"
+        },
+        {
+            "code": "0424",
+            "name": "accommodation_room_below_min_occupancy",
+            "area": "Requests and validation",
+            "description": "Not returned as an error. Names the warning in a preview of a change to a booked hotel room that fewer guests than its minimum would stay in it. The message ends with the room type's name.",
+            "message": "There are fewer guests than the room is meant for",
+            "value": "in_message"
+        },
+        {
+            "code": "0425",
+            "name": "accommodation_rooms_not_recorded",
+            "area": "Requests and validation",
+            "description": "Returned alongside the error that stopped a booking with hotel rooms after some of its registrations were already made. Those registrations stay, but none of the rooms chosen in the booking are booked, so they have to be added afterwards.",
+            "message": "The hotel rooms you chose could not be booked. Please contact the organiser.",
+            "value": "none"
+        },
+        {
+            "code": "0426",
+            "name": "export_range_too_long",
+            "area": "Requests and validation",
+            "description": "Returned when an attendance or product sales export is requested for a period longer than 2 years.",
+            "message": "This export can cover at most 2 years. Choose a shorter period.",
+            "value": "none"
+        },
+        {
+            "code": "0427",
+            "name": "export_no_schedules_found",
+            "area": "Requests and validation",
+            "description": "Returned when an attendance or product sales export is requested and no class matches the chosen filters or period.",
+            "message": "No class matches the chosen filters or period.",
             "value": "none"
         },
         {

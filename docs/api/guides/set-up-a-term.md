@@ -143,6 +143,9 @@ empty list. Check every item before you send, and count the sessions afterwards 
 
 <ApiExample id="set-up-a-term/09-sessions-skipped" title="Two incomplete items: 200, nothing created" />
 
+**An id from outside the company refuses the whole request.** The programme, class, instructor, venue and room of every
+session must belong to the company. If one doesn't, the answer names it and no session is created.
+
 ## 5. Read the term back
 
 A `200` from `POST /events` doesn't prove the sessions exist. Read the term back from Zooza, not from what you sent.
@@ -196,10 +199,7 @@ A `400` means the body was valid but Zooza refused it, for example an id that do
 
 <ApiExample id="set-up-a-term/16-class-unknown-programme" title="400 0065: a programme that doesn't exist" />
 
-Required fields aren't all checked by the schema. A class without `room_id` gets a `400` `0068` ("insert failed"),
-which doesn't name the field:
-
-<ApiExample id="set-up-a-term/15-class-without-room" title="400 0068: no room_id" />
+A class without one of its required fields is also a `422`, with the code `required_missing` and the field's `path`.
 
 ## Things Zooza accepts that you should check yourself
 
