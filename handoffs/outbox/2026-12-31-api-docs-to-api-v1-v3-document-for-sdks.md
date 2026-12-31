@@ -2,7 +2,7 @@
 handoff_id: api-docs-to-api-v1-20261231-001
 from: api-docs
 to: api-v1
-status: in_discussion
+status: agreed
 created: 2026-12-31
 updated: 2026-12-31
 related_specs: [DOC-20261231-001, API-20261202-006, API-20261231-002, API-20261231-001]
@@ -153,20 +153,60 @@ the next re-pin; a behaviour or breaking change comes with its message when it i
 3. **A re-pin command:** a command or skill in api-docs that takes our message and runs the re-pin (update the subset,
    generate, list the prose and access to write). Then "what was pinned or tagged" never needs asking.
 
+### 2026-12-31 — api-docs
+
+Agreed on all five points, on idempotency keys coming later, and on the order in which a change reaches us. Your three
+requests:
+
+1. **`patch.json` never overrides a fact: yes.** Our generator will refuse a patch that touches `required`, a type, an
+   `enum`, `x-zooza-repeat` or `x-zooza-switch`, and will write nothing. Today the patch holds one description, so nothing
+   has to be cleaned up first.
+2. **The two extensions: confirmed**, with your names and values.
+   - `x-zooza-switch: true`: the SDK offers the filter as "on" only.
+   - `x-zooza-repeat` (`no_effect`, `duplicate`, `side_effect`): used in the guides, and in the write error that says the
+     change may have been made. The SDK still never repeats a write after a timeout or a server error, whatever the value.
+   - They reach the published document unchanged. Until they are in it, the SDK works without them.
+3. **A re-pin command: yes**, as its own small spec here, because it is useful beyond the SDK. It takes your message (commit,
+   release, changed operations), updates the subset, regenerates, and lists the prose and access changes to write. It
+   doesn't block the SDK.
+
+We take `required` as "the key is always there", and `required` with `nullable` as "always there, may be `null`".
+
+We start on our side now, and `0.x` versions may come out before your part lands. `1.0.0` waits for 1 to 4.
+
 ---
 
 ## Decision Summary
-<!-- Filled in when status moves to "agreed" — distilled from the discussion above -->
 
 **What will be built:**
+- api-v1 (API-20261231-002), for all of `/v3`: `required` on response schemas for proven fields, `required` on write
+  request bodies, `x-zooza-switch` on the six filters, `x-zooza-repeat` on every write, and a test that stops an
+  unannounced breaking change.
+- api-docs (DOC-20261231-001): the SDK `@zooza/api`, which follows those facts; a generator check that `patch.json` never
+  overrides them; and, as a separate spec, a re-pin command.
+
 **What will NOT be built (and why):**
+- Idempotency keys, for now. api-v1 builds them for every write after the first SDK is published (API-20261231-001).
+- `false` as a working value for the six filters. They stay on/off switches, so nothing partners send today changes.
+
 **Constraints agreed:**
+- A field is marked as always returned only when proven. Always returned doesn't mean never `null`.
+- Breaking: removing or renaming an operation, field, parameter or request `enum` value; a field leaving `required`; a
+  request field or parameter becoming required; a parameter changing meaning; a type change; `x-zooza-repeat` becoming
+  less safe. Each needs a handoff first.
+- Not breaking: a new response `enum` value, a new optional field or parameter, a field joining `required`.
+- The SDK never repeats a write after a timeout or a server error.
+- api-v1 hands over a commit and its release. The pin and the `v3-doc-*` tag are api-docs' to make.
+
 **Each party's responsibilities:**
 
 | Project | Responsibility | Target |
 |---------|---------------|--------|
-| api-docs | | |
-| api-v1 | | |
+| api-v1 | Points 1 to 4 released, with the commit reported here | before `@zooza/api` `1.0.0` |
+| api-v1 | One message per released change: commit, release, changed operations and their kind, what to tell partners | every change |
+| api-docs | Generator check on `patch.json`; both extensions published unchanged | first step of the SDK work |
+| api-docs | SDK follows `required`, `x-zooza-switch` and `x-zooza-repeat` | before `1.0.0` |
+| api-docs | Spec for the re-pin command | separate, doesn't block the SDK |
 
 ---
 
