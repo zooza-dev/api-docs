@@ -354,6 +354,17 @@ pushed and what isn't.
     `https://api.zooza.app/v3/openapi.json` matches the tagged file apart from `servers`. Retry for a few minutes.
     When they don't read it yet, there is nothing to verify; say so.
   - A failure here never undoes the docs deploy. Report the gateway as not refreshed and why.
+- **SDK update (prod, when the document changed):** only after all three regions serve the new document. Compare
+  `info.x-zooza-revision` with the tag's; retry for up to 10 minutes, in the background:
+  ```bash
+  want=$(git show <tag>:static/zooza_api_v3.json | jq -r '.info["x-zooza-revision"]')
+  end=$((SECONDS+600))
+  until [ "$(for h in api uk.api asia.api; do curl -fsS https://$h.zooza.app/v3/openapi.json | jq -r '.info["x-zooza-revision"]'; done | sort -u)" = "$want" ]; do
+    [ $SECONDS -gt $end ] && { echo "timeout"; exit 1; }; sleep 15; done; echo "all regions on $want"
+  gh workflow run update.yml --ref main -R zooza-platform/zooza-sdk-js
+  ```
+  It opens a pull request with the change list and a suggested version. It publishes nothing. If a region is
+  behind, don't start it: say which one. The workflow also runs every morning.
 
 ## Step 6: Report
 
@@ -362,7 +373,7 @@ When the build finishes:
   `v3-doc-*` tag if one was pushed. For the gateway: the vendoring commit, the run URL, the new
   `release_*` tag, and that Flux rolls the pods a few minutes later — or that it was not touched because
   the document did not change. Then **list the notes again** that still need a hand: a gateway step that
-  was skipped or failed, an api-v1 commit that isn't released yet, examples waiting to be re-recorded.
+  was skipped or failed, the SDK's update pull request to review, an api-v1 commit that isn't released yet, examples waiting to be re-recorded.
 - On failure: which step failed. For the workflow, `gh run view <id> --log-failed | tail -40`. For a
   Cloudflare build, the check run's `details_url` and its `output.summary`
   (`gh api repos/zooza-dev/api-docs/commits/<sha>/check-runs`). Say what has already been merged or
