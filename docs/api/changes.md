@@ -50,7 +50,7 @@ still returns the same data.
 
 **Announced and in effect:** 31 December 2026.
 
-`paired_automatically` on a [bank transaction](/api/reference#tag/bank-transactions/GET/bank_transactions) is now always
+`paired_automatically` on a [bank transaction](/api/reference#tag/bank-transactions/GET/inbound_payments) is now always
 the number `1` or `0`, or `null`. It was documented as a string, and the API returned a mix of both.
 
 ### What to do
