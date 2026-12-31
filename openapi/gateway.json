@@ -292,6 +292,15 @@
             "Me": {
                 "description": "What the key may do and how much of its company's point budget is left.",
                 "type": "object",
+                "required": [
+                    "client_id",
+                    "region",
+                    "groups",
+                    "tier",
+                    "points",
+                    "token",
+                    "operations"
+                ],
                 "properties": {
                     "client_id": {
                         "description": "The key's client id.",
@@ -318,8 +327,15 @@
                         "type": "string"
                     },
                     "points": {
-                        "description": "The company's point budget, shared by all its keys.",
+                        "description": "The company's point budget, shared by all its keys. `null` when the budget can't be determined.",
                         "type": "object",
+                        "required": [
+                            "limit_minute",
+                            "remaining_minute",
+                            "limit_day",
+                            "remaining_day",
+                            "reset_day"
+                        ],
                         "properties": {
                             "limit_minute": {
                                 "description": "Points per minute.",
@@ -342,11 +358,15 @@
                                 "type": "string",
                                 "format": "date-time"
                             }
-                        }
+                        },
+                        "nullable": true
                     },
                     "token": {
                         "description": "The token this request was made with.",
                         "type": "object",
+                        "required": [
+                            "expires_at"
+                        ],
                         "properties": {
                             "expires_at": {
                                 "description": "When the token expires.",
@@ -360,6 +380,12 @@
                         "type": "array",
                         "items": {
                             "type": "object",
+                            "required": [
+                                "op",
+                                "method",
+                                "path",
+                                "cost"
+                            ],
                             "properties": {
                                 "op": {
                                     "description": "The operation id, as in this reference.",
