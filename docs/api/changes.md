@@ -1,6 +1,6 @@
 ---
 title: API changes
-description: Changes to the Zooza API that need action on your side, such as required fields when creating a class, fields removed from invoices, and the attendance type make_up renamed to replacement.
+description: Changes to the Zooza API that need action on your side, such as records that must belong to your company, required fields when creating a class, invoice data, and the attendance type make_up renamed to replacement.
 sidebar_position: 8
 ---
 
@@ -8,6 +8,55 @@ sidebar_position: 8
 
 This page lists API changes that can break an integration that already works. Each entry says what changes,
 when, and what you need to do. Additions that don't affect existing calls aren't listed.
+
+## Creating classes and changing sessions: records must be your company's {#records-of-your-company}
+
+**Announced and in effect:** 31 December 2026.
+
+These calls now refuse a record that doesn't belong to your company, with a `400`
+[`RequestError`](errors.md#requesterror) and the code [`0065`](error-codes.md#0065):
+
+| Call | What must belong to your company | If it doesn't |
+|---|---|---|
+| [`POST /v3/schedules`](/api/reference#tag/classes/POST/schedules) | The instructor, venue, room, pay rate and billing period | The error names the record, and no class is created |
+| [`POST /v3/events`](/api/reference#tag/sessions/POST/events) | The programme, class, instructor, venue, room and pay rate of every session | The error names the record, and none of the sessions are created |
+| [`PUT /v3/events/{ID}`](/api/reference#tag/sessions/PUT/events/{ID}) | The session | The session isn't changed |
+
+An instructor, venue or room that your classes or sessions already use is accepted too.
+
+[`PUT /v3/events`](/api/reference#tag/sessions/PUT/events) changes several sessions and still answers `200`. A session that
+isn't your company's comes back with `updated: false`, and the others are changed as usual.
+
+### What to do
+
+- If you only send ids you read from the API for the same company, nothing changes for you.
+- If you keep ids for several companies, check that you send each company its own.
+- After `PUT /v3/events`, check `updated` on every result.
+
+## Invoices: the contents of `invoice_data` are no longer documented {#invoice-data-free-form}
+
+**Announced and in effect:** 31 December 2026.
+
+`invoice_data` on an [invoice](/api/reference#tag/invoices/GET/customer_invoices/{ID}) is a record of what was sent to the
+invoicing provider. Its fields depend on the provider and can change, so the reference no longer lists them. The API
+still returns the same data.
+
+### What to do
+
+- Use the invoice's own fields, such as `invoice_no`, `currency` and the totals, instead of reading `invoice_data`.
+- If you generate types from our API document, `invoice_data` is now an object without named fields.
+
+## Bank transactions: `paired_automatically` is always a number {#paired-automatically-integer}
+
+**Announced and in effect:** 31 December 2026.
+
+`paired_automatically` on a [bank transaction](/api/reference#tag/bank-transactions/GET/bank_transactions) is now always
+the number `1` or `0`, or `null`. It was documented as a string, and the API returned a mix of both.
+
+### What to do
+
+- If you compare it with `"1"` or `"0"`, compare it with `1` or `0` instead.
+- If you generate types from our API document, its type changes from string to integer.
 
 ## Creating a class: a missing field is now a `422` {#create-class-required-fields}
 

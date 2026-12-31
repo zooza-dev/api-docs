@@ -4,7 +4,7 @@
         "version": "3.0.0",
         "title": "Zooza API",
         "description": "The Zooza API gives your integration access to a Zooza company's programmes, classes, sessions,\nregistrations, attendance and invoices.\n\n## Regions\n\nEach region has its own host (see the server list). A key works only in the region of the company\nthat created it.\n\n## Authentication\n\nExchange your key's `client_id` and `client_secret`, together with the email of an owner of the\ncompany, for an access token at `POST /v3/token`. Send the token as `Authorization: Bearer <token>`.\nTokens last 60 minutes and there is no refresh token: request a new one when it expires.\n\n## Company\n\nA key acts for the company that created it, and only for that company.\n\n## Access groups\n\nEach operation names the access groups that may call it and its cost in points (`x-zooza-access`, also\nshown at the end of its description). A key holds one or more groups and may call the operations of all of\nthem. `GET /v3/me` lists everything your key may call.\n\n## Rate limits\n\nEvery operation costs points from your company's budget per minute and per day, which all its keys share.\nThe budget comes from the company's rate tier (`x-zooza-tiers`). The `X-RateLimit-*` headers report it\n**in points, not in requests**. Over budget, the API\nanswers `429` with `Retry-After`. `GET /v3/me` costs nothing and shows what is left.\n\n## Dates and times\n\nDates and times are in the local time of your region, without an offset: EU `Europe/Bratislava`, UK\n`Europe/London`, ASIA `Asia/Dubai`. Dates are `YYYY-MM-DD`, date-times `YYYY-MM-DD HH:MM:SS`.\n\n## Amounts\n\nWhether prices include VAT depends on the company's VAT setting. By default prices include VAT, and\nVAT is calculated out of them. A company can instead enter prices without VAT, and VAT is then added\non top.\n\n## Lists and pagination\n\nMost lists share one envelope: `{total, page, page_size, settings, data}`, where `page` is zero-based,\n`page_size` is the number per page and `data` holds the items (`GET /v3/events`, `/schedules`,\n`/customer_invoices`, `/places`, `/users`). Three lists differ:\n\n- `GET /v3/courses` returns a plain array of every programme, without pagination.\n- `GET /v3/registrations` returns `{total, total_capped, page, offset, results}`: the items are in\n  `results`, and `total` stops counting at 500 (`total_capped` says when).\n- `GET /v3/calendar` returns `{settings, info, data}` for one date range, without pagination;\n  `GET /v3/attendance` returns a plain array.\n\n## Errors\n\n- `401`, `403`, `422`, `429`, `503` and `504` use the `Error` body: `error`, `message`, `request_id`\n  and, on `422`, `errors` with every problem found (up to 100).\n- `400` uses the `RequestError` envelope: `errors` and `request_valid`, with messages in the company's\n  language. Each entry maps a four-digit error code to its message. Branch on the code, not the message:\n  codes never change meaning, messages are reworded and translated. Every code, with its English\n  message, is listed in the error code reference (`x-zooza-error-codes` in this document).\n- Any operation can also answer `404` with the `Error` body (no such path), or `500` with either body.\n- `POST /v3/token` answers with OAuth error bodies (`error`, `error_description`).\n\n## Field naming\n\nFields that start with `__` are copied from a related record or calculated by Zooza, so lists can be read\nwithout extra requests. They are read-only: to change one, change the record it comes from.\n\n| Pattern | Meaning | Example |\n|---|---|---|\n| `__{record}__{field}` | `{field}` of a related record | `__courses__price` on a class is the price of its programme |\n| `__calc__{name}` | A value Zooza calculates | `__calc__debt` on a registration is the total it has been charged |\n| `__view__{name}` | A value shaped for display | |\n\nFields without the prefix belong to the record itself.",
-        "x-zooza-revision": "f9f11b9fcfb6d4b6"
+        "x-zooza-revision": "15193c819586fa5f"
     },
     "servers": [
         {
@@ -301,7 +301,7 @@
                     }
                 ],
                 "summary": "Get an agreement version",
-                "description": "Returns one version of an agreement (terms, consent text) by its version id, with the programmes it applies to and the owning company's `logo`. Superseded versions can be read by their id.\n\nAccess group: `core_read` · Cost: 1 point.",
+                "description": "Returns one version of an agreement (terms, consent text) by its version id, with the programmes it applies to and the owning company's `logo`. Superseded versions can be read by their id. An unknown id is refused with `resource_not_found`.\n\nAccess group: `core_read` · Cost: 1 point.",
                 "responses": {
                     "200": {
                         "description": "The agreement version.",
@@ -3205,7 +3205,7 @@
                 ],
                 "summary": "Update a session",
                 "x-zooza-repeat": "side_effect",
-                "description": "Changes a session. What the request does depends on the body, checked in this order:\n\n- `summary_public_locked`: locks or unlocks the public summary and returns `true`. Nothing else in the body is read.\n\n- `summary`: saves the staff summary and returns `true`. Nothing else in the body is read.\n\n- `summary_public`: saves the summary shown to clients and returns `true`. Nothing else in the body is read.\n\n- Otherwise: the fields sent are changed and the session is returned.\n\n`cancellation_reasoning`, `cancellation_reasoning_public` and `replacement_date` take effect only together with `status`. `place_id` and `room_id` must be sent together. Clients are emailed only when `notify` is true **and** the status, public cancellation reason, replacement date, instructor, venue or date changed.\n\nCancelling a session (`status`: `unplanned`) does not change its `billable`: a cancelled session stays charged for unless the request also sends `billable`: `false`. When the cancel creates a make-up session (`replacement_date`), the make-up session takes the `billable` value the cancelled session had before the request, and a cancelled session that was billable becomes `billable`: `false`, so the pair is charged for once. A `billable` sent in the same request then applies to the cancelled session only when it was not billable before.\n\nRequest validation checks types and the fields every operation of this endpoint requires. The fields a particular operation needs are checked when the request runs, and a missing one is answered with `400`. In a currency without decimals (JPY, KRW, VND, CLP, KMF, XOF, BIF) amounts must be whole numbers; one with a fraction is refused with `invalid_value`, which names the field.\n\n**Sending it twice** changes nothing more, with two exceptions: `replacement_date` creates another make-up session each time, and with `notify` clients are emailed again whenever `replacement_date` or `cancellation_reasoning_public` is sent. Other changes email clients only when a value actually changes.\n\nAccess group: `core_write` · Cost: 5 points.",
+                "description": "Changes one of the company's sessions; a session of another company is refused with `resource_not_found`. What the request does depends on the body, checked in this order:\n\n- `summary_public_locked`: locks or unlocks the public summary and returns `true`. Nothing else in the body is read.\n\n- `summary`: saves the staff summary and returns `true`. Nothing else in the body is read.\n\n- `summary_public`: saves the summary shown to clients and returns `true`. Nothing else in the body is read.\n\n- Otherwise: the fields sent are changed and the session is returned.\n\n`cancellation_reasoning`, `cancellation_reasoning_public` and `replacement_date` take effect only together with `status`. `place_id` and `room_id` must be sent together. Clients are emailed only when `notify` is true **and** the status, public cancellation reason, replacement date, instructor, venue or date changed.\n\nCancelling a session (`status`: `unplanned`) does not change its `billable`: a cancelled session stays charged for unless the request also sends `billable`: `false`. When the cancel creates a make-up session (`replacement_date`), the make-up session takes the `billable` value the cancelled session had before the request, and a cancelled session that was billable becomes `billable`: `false`, so the pair is charged for once. A `billable` sent in the same request then applies to the cancelled session only when it was not billable before.\n\nRequest validation checks types and the fields every operation of this endpoint requires. The fields a particular operation needs are checked when the request runs, and a missing one is answered with `400`. In a currency without decimals (JPY, KRW, VND, CLP, KMF, XOF, BIF) amounts must be whole numbers; one with a fraction is refused with `invalid_value`, which names the field.\n\n**Sending it twice** changes nothing more, with two exceptions: `replacement_date` creates another make-up session each time, and with `notify` clients are emailed again whenever `replacement_date` or `cancellation_reasoning_public` is sent. Other changes email clients only when a value actually changes.\n\nAccess group: `core_write` · Cost: 5 points.",
                 "parameters": [
                     {
                         "name": "ID",
@@ -9838,7 +9838,7 @@
                 ],
                 "summary": "Create a class",
                 "x-zooza-repeat": "duplicate",
-                "description": "Creates a class in a programme and returns it. Required: `course_id`, `name`, `room_id`, `trainer_id`, `capacity`, `all_day`, `online_registration`. No sessions are created: add them with `POST /events`. Without `billing_period_id`, the class gets the company's most recently created billing period.\n\nIn a currency without decimals (JPY, KRW, VND, CLP, KMF, XOF, BIF) prices must be whole numbers; one with a fraction is refused with `invalid_value`, which names the field. Nothing is created then.\n\n**Sending it twice** creates a second class.\n\nAccess group: `core_write` · Cost: 5 points.",
+                "description": "Creates a class in a programme and returns it. Required: `course_id`, `name`, `room_id`, `trainer_id`, `capacity`, `all_day`, `online_registration`. The instructor, venue, room, pay rate and billing period must belong to the company, or already be used by its classes or sessions; any other one is refused with `resource_not_found`, which names it, and nothing is created. No sessions are created: add them with `POST /events`. Without `billing_period_id`, the class gets the company's most recently created billing period.\n\nIn a currency without decimals (JPY, KRW, VND, CLP, KMF, XOF, BIF) prices must be whole numbers; one with a fraction is refused with `invalid_value`, which names the field. Nothing is created then.\n\n**Sending it twice** creates a second class.\n\nAccess group: `core_write` · Cost: 5 points.",
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -11515,7 +11515,7 @@
                     "Refunds"
                 ],
                 "summary": "List refunds",
-                "description": "Every refund of the company: the refund entries of the payments ledger, each with the provider refund when it went through a payment provider, and with the registration (`registrations`) or product order (`orders`) refunded. Newest refund date (`value_date`) first unless `sort_by` says otherwise. 50 per page unless `page_size` says otherwise.\n\nAccess group: `core_read` · Cost: 2 points.",
+                "description": "Every refund of the company: the refund entries of the payments ledger, each with the provider refund when it went through a payment provider, and with the registration (`registrations`) or product order (`orders`) refunded. Newest refund date (`value_date`) first unless `sort_by` says otherwise. 50 per page unless `page_size` says otherwise. A refund that went through a provider is matched to the provider's record by payment and amount: when one payment has several refunds of the same amount, the provider details (`provider_refund_id`, `source`, `payment_request_id`) shown on each may belong to either of them. Every attempt with its own details is listed by `GET /payments/{ID}/refunds`.\n\nAccess group: `core_read` · Cost: 2 points.",
                 "parameters": [
                     {
                         "in": "query",
@@ -17017,7 +17017,39 @@
                     "address_structured": {
                         "description": "Buyer's address in parts: `address_1`, `address_2`, `city`, `zip`, `region` and `country`. `[]` when not given."
                     }
-                }
+                },
+                "required": [
+                    "address",
+                    "address_structured",
+                    "business_address",
+                    "business_id",
+                    "business_name",
+                    "citizenship",
+                    "created",
+                    "dob",
+                    "extra_field_1",
+                    "extra_field_10",
+                    "extra_field_11",
+                    "extra_field_12",
+                    "extra_field_13",
+                    "extra_field_14",
+                    "extra_field_15",
+                    "extra_field_2",
+                    "extra_field_3",
+                    "extra_field_4",
+                    "extra_field_5",
+                    "extra_field_6",
+                    "extra_field_7",
+                    "extra_field_8",
+                    "extra_field_9",
+                    "full_name",
+                    "id",
+                    "identification_number",
+                    "registration_id",
+                    "tax_id",
+                    "updated",
+                    "vat"
+                ]
             },
             "Programme": {
                 "type": "object",
@@ -17908,6 +17940,47 @@
                     },
                     "schedule_defaults": {
                         "description": "Returned as stored."
+                    },
+                    "available_currencies": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "id": {
+                                    "type": "integer",
+                                    "description": "Id of the currency setting."
+                                },
+                                "course_id": {
+                                    "type": "integer",
+                                    "description": "The programme."
+                                },
+                                "company_id": {
+                                    "type": "integer",
+                                    "description": "Id of the company."
+                                },
+                                "invoice_profile_id": {
+                                    "type": "integer",
+                                    "description": "The billing profile bookings in this currency are invoiced from; `0` for the default one."
+                                },
+                                "currency": {
+                                    "type": "string",
+                                    "description": "ISO 4217 code of the currency."
+                                },
+                                "rate": {
+                                    "type": "number",
+                                    "description": "Exchange rate from the programme's standard currency."
+                                },
+                                "created": {
+                                    "type": "string",
+                                    "description": "When the currency was added (`YYYY-MM-DD HH:MM:SS`)."
+                                },
+                                "modified": {
+                                    "type": "string",
+                                    "description": "When it was last changed (`YYYY-MM-DD HH:MM:SS`)."
+                                }
+                            }
+                        },
+                        "description": "Only on programmes that offer other currencies, and only in lists: each currency clients can pay in, with its rate and billing profile. Left out when there are none; `__calc__available_currencies` is the short form every programme carries."
                     },
                     "extra_fields": {
                         "type": "array",
@@ -19686,7 +19759,58 @@
                     "google_forms_summary": {
                         "description": "Google Forms submission summary. Returned only to callers who may read submissions."
                     }
-                }
+                },
+                "required": [
+                    "__calc__buyer_person_id",
+                    "__calc__customer_person_id",
+                    "__calc__paid",
+                    "attendance",
+                    "attendance_management",
+                    "buyer",
+                    "calc__unused_replacements",
+                    "cancellation_reason",
+                    "company_id",
+                    "created",
+                    "credit_id",
+                    "currency",
+                    "currency_rate",
+                    "customer",
+                    "ef_address",
+                    "ef_dob",
+                    "ef_full_name",
+                    "email",
+                    "email_rejected",
+                    "email_verified",
+                    "entrance_voucher",
+                    "event_id",
+                    "extra_fields",
+                    "full_name",
+                    "id",
+                    "internal_note",
+                    "is_free_event",
+                    "modified",
+                    "moved",
+                    "note",
+                    "other_company_attendance",
+                    "paid",
+                    "payment_balance",
+                    "payment_debt",
+                    "payment_paid",
+                    "payment_status",
+                    "phone",
+                    "phone_verified",
+                    "registration_id",
+                    "registration_status",
+                    "replacement",
+                    "replacement_for",
+                    "replacement_in",
+                    "slots",
+                    "trial_event_ids",
+                    "type",
+                    "user_id",
+                    "video_statistic",
+                    "waitlist_credit_id"
+                ]
             },
             "AttendanceRecord": {
                 "description": "One attendance record: a client's booking of one session and its status, with the registration and the session it belongs to.",
@@ -20180,127 +20304,7 @@
                     "invoice_data": {
                         "type": "object",
                         "nullable": true,
-                        "description": "The invoice content as issued: supplier (`d`), buyer (`o`), invoice details (`f`) and items (`p`). Its exact keys depend on `engine`.",
-                        "properties": {
-                            "d": {
-                                "description": "Supplier information",
-                                "type": "object",
-                                "properties": {
-                                    "d_name": {
-                                        "type": "string"
-                                    },
-                                    "d_street": {
-                                        "type": "string"
-                                    },
-                                    "d_city": {
-                                        "type": "string"
-                                    },
-                                    "d_state": {
-                                        "type": "string"
-                                    },
-                                    "d_zip": {
-                                        "type": "string"
-                                    },
-                                    "d_ico": {
-                                        "type": "string"
-                                    },
-                                    "d_dic": {
-                                        "type": "string"
-                                    },
-                                    "d_icdph": {
-                                        "type": "string"
-                                    },
-                                    "d_vatpayer": {
-                                        "type": "string"
-                                    },
-                                    "d_viewpayer": {
-                                        "type": "string"
-                                    },
-                                    "d_iban": {
-                                        "type": "string"
-                                    },
-                                    "d_email": {
-                                        "type": "string"
-                                    },
-                                    "d_web": {
-                                        "type": "string"
-                                    },
-                                    "d_phone": {
-                                        "type": "string"
-                                    }
-                                }
-                            },
-                            "o": {
-                                "description": "Buyer information",
-                                "type": "object",
-                                "properties": {
-                                    "o_name": {
-                                        "type": "string"
-                                    },
-                                    "o_street": {
-                                        "type": "string"
-                                    },
-                                    "o_email": {
-                                        "type": "string"
-                                    },
-                                    "o_phone": {
-                                        "type": "string"
-                                    }
-                                }
-                            },
-                            "f": {
-                                "description": "Invoice information",
-                                "type": "object",
-                                "properties": {
-                                    "f_number": {
-                                        "type": "integer"
-                                    },
-                                    "f_vs": {
-                                        "type": "integer"
-                                    },
-                                    "f_qr": {
-                                        "type": "integer"
-                                    },
-                                    "f_payment": {
-                                        "type": "string"
-                                    },
-                                    "f_paid": {
-                                        "type": "integer",
-                                        "format": "float"
-                                    },
-                                    "f_date_issue": {
-                                        "type": "string",
-                                        "format": "date"
-                                    },
-                                    "f_date_delivery": {
-                                        "type": "string",
-                                        "format": "date"
-                                    }
-                                }
-                            },
-                            "p": {
-                                "description": "Invoice items",
-                                "type": "array",
-                                "items": {
-                                    "type": "object",
-                                    "properties": {
-                                        "p_text": {
-                                            "type": "string"
-                                        },
-                                        "p_quantity": {
-                                            "type": "integer"
-                                        },
-                                        "p_unit": {
-                                            "type": "string"
-                                        },
-                                        "p_price": {
-                                            "type": "integer",
-                                            "format": "float"
-                                        }
-                                    }
-                                }
-                            }
-                        }
+                        "description": "A record of the invoice as it was sent to the invoicing provider, kept for reference. Its keys and their types depend on `engine` and can change with the provider; don't build on them. The invoice's own fields (`invoice_no`, totals, `currency`, the document link) are the ones to use."
                     },
                     "options": {
                         "type": "object",
@@ -20537,6 +20541,12 @@
                         "oneOf": [
                             {
                                 "$ref": "#/components/schemas/ExtraFieldAgeLimit"
+                            },
+                            {
+                                "type": "object"
+                            },
+                            {
+                                "type": "array"
                             }
                         ]
                     }
@@ -20794,7 +20804,27 @@
                         "nullable": true,
                         "description": "Logo URL of the company the agreement belongs to."
                     }
-                }
+                },
+                "required": [
+                    "agreement_id",
+                    "apply_for",
+                    "category",
+                    "company_id",
+                    "created",
+                    "description",
+                    "for",
+                    "id",
+                    "logo",
+                    "mandatory",
+                    "name",
+                    "order",
+                    "region",
+                    "sites",
+                    "title",
+                    "type",
+                    "updated",
+                    "valid_from"
+                ]
             },
             "Venue": {
                 "type": "object",
@@ -21190,7 +21220,15 @@
                         "type": "string",
                         "format": "date-time"
                     }
-                }
+                },
+                "required": [
+                    "company_id",
+                    "created",
+                    "id",
+                    "role",
+                    "updated",
+                    "user_id"
+                ]
             },
             "Id": {
                 "description": "Resource ID",
@@ -21484,6 +21522,31 @@
                         "type": "number"
                     }
                 },
+                "required": [
+                    "__calc__balance",
+                    "__calc__debt",
+                    "__calc__paid",
+                    "__products__name",
+                    "__users__email",
+                    "__users__first_name",
+                    "__users__full_name",
+                    "__users__last_name",
+                    "__users__phone",
+                    "company_id",
+                    "created",
+                    "currency",
+                    "currency_rate",
+                    "id",
+                    "modified",
+                    "origin",
+                    "parent",
+                    "payment_status",
+                    "payments_managed_by",
+                    "payments_managed_by_type",
+                    "product_id",
+                    "status",
+                    "user_id"
+                ],
                 "example": {
                     "id": 8200,
                     "product_id": 16655,
@@ -21555,6 +21618,11 @@
                     },
                     "paired_by_payer_account_id": {
                         "description": "Id of the remembered payer account that matched the transaction; `null` when it was matched another way.",
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "paired_automatically": {
+                        "description": "`1` when Zooza set the current `status` on its own (matched or set aside), `0` when a person did, `null` while it is still `new`.",
                         "type": "integer",
                         "nullable": true
                     },
@@ -21644,11 +21712,6 @@
                         "type": "string",
                         "nullable": true,
                         "description": "`inbound` (read from the bank) or `import` (from an imported statement)."
-                    },
-                    "paired_automatically": {
-                        "type": "string",
-                        "nullable": true,
-                        "description": "`1` when Zooza set the current `status` on its own (matched or set aside), `0` when a person did, `null` while it is still `new`."
                     },
                     "filter_creation_status": {
                         "type": "string",
@@ -22676,6 +22739,27 @@
                         "description": "The class paid for (customer-profile orders only)."
                     }
                 },
+                "required": [
+                    "amount",
+                    "check_response",
+                    "checked",
+                    "company_id",
+                    "created",
+                    "expires",
+                    "external_payment_id",
+                    "id",
+                    "is_offline_charge",
+                    "modified",
+                    "order_id",
+                    "order_type",
+                    "payment_id",
+                    "processing",
+                    "provider",
+                    "request",
+                    "response",
+                    "result",
+                    "sign"
+                ],
                 "example": {
                     "id": 1748,
                     "is_offline_charge": false,
@@ -23038,6 +23122,13 @@
                         "type": "boolean"
                     }
                 },
+                "required": [
+                    "backup_eligible",
+                    "created",
+                    "id",
+                    "last_used_at",
+                    "name"
+                ],
                 "example": {
                     "id": 12,
                     "name": "My iPhone",
@@ -23135,6 +23226,25 @@
                         "description": "Why it stopped: `removed_by_user`, `device_limit` (the user went over 10 devices in the app and this was the oldest), or the reason the push provider refused it (for example `Unregistered`); `null` while active."
                     }
                 },
+                "required": [
+                    "app_version",
+                    "application_id",
+                    "company_id",
+                    "created",
+                    "environment",
+                    "id",
+                    "invalid_reason",
+                    "invalidated_at",
+                    "last_seen_at",
+                    "locale",
+                    "mobile_app_id",
+                    "name",
+                    "notifications_enabled",
+                    "platform",
+                    "provider",
+                    "token_type",
+                    "user_id"
+                ],
                 "example": {
                     "id": 2,
                     "company_id": 1,
