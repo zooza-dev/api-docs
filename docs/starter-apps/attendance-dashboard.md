@@ -79,6 +79,8 @@ and audience), and refuses everything while Access isn't configured. The reposit
 
 ### Which call powers which feature
 
+The Worker makes these calls through the [JavaScript SDK](../sdks/javascript.md).
+
 | Feature | API call | Cost |
 |---|---|---|
 | Connect with the API key | [`POST /token`](/api/reference#tag/authentication/POST/token): the token lasts 60 minutes and is reused | — |
@@ -110,8 +112,8 @@ to this session in place of one they missed. See [Make-up sessions](../make-up-s
 - **`429` handling.** When the budget runs low, the API answers `429` with `Retry-After`. The Worker passes
   that on, and the page waits it out with a countdown and carries on. See
   [Access and rate limits](../api/access-and-rate-limits.md).
-- **One token per isolate.** The Worker mints a token once and reuses it until shortly before it expires,
-  and mints again once after a `401`.
+- **One token per isolate.** The Worker keeps one SDK client, so all requests share its access token. The SDK
+  renews the token when it expires.
 - **Time zone.** Session times are local to your company. "Has this session happened yet?" is decided in the
   `TIME_ZONE` you set, not in UTC.
 
@@ -149,7 +151,7 @@ Fill in `.dev.vars`:
 
 | Setting | What |
 |---|---|
-| `ZOOZA_API_URL` | Your region's API: `https://api.zooza.app/v3` (Europe), `https://uk.api.zooza.app/v3` or `https://asia.api.zooza.app/v3` |
+| `ZOOZA_REGION` | The region your company is in: `eu`, `uk` or `asia` |
 | `ZOOZA_CLIENT_ID`, `ZOOZA_CLIENT_SECRET` | The API key |
 | `ZOOZA_OWNER_EMAIL` | The email of the company owner the key belongs to |
 | `ZOOZA_COURSE_IDS` | The programme to show, or several separated by `\|`. The id is in the programme's address in the Zooza app |
