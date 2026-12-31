@@ -45,6 +45,9 @@ Build pipeline (via `npm run build`):
   RFC 7386; may not change types, enums, `required` or other facts), `access.json` (exposure, groups, cost, tiers — owner-approved via `.github/CODEOWNERS`).
 - `openapi/sdk.json` names every callable operation for our SDKs (`x-zooza-sdk`, spec DOC-20261231-001). A new operation
   needs an entry, and a released name never changes. `npm run api:test` tests these checks.
+- **The SDKs are managed from here**, one public repo per language: `../zooza-sdk-js` (`zooza-platform/zooza-sdk-js`,
+  npm `@zooza/api`). Specs and handoffs about them live in this repo, never there. Behaviour that every SDK must have is
+  `openapi/sdk-behaviour.json`; change it here, then copy it to the SDK's `test/behaviour.json`.
 - Step 5, examples (spec DOC-20261122-001): `openapi/examples/` is the demo apps' recorded calls, vendored at a
   pinned commit (`npm run api:update-examples -- <commit>`, lock `examples.lock.json`; never edit by hand).
   `openapi/examples.json` picks which go into the reference; the generator checks each against its schema.
@@ -84,7 +87,7 @@ GitHub Actions.
 - `docs/` — Markdown source files
 - `src/` — React components, CSS, theme overrides
 - `static/` — Static assets (images, generated `/v3` API document, llms.txt, agent-setup.md, robots.txt)
-- `openapi/` — Inputs of the generated `/v3` document (subset + lock, gateway, patch, access, SDK names, examples + lock)
+- `openapi/` — Inputs of the generated `/v3` document (subset + lock, gateway, patch, access, SDK names and behaviour cases, examples + lock)
 - `scripts/` — Build and API scripts (`build-llms-full.js`, `generate-api-doc.js`, `update-subset.js`, `update-examples.js`, `tag-api-doc.js`, `check-api-wording.js`, `check-terminology.js`, `check-tool-catalogue.js`)
 - `api/llm/tools.yaml` — agent tool catalogue
 - `dist/` — Built output (gitignored)

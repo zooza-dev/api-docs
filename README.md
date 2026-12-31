@@ -46,6 +46,7 @@ It is the published reference and also the gateway's routing, authorization and 
 | `patch.json` | prose only (RFC 7386 merge patch); the generator refuses a patch that changes a type, `enum`, `required` or another fact | us |
 | `access.json` | which operations `/v3` exposes, access group, cost, tiers, token limits | API owner's approval (`CODEOWNERS`) |
 | `sdk.json` | the name of every callable operation in our SDKs, and its list style. A name can't change once an SDK is released with it | us |
+| `sdk-behaviour.json` | not part of the document: the cases every SDK must pass, copied into each SDK repo | us |
 
 - **Never edit `static/zooza_api_v3.json` by hand.** Change an input and run `npm run api:generate`. A pull request
   fails if the file isn't exactly what the generator makes (`npm run api:check`). `npm run api:test` tests the generator's SDK checks.
