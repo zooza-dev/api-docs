@@ -179,6 +179,7 @@ const config = {
           { to: '/starter-apps', label: 'Starter apps', position: 'left' },
           { to: '/widgets', label: 'Widgets', position: 'left' },
           { to: '/api', label: 'API', position: 'left' },
+          { to: '/sdks', label: 'SDKs', position: 'left' },
           {
             href: 'https://zooza.dev',
             label: 'zooza.dev',
@@ -204,6 +205,7 @@ const config = {
               { label: 'Starter apps', to: '/starter-apps' },
               { label: 'Widgets', to: '/widgets' },
               { label: 'API Reference', to: '/api' },
+              { label: 'SDKs', to: '/sdks' },
               { label: 'Enums', to: '/enums' },
             ],
           },

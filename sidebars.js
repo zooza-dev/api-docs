@@ -113,6 +113,12 @@ const sidebars = {
       ],
     },
     {
+      type: 'category',
+      label: 'SDKs',
+      link: { type: 'doc', id: 'sdks/index' },
+      items: ['sdks/javascript', 'sdks/methods'],
+    },
+    {
       type: 'doc',
       id: 'enums',
       label: 'Enums reference',

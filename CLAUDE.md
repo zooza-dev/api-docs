@@ -45,6 +45,8 @@ Build pipeline (via `npm run build`):
   RFC 7386; may not change types, enums, `required` or other facts), `access.json` (exposure, groups, cost, tiers — owner-approved via `.github/CODEOWNERS`).
 - `openapi/sdk.json` names every callable operation for our SDKs (`x-zooza-sdk`, spec DOC-20261231-001). A new operation
   needs an entry, and a released name never changes. `npm run api:test` tests these checks.
+- Public SDK pages: `docs/sdks/` (one page per language). The method table comes from the document (`<SdkMethods />`).
+  Type-check the code examples against the published package when you change them.
 - **The SDKs are managed from here**, one public repo per language: `../zooza-sdk-js` (`zooza-platform/zooza-sdk-js`,
   npm `@zooza/api`). Specs and handoffs about them live in this repo, never there. Behaviour that every SDK must have is
   `openapi/sdk-behaviour.json`; change it here, then copy it to the SDK's `test/behaviour.json`.

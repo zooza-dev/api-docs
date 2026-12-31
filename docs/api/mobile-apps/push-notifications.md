@@ -6,7 +6,7 @@ description: Send push notifications to your own iOS or Android app through Zooz
 # Push notifications in your mobile app
 
 Zooza sends push notifications **through your company's own mobile app**, directly to Apple (APNs) and Google
-(Firebase Cloud Messaging). There is no Zooza SDK and no third-party push service in between. That means three
+(Firebase Cloud Messaging). There is no Zooza SDK to add to your app and no third-party push service in between. That means three
 parties each do their part:
 
 | Who | Does what |
