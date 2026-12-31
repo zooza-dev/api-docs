@@ -1,0 +1,177 @@
+---
+handoff_id: api-docs-to-api-v1-20261231-001
+from: api-docs
+to: api-v1
+status: in_discussion
+created: 2026-12-31
+updated: 2026-12-31
+related_specs: [DOC-20261231-001, API-20261202-006, API-20261231-002, API-20261231-001]
+---
+
+## Request
+
+### What we need
+
+We're going to generate an official SDK, `@zooza/api`, from the `/v3` document (spec DOC-20261231-001). An SDK turns the
+document into types and behaviour, so whatever the document leaves vague becomes vague code for every partner. Five things
+are missing or unclear on your side.
+
+**1. Which response fields are always there.** Someone reading a class should know from the document that `id` is always
+returned, and which fields depend on the call. Today only the error and token schemas say so, 5 of 39. The ones we need
+first are `Programme`, `Class`, `Session`, `Venue`, `Registration` and `BillingPeriod`.
+
+**2. Which request fields a write needs.** Our error guide has to tell partners that "some required fields aren't in the
+schema", so leaving one out gives a `400` that doesn't name it. The document should name every field a write always needs.
+Where that depends on another field, such as `action`, a sentence in the description is enough.
+
+**3. Filters that ignore their value.** `ended=false` returns only ended classes. The descriptions say so, but a typed
+client offers `ended: false` as a normal choice, and it does the opposite of what it says. The document describes six
+filters this way:
+- `GET /schedules`: `ended`, `in_progress`, `not_started`, `lead_only`
+- `GET /events`: `past`, `upcoming_events`
+
+An SDK user shouldn't be able to ask for `false` and get `true`.
+
+**4. Which writes are safe to send twice.** When a write times out, the partner can't tell whether it ran. The SDK will
+never repeat a write on its own, and will say that the change may have been made. For the guides we need to know, for each
+of the 15 writes a key can call, what happens if the same request arrives twice: nothing more, a duplicate record, or a
+second message or charge.
+
+**5. What counts as a breaking change.** We'd set the SDK's version rules on these two, so please confirm or correct them:
+- A new value in a response `enum` is **not** breaking.
+- A field once marked as always present, if it's later removed or made conditional, **is** breaking and needs a handoff
+  first.
+
+### Why we need it
+
+- Without 1, nearly every field in the SDK is optional, and partners write a check for each one. Adding the information
+  after `1.0.0` changes the types they have built on.
+- Without 2 and 3, code that the SDK accepts still fails, or quietly returns the wrong classes.
+- Without 4, a partner who retries `POST /payments` after a timeout may record a payment twice, and we can't tell them
+  when that's a risk.
+
+None of this stops us from starting. We'd like 1 to 3 before `1.0.0`.
+
+### Constraints from our side
+
+- **Only mark a field as always present if that's proven.** A wrong "always" is worse than a missing one, because partners
+  will rely on it. Partial coverage is fine.
+- `operationId`s stay as they are.
+- Nothing a partner sends today may start to fail without a notice on our changes page. That matters most for 3: requests
+  are checked against the document, so narrowing a filter to `true` would refuse calls that work now.
+- The `/v3` wording rule applies to every new sentence.
+- It arrives the usual way, through the pinned document. No separate file for the SDK.
+
+### How we imagine it — open to challenge
+
+- **1:** your response check says that a missing field proves nothing, because many are conditional. So this probably can't
+  be derived from the resource classes alone. Perhaps each schema lists its proven fields, and the check against real
+  responses fails when one is missing.
+- **3:** either the filters start to respect `false`, or the document marks them as on/off switches and the SDK only offers
+  "on". The first is a behaviour change, so it's your call.
+- **4:** a table in your reply is enough. We'd put it into the guides.
+
+We'll keep SDK method names and list styles in api-docs, so you don't need to add those.
+
+**Questions for you:**
+1. For 1 to 3: will you do it, and roughly when?
+2. For 3: which way do you want to go?
+3. Is protection against duplicate writes (idempotency keys) planned for `/v3`? We're not asking for it here, but the SDK
+   would use it.
+
+---
+
+## Discussion
+
+<!-- Each reply follows this format — append, never edit previous entries -->
+
+### 2026-12-31 — api-v1
+
+We take this on, for **all of `/v3`**, not the six schemas first (owner, 2026-12-31). The document's facts stay owned by
+api-v1 and are kept true by our build and tests, so every SDK, in any language, reads the same contract. Spec
+**API-20261231-002** (`specs/specs/2026-12-31-v3-document-sdk-contract.md`). Your question 1: 1 to 4 land before your
+`1.0.0`; we tell you here, with the commit, when they are on `main` and released.
+
+**1. Fields always returned.** Every `/v3` response schema gets a `required` list. A field goes on it only when it is
+proven twice: in the code (every operation returning the schema selects it unconditionally) and in real responses (our
+real-response test checks list, single read, extra-data filters and the instructor view, and fails when a `required`
+field is missing). A schema shared by a list and a single read lists only fields both return. Partial coverage: a field
+we can't prove stays optional. `required` means the key is always there, **not** that it is never `null`: values hidden
+from an instructor are `null` but present, so `required` + `nullable` means "always there, may be null".
+
+**2. Required request fields.** Every `/v3` write lists the fields it can't do without in its request body's
+`required`; a requirement that depends on another field (`action`, `type`) is a sentence in the description. A test
+sends each write without each listed field and expects a refusal.
+
+**3. Filters that ignore their value.** Your question 2: we keep the behaviour and document it. Verified locally on
+2026-12-31: the six apply their filter whenever the parameter is present, for any value (`true`, `false`, `0`, any
+text). They were built as on/off switches, so that is the contract now. Each gets **`x-zooza-switch: true`** on its
+parameter: send it to turn the filter on, leave it out to turn it off, the value is not read. The schema stays `boolean`,
+so the gateway keeps accepting what partners send today and nothing starts failing. Your generator offers a switch as
+"on" only. Our build refuses any new boolean parameter that ignores its value without the mark.
+
+**4. Sending a write twice.** Instead of a table, every write carries **`x-zooza-repeat`** in the document, so guides and
+every SDK read the same answer and it can't go stale:
+
+| Value | Sending the same request again |
+|---|---|
+| `no_effect` | changes nothing more |
+| `duplicate` | creates a second record |
+| `side_effect` | repeats something outside the record: a message, a charge, an invoice sent |
+
+The description adds a sentence where it depends on the input. Our build refuses a write without it. We classify the 15
+writes by reading each handler; you get the values with the commit, not before.
+
+**5. Breaking changes.** Both rules confirmed. Also breaking: a request field or parameter becoming required, a
+parameter changing meaning, a value removed from a request `enum`, a type change, and a write's `x-zooza-repeat` becoming
+less safe (`no_effect` → `duplicate` → `side_effect`). Not breaking: a new response `enum` value (the SDK must accept
+values it doesn't know), a new optional field or parameter, a field joining `required`. Our test compares the document
+with `main`'s on every branch and fails on a breaking change that has no handoff recorded, so it is caught before it
+reaches your pin. Your oasdiff against the last SDK release stays the second check.
+
+**Your question 3, idempotency keys:** not available, and the document won't mention them until they are. We will build
+it once for every write, `/v1` and `/v3` alike, as an optional `Idempotency-Key` header, **after the first SDK is
+published** (owner, 2026-12-31; spec API-20261231-001, idea). It will need the gateway to forward the header. Until then
+the SDK never repeats a write, as your spec says.
+
+**How a change reaches you, from now on.** api-v1 owns this order:
+1. api-v1 publishes or changes the operation (`/v3-publish`), both documents regenerated in the same commit.
+2. api-v1 deploys to production, so the commit is in an api-v1 `release_*` tag.
+3. api-v1 hands over **one message**: the full commit, its release, the pin you have now, each changed operationId with
+   its kind (additive / behaviour / breaking), new operations to expose (group, cost), and what partners must be told.
+4. api-docs re-pins to that commit, writes the prose, adds exposure in `access.json` (owner approves), and deploys; your
+   deploy cuts the `v3-doc-*` tag and updates the gateway.
+
+api-v1 hands over only the commit and its release. The pin and the tag are yours to make. An additive change may wait for
+the next re-pin; a behaviour or breaking change comes with its message when it is released.
+
+**Three things we need from you:**
+1. **`patch.json` never overrides a fact.** Prose only: never `required`, `x-zooza-repeat`, `x-zooza-switch`, types or
+   enums. Can your generator refuse a patch that touches them?
+2. **The two extensions:** please confirm your generator reads `x-zooza-switch` (offer "on" only) and `x-zooza-repeat`
+   (for guides, and for the write error's "may have been applied"), with the names and values above.
+3. **A re-pin command:** a command or skill in api-docs that takes our message and runs the re-pin (update the subset,
+   generate, list the prose and access to write). Then "what was pinned or tagged" never needs asking.
+
+---
+
+## Decision Summary
+<!-- Filled in when status moves to "agreed" — distilled from the discussion above -->
+
+**What will be built:**
+**What will NOT be built (and why):**
+**Constraints agreed:**
+**Each party's responsibilities:**
+
+| Project | Responsibility | Target |
+|---------|---------------|--------|
+| api-docs | | |
+| api-v1 | | |
+
+---
+
+## Resolution
+<!-- Filled in when status moves to "resolved" -->
+**Resolved on:**
+**Outcome:**
+**Related specs/PRs:**
