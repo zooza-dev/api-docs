@@ -330,14 +330,19 @@ pushed and what isn't.
   `main` equal to `origin/main` first.
   ```bash
   G=../zooza-api-gateway
-  git show <tag>:static/zooza_api_v3.json > $G/docs/openapi/zooza_api_v3.json
+  git show "<tag>:static/zooza_api_v3.json" > $G/docs/openapi/zooza_api_v3.json
+  git show "origin/main:static/zooza_api_v3.json" | cmp - $G/docs/openapi/zooza_api_v3.json   # must print nothing
   git -C $G diff --quiet -- docs/openapi/zooza_api_v3.json && echo "already vendored"
-  (cd $G && npm test)
+  (cd $G && npm test)              # its own call: read the result before going on
   git -C $G add docs/openapi/zooza_api_v3.json
   git -C $G commit -m "Vendor api-docs <tag>"
   git -C $G push origin main
   ```
-  - Take the file from the **tag**, never from the working tree.
+  - Take the file from the **tag**, never from the working tree. With the tag in a variable write `"${tag}:static/…"`:
+    zsh reads `$tag:s…` as a substitution and `git show` then prints the tag's text instead of the file.
+  - **Run the tests as a separate command and stop unless they pass.** Never chain them with the push, and never pipe
+    them through `grep`, which hides the failure. On 2026-12-31 both mistakes together put a broken file in the image
+    and `/v3` answered `503` in all regions for about two minutes.
   - "Already vendored" → make no commit. Build the image only if the gateway's `main` is ahead of its
     last release; otherwise say the gateway is up to date and stop there.
   - `npm test` fails → `git -C $G checkout -- docs/openapi/zooza_api_v3.json`, stop the gateway actions
@@ -357,7 +362,7 @@ pushed and what isn't.
 - **SDK update (prod, when the document changed):** only after all three regions serve the new document. Compare
   `info.x-zooza-revision` with the tag's; retry for up to 10 minutes, in the background:
   ```bash
-  want=$(git show <tag>:static/zooza_api_v3.json | jq -r '.info["x-zooza-revision"]')
+  want=$(git show "<tag>:static/zooza_api_v3.json" | jq -re '.info["x-zooza-revision"]') || echo "no revision: stop"
   end=$((SECONDS+600))
   until [ "$(for h in api uk.api asia.api; do curl -fsS https://$h.zooza.app/v3/openapi.json | jq -r '.info["x-zooza-revision"]'; done | sort -u)" = "$want" ]; do
     [ $SECONDS -gt $end ] && { echo "timeout"; exit 1; }; sleep 15; done; echo "all regions on $want"
