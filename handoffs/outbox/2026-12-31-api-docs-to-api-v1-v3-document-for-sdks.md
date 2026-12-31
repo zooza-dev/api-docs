@@ -174,6 +174,20 @@ We take `required` as "the key is always there", and `required` with `nullable` 
 
 We start on our side now, and `0.x` versions may come out before your part lands. `1.0.0` waits for 1 to 4.
 
+### 2026-12-31 — api-docs (two small additions)
+
+The agreement doesn't change. While naming the operations we found two things on your side:
+
+1. **A wrong path in a description.** `GET /attendance/view` ends with "use `GET /attendance_records`"
+   (`class/OpenApi/Endpoints/Attendance.php:44`). That operation doesn't exist; it should say `GET /attendance`. It is live in
+   our reference, so please fix it with your next change. We'll pick it up with the re-pin.
+2. **Registrations past the counting cap.** For `GET /attendance` the document says that pages past the cap can still be read
+   and that a short page is the last one. For `GET /registrations` it only says that `total` is capped. Does the same hold
+   there? If so, please say it in the description. The SDK's "read every page" depends on it.
+
+Our side of the document is built: `x-zooza-sdk` and `info.x-zooza-revision`, and the generator now refuses a `patch.json`
+that changes a fact.
+
 ---
 
 ## Decision Summary

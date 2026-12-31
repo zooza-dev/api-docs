@@ -3,7 +3,8 @@
     "info": {
         "version": "3.0.0",
         "title": "Zooza API",
-        "description": "The Zooza API gives your integration access to a Zooza company's programmes, classes, sessions,\nregistrations, attendance and invoices.\n\n## Regions\n\nEach region has its own host (see the server list). A key works only in the region of the company\nthat created it.\n\n## Authentication\n\nExchange your key's `client_id` and `client_secret`, together with the email of an owner of the\ncompany, for an access token at `POST /v3/token`. Send the token as `Authorization: Bearer <token>`.\nTokens last 60 minutes and there is no refresh token: request a new one when it expires.\n\n## Company\n\nA key acts for the company that created it, and only for that company.\n\n## Access groups\n\nEach operation names the access groups that may call it and its cost in points (`x-zooza-access`, also\nshown at the end of its description). A key holds one or more groups and may call the operations of all of\nthem. `GET /v3/me` lists everything your key may call.\n\n## Rate limits\n\nEvery operation costs points from your company's budget per minute and per day, which all its keys share.\nThe budget comes from the company's rate tier (`x-zooza-tiers`). The `X-RateLimit-*` headers report it\n**in points, not in requests**. Over budget, the API\nanswers `429` with `Retry-After`. `GET /v3/me` costs nothing and shows what is left.\n\n## Dates and times\n\nDates and times are in the local time of your region, without an offset: EU `Europe/Bratislava`, UK\n`Europe/London`, ASIA `Asia/Dubai`. Dates are `YYYY-MM-DD`, date-times `YYYY-MM-DD HH:MM:SS`.\n\n## Amounts\n\nWhether prices include VAT depends on the company's VAT setting. By default prices include VAT, and\nVAT is calculated out of them. A company can instead enter prices without VAT, and VAT is then added\non top.\n\n## Lists and pagination\n\nMost lists share one envelope: `{total, page, page_size, settings, data}`, where `page` is zero-based,\n`page_size` is the number per page and `data` holds the items (`GET /v3/events`, `/schedules`,\n`/customer_invoices`, `/places`, `/users`). Three lists differ:\n\n- `GET /v3/courses` returns a plain array of every programme, without pagination.\n- `GET /v3/registrations` returns `{total, total_capped, page, offset, results}`: the items are in\n  `results`, and `total` stops counting at 500 (`total_capped` says when).\n- `GET /v3/calendar` returns `{settings, info, data}` for one date range, without pagination;\n  `GET /v3/attendance` returns a plain array.\n\n## Errors\n\n- `401`, `403`, `422`, `429`, `503` and `504` use the `Error` body: `error`, `message`, `request_id`\n  and, on `422`, `errors` with every problem found (up to 100).\n- `400` uses the `RequestError` envelope: `errors` and `request_valid`, with messages in the company's\n  language. Each entry maps a four-digit error code to its message. Branch on the code, not the message:\n  codes never change meaning, messages are reworded and translated. Every code, with its English\n  message, is listed in the error code reference (`x-zooza-error-codes` in this document).\n- Any operation can also answer `404` with the `Error` body (no such path), or `500` with either body.\n- `POST /v3/token` answers with OAuth error bodies (`error`, `error_description`).\n\n## Field naming\n\nFields that start with `__` are copied from a related record or calculated by Zooza, so lists can be read\nwithout extra requests. They are read-only: to change one, change the record it comes from.\n\n| Pattern | Meaning | Example |\n|---|---|---|\n| `__{record}__{field}` | `{field}` of a related record | `__courses__price` on a class is the price of its programme |\n| `__calc__{name}` | A value Zooza calculates | `__calc__debt` on a registration is the total it has been charged |\n| `__view__{name}` | A value shaped for display | |\n\nFields without the prefix belong to the record itself."
+        "description": "The Zooza API gives your integration access to a Zooza company's programmes, classes, sessions,\nregistrations, attendance and invoices.\n\n## Regions\n\nEach region has its own host (see the server list). A key works only in the region of the company\nthat created it.\n\n## Authentication\n\nExchange your key's `client_id` and `client_secret`, together with the email of an owner of the\ncompany, for an access token at `POST /v3/token`. Send the token as `Authorization: Bearer <token>`.\nTokens last 60 minutes and there is no refresh token: request a new one when it expires.\n\n## Company\n\nA key acts for the company that created it, and only for that company.\n\n## Access groups\n\nEach operation names the access groups that may call it and its cost in points (`x-zooza-access`, also\nshown at the end of its description). A key holds one or more groups and may call the operations of all of\nthem. `GET /v3/me` lists everything your key may call.\n\n## Rate limits\n\nEvery operation costs points from your company's budget per minute and per day, which all its keys share.\nThe budget comes from the company's rate tier (`x-zooza-tiers`). The `X-RateLimit-*` headers report it\n**in points, not in requests**. Over budget, the API\nanswers `429` with `Retry-After`. `GET /v3/me` costs nothing and shows what is left.\n\n## Dates and times\n\nDates and times are in the local time of your region, without an offset: EU `Europe/Bratislava`, UK\n`Europe/London`, ASIA `Asia/Dubai`. Dates are `YYYY-MM-DD`, date-times `YYYY-MM-DD HH:MM:SS`.\n\n## Amounts\n\nWhether prices include VAT depends on the company's VAT setting. By default prices include VAT, and\nVAT is calculated out of them. A company can instead enter prices without VAT, and VAT is then added\non top.\n\n## Lists and pagination\n\nMost lists share one envelope: `{total, page, page_size, settings, data}`, where `page` is zero-based,\n`page_size` is the number per page and `data` holds the items (`GET /v3/events`, `/schedules`,\n`/customer_invoices`, `/places`, `/users`). Three lists differ:\n\n- `GET /v3/courses` returns a plain array of every programme, without pagination.\n- `GET /v3/registrations` returns `{total, total_capped, page, offset, results}`: the items are in\n  `results`, and `total` stops counting at 500 (`total_capped` says when).\n- `GET /v3/calendar` returns `{settings, info, data}` for one date range, without pagination;\n  `GET /v3/attendance` returns a plain array.\n\n## Errors\n\n- `401`, `403`, `422`, `429`, `503` and `504` use the `Error` body: `error`, `message`, `request_id`\n  and, on `422`, `errors` with every problem found (up to 100).\n- `400` uses the `RequestError` envelope: `errors` and `request_valid`, with messages in the company's\n  language. Each entry maps a four-digit error code to its message. Branch on the code, not the message:\n  codes never change meaning, messages are reworded and translated. Every code, with its English\n  message, is listed in the error code reference (`x-zooza-error-codes` in this document).\n- Any operation can also answer `404` with the `Error` body (no such path), or `500` with either body.\n- `POST /v3/token` answers with OAuth error bodies (`error`, `error_description`).\n\n## Field naming\n\nFields that start with `__` are copied from a related record or calculated by Zooza, so lists can be read\nwithout extra requests. They are read-only: to change one, change the record it comes from.\n\n| Pattern | Meaning | Example |\n|---|---|---|\n| `__{record}__{field}` | `{field}` of a related record | `__courses__price` on a class is the price of its programme |\n| `__calc__{name}` | A value Zooza calculates | `__calc__debt` on a registration is the total it has been charged |\n| `__view__{name}` | A value shaped for display | |\n\nFields without the prefix belong to the record itself.",
+        "x-zooza-revision": "6deca2efa5ecfbb7"
     },
     "servers": [
         {
@@ -191,6 +192,10 @@
                             }
                         }
                     }
+                },
+                "x-zooza-sdk": {
+                    "resource": "auth",
+                    "method": "createToken"
                 }
             }
         },
@@ -271,6 +276,10 @@
                             }
                         }
                     }
+                },
+                "x-zooza-sdk": {
+                    "resource": "key",
+                    "method": "get"
                 }
             }
         },
@@ -351,6 +360,10 @@
                         "core_read"
                     ],
                     "cost": 1
+                },
+                "x-zooza-sdk": {
+                    "resource": "agreements",
+                    "method": "get"
                 }
             }
         },
@@ -1956,6 +1969,11 @@
                         "core_read"
                     ],
                     "cost": 2
+                },
+                "x-zooza-sdk": {
+                    "resource": "sessions",
+                    "method": "list",
+                    "list": "paged"
                 }
             },
             "post": {
@@ -2858,6 +2876,10 @@
                         "core_write"
                     ],
                     "cost": 5
+                },
+                "x-zooza-sdk": {
+                    "resource": "sessions",
+                    "method": "createMany"
                 }
             },
             "put": {
@@ -3084,6 +3106,10 @@
                         "core_write"
                     ],
                     "cost": 5
+                },
+                "x-zooza-sdk": {
+                    "resource": "sessions",
+                    "method": "updateMany"
                 }
             }
         },
@@ -3164,6 +3190,10 @@
                         "core_read"
                     ],
                     "cost": 1
+                },
+                "x-zooza-sdk": {
+                    "resource": "sessions",
+                    "method": "get"
                 }
             },
             "put": {
@@ -3392,6 +3422,10 @@
                         "core_write"
                     ],
                     "cost": 5
+                },
+                "x-zooza-sdk": {
+                    "resource": "sessions",
+                    "method": "update"
                 }
             }
         },
@@ -3583,6 +3617,10 @@
                         "core_write"
                     ],
                     "cost": 5
+                },
+                "x-zooza-sdk": {
+                    "resource": "extraFields",
+                    "method": "set"
                 }
             }
         },
@@ -3785,6 +3823,10 @@
                         "core_write"
                     ],
                     "cost": 5
+                },
+                "x-zooza-sdk": {
+                    "resource": "extraFields",
+                    "method": "update"
                 }
             }
         },
@@ -4011,6 +4053,11 @@
                         "core_read"
                     ],
                     "cost": 2
+                },
+                "x-zooza-sdk": {
+                    "resource": "attendance",
+                    "method": "list",
+                    "list": "paged"
                 }
             }
         },
@@ -4094,6 +4141,11 @@
                         "core_read"
                     ],
                     "cost": 2
+                },
+                "x-zooza-sdk": {
+                    "resource": "attendance",
+                    "method": "getRegister",
+                    "list": "plain"
                 }
             }
         },
@@ -4240,6 +4292,10 @@
                         "core_read"
                     ],
                     "cost": 2
+                },
+                "x-zooza-sdk": {
+                    "resource": "calendar",
+                    "method": "get"
                 }
             }
         },
@@ -6396,6 +6452,11 @@
                         "core_read"
                     ],
                     "cost": 2
+                },
+                "x-zooza-sdk": {
+                    "resource": "registrations",
+                    "method": "list",
+                    "list": "registrations"
                 }
             }
         },
@@ -7306,6 +7367,10 @@
                         "core_read"
                     ],
                     "cost": 1
+                },
+                "x-zooza-sdk": {
+                    "resource": "registrations",
+                    "method": "get"
                 }
             },
             "put": {
@@ -9165,6 +9230,10 @@
                         "core_write"
                     ],
                     "cost": 5
+                },
+                "x-zooza-sdk": {
+                    "resource": "registrations",
+                    "method": "update"
                 }
             }
         },
@@ -9237,6 +9306,11 @@
                         "core_read"
                     ],
                     "cost": 2
+                },
+                "x-zooza-sdk": {
+                    "resource": "programmes",
+                    "method": "list",
+                    "list": "plain"
                 }
             },
             "post": {
@@ -9404,6 +9478,10 @@
                         "core_write"
                     ],
                     "cost": 5
+                },
+                "x-zooza-sdk": {
+                    "resource": "programmes",
+                    "method": "create"
                 }
             }
         },
@@ -9484,6 +9562,10 @@
                         "core_read"
                     ],
                     "cost": 1
+                },
+                "x-zooza-sdk": {
+                    "resource": "programmes",
+                    "method": "get"
                 }
             },
             "put": {
@@ -10316,6 +10398,10 @@
                         "core_write"
                     ],
                     "cost": 5
+                },
+                "x-zooza-sdk": {
+                    "resource": "programmes",
+                    "method": "update"
                 }
             }
         },
@@ -10867,6 +10953,11 @@
                         "core_read"
                     ],
                     "cost": 2
+                },
+                "x-zooza-sdk": {
+                    "resource": "classes",
+                    "method": "list",
+                    "list": "paged"
                 }
             },
             "post": {
@@ -11096,6 +11187,10 @@
                         "core_write"
                     ],
                     "cost": 5
+                },
+                "x-zooza-sdk": {
+                    "resource": "classes",
+                    "method": "create"
                 }
             }
         },
@@ -11711,6 +11806,10 @@
                         "core_read"
                     ],
                     "cost": 1
+                },
+                "x-zooza-sdk": {
+                    "resource": "classes",
+                    "method": "get"
                 }
             },
             "put": {
@@ -12009,6 +12108,10 @@
                         "core_write"
                     ],
                     "cost": 5
+                },
+                "x-zooza-sdk": {
+                    "resource": "classes",
+                    "method": "update"
                 }
             }
         },
@@ -12164,6 +12267,11 @@
                         "core_read"
                     ],
                     "cost": 2
+                },
+                "x-zooza-sdk": {
+                    "resource": "billingPeriods",
+                    "method": "list",
+                    "list": "paged"
                 }
             }
         },
@@ -12388,6 +12496,11 @@
                         "core_read"
                     ],
                     "cost": 2
+                },
+                "x-zooza-sdk": {
+                    "resource": "payments",
+                    "method": "list",
+                    "list": "paged"
                 }
             },
             "post": {
@@ -12572,6 +12685,10 @@
                         "core_write"
                     ],
                     "cost": 5
+                },
+                "x-zooza-sdk": {
+                    "resource": "payments",
+                    "method": "recordMany"
                 }
             }
         },
@@ -12652,6 +12769,10 @@
                         "core_read"
                     ],
                     "cost": 1
+                },
+                "x-zooza-sdk": {
+                    "resource": "payments",
+                    "method": "get"
                 }
             }
         },
@@ -12755,6 +12876,11 @@
                         "core_read"
                     ],
                     "cost": 2
+                },
+                "x-zooza-sdk": {
+                    "resource": "payments",
+                    "method": "listRefunds",
+                    "list": "paged"
                 }
             }
         },
@@ -12934,6 +13060,11 @@
                         "core_read"
                     ],
                     "cost": 2
+                },
+                "x-zooza-sdk": {
+                    "resource": "bankTransactions",
+                    "method": "list",
+                    "list": "paged"
                 }
             }
         },
@@ -13014,6 +13145,10 @@
                         "core_read"
                     ],
                     "cost": 1
+                },
+                "x-zooza-sdk": {
+                    "resource": "bankTransactions",
+                    "method": "get"
                 }
             }
         },
@@ -13155,6 +13290,11 @@
                         "core_read"
                     ],
                     "cost": 2
+                },
+                "x-zooza-sdk": {
+                    "resource": "refunds",
+                    "method": "list",
+                    "list": "paged"
                 }
             }
         },
@@ -13299,6 +13439,11 @@
                         "core_read"
                     ],
                     "cost": 2
+                },
+                "x-zooza-sdk": {
+                    "resource": "refundRequests",
+                    "method": "list",
+                    "list": "paged"
                 }
             }
         },
@@ -13379,6 +13524,10 @@
                         "core_read"
                     ],
                     "cost": 1
+                },
+                "x-zooza-sdk": {
+                    "resource": "refundRequests",
+                    "method": "get"
                 }
             }
         },
@@ -13541,6 +13690,11 @@
                         "core_read"
                     ],
                     "cost": 2
+                },
+                "x-zooza-sdk": {
+                    "resource": "scheduledPayments",
+                    "method": "list",
+                    "list": "paged"
                 }
             }
         },
@@ -13658,6 +13812,10 @@
                         "core_write"
                     ],
                     "cost": 5
+                },
+                "x-zooza-sdk": {
+                    "resource": "invoices",
+                    "method": "create"
                 }
             },
             "get": {
@@ -13805,6 +13963,11 @@
                         "core_read"
                     ],
                     "cost": 2
+                },
+                "x-zooza-sdk": {
+                    "resource": "invoices",
+                    "method": "list",
+                    "list": "paged"
                 }
             }
         },
@@ -13885,6 +14048,10 @@
                         "core_read"
                     ],
                     "cost": 1
+                },
+                "x-zooza-sdk": {
+                    "resource": "invoices",
+                    "method": "get"
                 }
             }
         },
@@ -13982,6 +14149,10 @@
                         "core_read"
                     ],
                     "cost": 10
+                },
+                "x-zooza-sdk": {
+                    "resource": "invoices",
+                    "method": "getDownloadLink"
                 }
             }
         },
@@ -14087,6 +14258,10 @@
                         "core_read"
                     ],
                     "cost": 10
+                },
+                "x-zooza-sdk": {
+                    "resource": "invoices",
+                    "method": "getDownloadLinkForMany"
                 }
             }
         },
@@ -14313,6 +14488,11 @@
                         "core_read"
                     ],
                     "cost": 2
+                },
+                "x-zooza-sdk": {
+                    "resource": "venues",
+                    "method": "list",
+                    "list": "paged"
                 }
             }
         },
@@ -14505,6 +14685,11 @@
                         "core_read"
                     ],
                     "cost": 2
+                },
+                "x-zooza-sdk": {
+                    "resource": "users",
+                    "method": "list",
+                    "list": "paged"
                 }
             }
         },
@@ -14632,6 +14817,11 @@
                         "core_read"
                     ],
                     "cost": 2
+                },
+                "x-zooza-sdk": {
+                    "resource": "messageJobs",
+                    "method": "list",
+                    "list": "paged"
                 }
             },
             "post": {
@@ -15132,6 +15322,10 @@
                         "core_write"
                     ],
                     "cost": 5
+                },
+                "x-zooza-sdk": {
+                    "resource": "messageJobs",
+                    "method": "send"
                 }
             }
         },
@@ -15212,6 +15406,10 @@
                         "core_read"
                     ],
                     "cost": 1
+                },
+                "x-zooza-sdk": {
+                    "resource": "messageJobs",
+                    "method": "get"
                 }
             }
         },
@@ -15340,6 +15538,11 @@
                         "core_read"
                     ],
                     "cost": 2
+                },
+                "x-zooza-sdk": {
+                    "resource": "messageJobs",
+                    "method": "listRecipients",
+                    "list": "paged"
                 }
             }
         },
@@ -15430,6 +15633,10 @@
                         "core_write"
                     ],
                     "cost": 5
+                },
+                "x-zooza-sdk": {
+                    "resource": "messageJobs",
+                    "method": "approve"
                 }
             }
         },
@@ -15520,6 +15727,10 @@
                         "core_write"
                     ],
                     "cost": 5
+                },
+                "x-zooza-sdk": {
+                    "resource": "messageJobs",
+                    "method": "cancel"
                 }
             }
         },

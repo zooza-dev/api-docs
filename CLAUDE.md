@@ -42,7 +42,9 @@ Build pipeline (via `npm run build`):
   and regenerate. `npm run api:check` (and a PR workflow) fails if the file differs from a fresh generation.
 - Inputs, merged in this order: `openapi/subset.json` (api-v1's subset, pinned in `subset.lock.json`; update only
   with `npm run api:update-subset -- <commit>`), `gateway.json` (gateway operations), `patch.json` (our prose,
-  RFC 7386), `access.json` (exposure, groups, cost, tiers — owner-approved via `.github/CODEOWNERS`).
+  RFC 7386; may not change types, enums, `required` or other facts), `access.json` (exposure, groups, cost, tiers — owner-approved via `.github/CODEOWNERS`).
+- `openapi/sdk.json` names every callable operation for our SDKs (`x-zooza-sdk`, spec DOC-20261231-001). A new operation
+  needs an entry, and a released name never changes. `npm run api:test` tests these checks.
 - Step 5, examples (spec DOC-20261122-001): `openapi/examples/` is the demo apps' recorded calls, vendored at a
   pinned commit (`npm run api:update-examples -- <commit>`, lock `examples.lock.json`; never edit by hand).
   `openapi/examples.json` picks which go into the reference; the generator checks each against its schema.
@@ -82,7 +84,7 @@ GitHub Actions.
 - `docs/` — Markdown source files
 - `src/` — React components, CSS, theme overrides
 - `static/` — Static assets (images, generated `/v3` API document, llms.txt, agent-setup.md, robots.txt)
-- `openapi/` — Inputs of the generated `/v3` document (subset + lock, gateway, patch, access, examples + lock)
+- `openapi/` — Inputs of the generated `/v3` document (subset + lock, gateway, patch, access, SDK names, examples + lock)
 - `scripts/` — Build and API scripts (`build-llms-full.js`, `generate-api-doc.js`, `update-subset.js`, `update-examples.js`, `tag-api-doc.js`, `check-api-wording.js`, `check-terminology.js`, `check-tool-catalogue.js`)
 - `api/llm/tools.yaml` — agent tool catalogue
 - `dist/` — Built output (gitignored)

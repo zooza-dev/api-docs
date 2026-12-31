@@ -11,6 +11,9 @@
  *   4. access.json   which operations /v3 exposes, to which access group, at what cost; tiers; token limits
  *   5. examples.json which recorded calls from examples/ (vendored, pinned in examples.lock.json) go into the
  *                    reference; each is checked against its operation's schema
+ *   6. sdk.json      the name of every callable operation in our SDKs, and its list style (spec DOC-20261231-001)
+ *
+ * info.x-zooza-revision is a hash of the result, so an SDK can say which document it was built from.
  *
  * Same inputs, same bytes. Nothing is fetched. If any check fails, nothing is written.
  *
@@ -26,6 +29,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const { scanJson } = require('./lib/api-wording');
+const { addSdkNames, patchedFacts, revision, REVISION_KEY } = require('./lib/sdk');
 const { readBundle, bundleHash, exampleKey } = require('./lib/examples');
 
 const ROOT = path.resolve(__dirname, '..');
@@ -277,6 +281,7 @@ function generate() {
   const gateway = readJson(IN('gateway.json'));
   const patch = readJson(IN('patch.json'));
   const access = readJson(IN('access.json'));
+  const sdk = readJson(IN('sdk.json'));
 
   validateAccess(access, errors);
   forbidAccessKeys('gateway.json', gateway, '', errors);
@@ -284,7 +289,13 @@ function generate() {
   if (errors.length) throw new GenerateError(errors.join('\n'));
 
   // 1–3: subset, then the gateway's operations, then our prose.
-  let doc = mergePatch(mergePatch(subset, gateway), patch);
+  const facts = mergePatch(subset, gateway);
+  let doc = mergePatch(facts, patch);
+  // Our patch is prose only: types, enums, required fields and api-v1's marks stay as they came
+  // (handoff api-docs-to-api-v1-20261231-001).
+  for (const pointer of patchedFacts(facts, doc)) {
+    errors.push(`openapi/patch.json changes ${pointer}: the patch holds prose only, facts come from the subset`);
+  }
 
   const gatewayOps = new Set();
   for (const { path: p, method } of operations(gateway)) gatewayOps.add(`${method} ${p}`);
@@ -335,6 +346,9 @@ function generate() {
       errors.push(`access.json names ${id}, which isn't in the subset (api-v1 ${lock.commit.slice(0, 10)}). A typo, or the operation was renamed.`);
     }
   }
+
+  // 6: SDK names, on what is left after access.
+  addSdkNames(doc, sdk, errors);
 
   // Tags: every operation's tag must be declared; tags left without operations are dropped.
   const used = new Set();
@@ -394,6 +408,7 @@ function generate() {
   errors.push(...wording.map((w) => `wording: ${w}`));
 
   if (errors.length) throw new GenerateError(errors.join('\n'));
+  doc.info = { ...doc.info, [REVISION_KEY]: revision(doc) };
   return { text: JSON.stringify(doc, null, 4) + '\n', log, lock, count: [...operations(doc)].length };
 }
 
