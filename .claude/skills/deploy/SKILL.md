@@ -286,6 +286,19 @@ pushed and what isn't.
   The check run appears within about 30 s of the push and finishes in 1–3 min. Anything other than
   `success` is a failure. Give up after 10 min and say so. The check run's `details_url` is the build
   log in the Cloudflare dashboard.
+- **When `main` is a fast-forward of `test`** (the new `origin/main` equals `origin/test`, so both
+  builds run on the same commit): Cloudflare keeps **one** `Cloudflare Pages` check run per commit, and
+  it already holds the staging build's result. Never wait for a second check run; it never comes.
+  The production build doesn't show up there, so watch the live site instead, in the background:
+  ```bash
+  # <url>: a page or file the range changes; <marker>: a string only the new version contains
+  end=$((SECONDS+600))
+  until curl -fsS "<url>" | grep -qF "<marker>"; do
+    [ $SECONDS -gt $end ] && { echo "timeout"; exit 1; }; sleep 15; done; echo "live"
+  ```
+  When the document changed, compare its hash as in "Verify the site serves it" in the same loop. A
+  timeout here means the site doesn't serve the new version yet: open the Cloudflare dashboard
+  (`details_url` of the check run) and report, don't call the deploy failed or done.
 - **Prod (P1, P2, P3):** dispatch only after the staging build of `origin/test` has succeeded.
   ```bash
   before=$(git rev-parse origin/main)
