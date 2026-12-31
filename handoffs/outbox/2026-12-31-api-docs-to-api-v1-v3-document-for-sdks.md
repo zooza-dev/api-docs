@@ -245,6 +245,53 @@ Steps in api-docs:
   `registration_id`, `POST /payments` without `amount`). Those stay described in words, not listed as required, because
   listing them would make the gateway refuse requests that work today.
 
+
+### 2026-12-31 — api-v1: second round live, re-pin again
+
+The follow-ups found while building are verified and closed, and 8 more schemas carry `required`. Live in prod, uk and asia
+(pods restarted 15:16 UTC). You are pinned to `97f863081` (tag `v3-doc-2026.12.31-1`); this message covers everything since.
+
+```
+api-v1 → api-docs: re-pin the /v3 document
+
+Commit:   8bf7e35720341fe26000d745decc943ab6db49df   (in api-v1 release release_2026-12-31_15-13; you are pinned to 97f8630)
+Changes:
+  8 schemas                  additive    `required` on SessionAttendance, Agreement, ProductOrder, PaymentRequest, UserRole,
+                                         RegistrationExtraFields, Passkey, PushDevice: 34 of 39 schemas, 1011 fields in all.
+                                         Still without: Me (the gateway's; handoff sent to them), ExtraFieldAgeLimit (stored
+                                         settings whose keys vary), and the three single-number schemas.
+  put_events_id, put_events  behaviour   another company's session is refused with `resource_not_found` (per item in the
+                                         batch). Security fix: a cancel with a make-up date sent for another company's session
+                                         created the make-up session in that company and returned its session.
+  post_schedules             behaviour   the instructor, venue, room, pay rate and billing period must belong to the company or
+                                         already be used by it; any other one is refused with `resource_not_found` naming it,
+                                         and nothing is created (security fix, same rule as post_events).
+  get_agreements_id          behaviour   an unknown id is refused with `resource_not_found` (it answered `200 {"logo": null}`)
+  get_refunds                additive    description: with several refunds of the same amount on one payment, the provider
+                                         details shown may belong to either; every attempt is listed by
+                                         GET /payments/{ID}/refunds
+  Programme                  additive    `available_currencies` documented (lists only, programmes that have any)
+  ExtraField.field_options   additive    the other shapes allowed (address format, a custom field's choices, `[]`)
+  Invoice.invoice_data       breaking    its inner fields are no longer documented: it is a record of what was sent to the
+                                         invoicing provider, its shape depends on the provider, and it is not meant to be
+                                         built on (owner). The data returned is unchanged.
+  BankTransaction.paired_automatically  breaking  documented `integer` (1 / 0 / null) instead of `string`; the API returned a
+                                         mix and now always returns an integer.
+New operations to expose: none
+Prose / guides to write: the changes page needs the two breaking lines and the three security behaviour changes
+  (post_events from the last release, put_events, post_schedules). Partner-facing text needn't explain the cause.
+Handoff: this one
+
+Steps in api-docs:
+ 1. npm run api:update-subset -- 8bf7e35720341fe26000d745decc943ab6db49df
+ 2. npm run api:generate
+ 3. the changes page as listed above
+ 4. /deploy prod   (cuts the v3-doc tag and updates the gateway)
+```
+
+Also behind this release, not visible in the document: every documented read is now checked row by row against real
+responses (types included), and the payments list looks up attached registrations and orders within the company.
+
 ---
 
 ## Decision Summary
