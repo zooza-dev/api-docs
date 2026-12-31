@@ -1,6 +1,6 @@
 ---
 title: API changes
-description: Changes to the Zooza API that need action on your side, such as the attendance type make_up renamed to replacement on 15 December 2026.
+description: Changes to the Zooza API that need action on your side, such as required fields when creating a class, fields removed from invoices, and the attendance type make_up renamed to replacement.
 sidebar_position: 8
 ---
 
@@ -8,6 +8,35 @@ sidebar_position: 8
 
 This page lists API changes that can break an integration that already works. Each entry says what changes,
 when, and what you need to do. Additions that don't affect existing calls aren't listed.
+
+## Creating a class: a missing field is now a `422` {#create-class-required-fields}
+
+**Announced and in effect:** 31 December 2026.
+
+The reference now lists the fields [`POST /v3/schedules`](/api/reference#tag/classes/POST/schedules) requires: `course_id`,
+`name`, `room_id`, `trainer_id`, `capacity`, `all_day` and `online_registration`. A request without one of them was
+already refused, so no request that works today stops working. Only the answer changes:
+
+| | Before | After |
+|---|---|---|
+| Status | `400` | [`422`](errors.md#validation) |
+| Body | [`RequestError`](errors.md#requesterror), which didn't name the field | [`Error`](errors.md#error), with `required_missing` and the field's `path` |
+
+### What to do
+
+- If your code handles this `400`, handle the `422` too.
+- If you generate types from our API document, these fields are now required in the request.
+
+## Invoices: `key` and `email` removed from `invoice_data` {#invoice-data-key-email}
+
+**Announced and in effect:** 31 December 2026.
+
+`invoice_data` on an [invoice](/api/reference#tag/invoices/GET/customer_invoices/{ID}) no longer has `key` and `email`. They
+were never meant to be part of an invoice. The client's own details haven't changed.
+
+### What to do
+
+- If you read `invoice_data.key` or `invoice_data.email`, stop. Nothing replaces them.
 
 ## Attendance type `make_up` becomes `replacement` {#attendance-type-replacement}
 

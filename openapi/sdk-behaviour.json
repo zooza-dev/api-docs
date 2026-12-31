@@ -1,0 +1,1849 @@
+{
+  "version": 1,
+  "about": "What every Zooza SDK must do, whatever its language. Each case lists the exact requests the SDK may send, in order, and the answers it gets. Sending more, fewer or other requests fails the case. `token` is the bearer token a request must carry. `waits` are the seconds it sleeps between tries. `after_seconds` moves the clock before a call. Default settings: at most 3 repeats, at most 60 seconds of waiting per repeat. Query parameters are listed in alphabetical order, but the SDK may send them in any order.",
+  "cases": [
+    {
+      "name": "requests a token on first use and reuses it",
+      "exchanges": [
+        {
+          "request": "POST /token",
+          "reply": {
+            "status": 200,
+            "body": {
+              "access_token": "t1",
+              "token_type": "Bearer",
+              "expires_in": 3600
+            }
+          }
+        },
+        {
+          "request": "GET /schedules",
+          "token": "t1",
+          "reply": {
+            "status": 200,
+            "body": {
+              "total": 1,
+              "page": 0,
+              "page_size": 1000,
+              "data": [
+                {
+                  "id": 1
+                }
+              ]
+            }
+          }
+        },
+        {
+          "request": "GET /schedules",
+          "token": "t1",
+          "reply": {
+            "status": 200,
+            "body": {
+              "total": 1,
+              "page": 0,
+              "page_size": 1000,
+              "data": [
+                {
+                  "id": 1
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "calls": [
+        {
+          "operation": "classes.list",
+          "expect": {
+            "result": {
+              "total": 1,
+              "page": 0,
+              "page_size": 1000,
+              "data": [
+                {
+                  "id": 1
+                }
+              ]
+            }
+          }
+        },
+        {
+          "operation": "classes.list",
+          "expect": {
+            "result": {
+              "total": 1,
+              "page": 0,
+              "page_size": 1000,
+              "data": [
+                {
+                  "id": 1
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "renews the token shortly before it expires",
+      "exchanges": [
+        {
+          "request": "POST /token",
+          "reply": {
+            "status": 200,
+            "body": {
+              "access_token": "t1",
+              "token_type": "Bearer",
+              "expires_in": 3600
+            }
+          }
+        },
+        {
+          "request": "GET /schedules",
+          "token": "t1",
+          "reply": {
+            "status": 200,
+            "body": {
+              "total": 1,
+              "page": 0,
+              "page_size": 1000,
+              "data": [
+                {
+                  "id": 1
+                }
+              ]
+            }
+          }
+        },
+        {
+          "request": "POST /token",
+          "reply": {
+            "status": 200,
+            "body": {
+              "access_token": "t2",
+              "token_type": "Bearer",
+              "expires_in": 3600
+            }
+          }
+        },
+        {
+          "request": "GET /schedules",
+          "token": "t2",
+          "reply": {
+            "status": 200,
+            "body": {
+              "total": 1,
+              "page": 0,
+              "page_size": 1000,
+              "data": [
+                {
+                  "id": 1
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "calls": [
+        {
+          "operation": "classes.list",
+          "expect": {
+            "result": {
+              "total": 1,
+              "page": 0,
+              "page_size": 1000,
+              "data": [
+                {
+                  "id": 1
+                }
+              ]
+            }
+          }
+        },
+        {
+          "operation": "classes.list",
+          "after_seconds": 3545,
+          "expect": {
+            "result": {
+              "total": 1,
+              "page": 0,
+              "page_size": 1000,
+              "data": [
+                {
+                  "id": 1
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "parallel calls share one token request",
+      "parallel": true,
+      "exchanges": [
+        {
+          "request": "POST /token",
+          "reply": {
+            "status": 200,
+            "body": {
+              "access_token": "t1",
+              "token_type": "Bearer",
+              "expires_in": 3600
+            }
+          }
+        },
+        {
+          "request": "GET /schedules",
+          "token": "t1",
+          "reply": {
+            "status": 200,
+            "body": {
+              "total": 1,
+              "page": 0,
+              "page_size": 1000,
+              "data": [
+                {
+                  "id": 1
+                }
+              ]
+            }
+          }
+        },
+        {
+          "request": "GET /schedules",
+          "token": "t1",
+          "reply": {
+            "status": 200,
+            "body": {
+              "total": 1,
+              "page": 0,
+              "page_size": 1000,
+              "data": [
+                {
+                  "id": 1
+                }
+              ]
+            }
+          }
+        },
+        {
+          "request": "GET /schedules",
+          "token": "t1",
+          "reply": {
+            "status": 200,
+            "body": {
+              "total": 1,
+              "page": 0,
+              "page_size": 1000,
+              "data": [
+                {
+                  "id": 1
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "calls": [
+        {
+          "operation": "classes.list",
+          "expect": {
+            "result": {
+              "total": 1,
+              "page": 0,
+              "page_size": 1000,
+              "data": [
+                {
+                  "id": 1
+                }
+              ]
+            }
+          }
+        },
+        {
+          "operation": "classes.list",
+          "expect": {
+            "result": {
+              "total": 1,
+              "page": 0,
+              "page_size": 1000,
+              "data": [
+                {
+                  "id": 1
+                }
+              ]
+            }
+          }
+        },
+        {
+          "operation": "classes.list",
+          "expect": {
+            "result": {
+              "total": 1,
+              "page": 0,
+              "page_size": 1000,
+              "data": [
+                {
+                  "id": 1
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "never retries a refused login: ten wrong secrets lock the key",
+      "exchanges": [
+        {
+          "request": "POST /token",
+          "reply": {
+            "status": 401,
+            "headers": {},
+            "body": {
+              "error": "invalid_client"
+            }
+          }
+        }
+      ],
+      "calls": [
+        {
+          "operation": "classes.list",
+          "expect": {
+            "error": {
+              "status": 401,
+              "code": "invalid_client",
+              "may_have_been_applied": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "waits out a limit on token requests",
+      "waits": [
+        7
+      ],
+      "exchanges": [
+        {
+          "request": "POST /token",
+          "reply": {
+            "status": 429,
+            "headers": {
+              "Retry-After": "7"
+            },
+            "body": {
+              "error": "too_many_requests"
+            }
+          }
+        },
+        {
+          "request": "POST /token",
+          "reply": {
+            "status": 200,
+            "body": {
+              "access_token": "t1",
+              "token_type": "Bearer",
+              "expires_in": 3600
+            }
+          }
+        },
+        {
+          "request": "GET /schedules",
+          "token": "t1",
+          "reply": {
+            "status": 200,
+            "body": {
+              "total": 1,
+              "page": 0,
+              "page_size": 1000,
+              "data": [
+                {
+                  "id": 1
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "calls": [
+        {
+          "operation": "classes.list",
+          "expect": {
+            "result": {
+              "total": 1,
+              "page": 0,
+              "page_size": 1000,
+              "data": [
+                {
+                  "id": 1
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "a write whose token request fails was never sent",
+      "exchanges": [
+        {
+          "request": "POST /token",
+          "reply": {
+            "status": 401,
+            "headers": {},
+            "body": {
+              "error": "invalid_client"
+            }
+          }
+        }
+      ],
+      "calls": [
+        {
+          "operation": "payments.recordMany",
+          "body": [
+            {
+              "registration_id": 1,
+              "amount": 10
+            }
+          ],
+          "expect": {
+            "error": {
+              "status": 401,
+              "may_have_been_applied": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "401 on a read: renews the token and repeats once",
+      "exchanges": [
+        {
+          "request": "POST /token",
+          "reply": {
+            "status": 200,
+            "body": {
+              "access_token": "t1",
+              "token_type": "Bearer",
+              "expires_in": 3600
+            }
+          }
+        },
+        {
+          "request": "GET /schedules",
+          "token": "t1",
+          "reply": {
+            "status": 401,
+            "headers": {},
+            "body": {
+              "error": "e",
+              "message": "m",
+              "request_id": "r"
+            }
+          }
+        },
+        {
+          "request": "POST /token",
+          "reply": {
+            "status": 200,
+            "body": {
+              "access_token": "t2",
+              "token_type": "Bearer",
+              "expires_in": 3600
+            }
+          }
+        },
+        {
+          "request": "GET /schedules",
+          "token": "t2",
+          "reply": {
+            "status": 200,
+            "body": {
+              "total": 1,
+              "page": 0,
+              "page_size": 1000,
+              "data": [
+                {
+                  "id": 1
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "calls": [
+        {
+          "operation": "classes.list",
+          "expect": {
+            "result": {
+              "total": 1,
+              "page": 0,
+              "page_size": 1000,
+              "data": [
+                {
+                  "id": 1
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "401 on a write: renews the token and repeats once",
+      "exchanges": [
+        {
+          "request": "POST /token",
+          "reply": {
+            "status": 200,
+            "body": {
+              "access_token": "t1",
+              "token_type": "Bearer",
+              "expires_in": 3600
+            }
+          }
+        },
+        {
+          "request": "POST /payments",
+          "token": "t1",
+          "reply": {
+            "status": 401,
+            "headers": {},
+            "body": {
+              "error": "e",
+              "message": "m",
+              "request_id": "r"
+            }
+          }
+        },
+        {
+          "request": "POST /token",
+          "reply": {
+            "status": 200,
+            "body": {
+              "access_token": "t2",
+              "token_type": "Bearer",
+              "expires_in": 3600
+            }
+          }
+        },
+        {
+          "request": "POST /payments",
+          "token": "t2",
+          "reply": {
+            "status": 200,
+            "body": []
+          }
+        }
+      ],
+      "calls": [
+        {
+          "operation": "payments.recordMany",
+          "body": [
+            {
+              "registration_id": 1,
+              "amount": 10
+            }
+          ],
+          "expect": {
+            "result": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "a second 401 is an error",
+      "exchanges": [
+        {
+          "request": "POST /token",
+          "reply": {
+            "status": 200,
+            "body": {
+              "access_token": "t1",
+              "token_type": "Bearer",
+              "expires_in": 3600
+            }
+          }
+        },
+        {
+          "request": "GET /schedules",
+          "token": "t1",
+          "reply": {
+            "status": 401,
+            "headers": {},
+            "body": {
+              "error": "e",
+              "message": "m",
+              "request_id": "r"
+            }
+          }
+        },
+        {
+          "request": "POST /token",
+          "reply": {
+            "status": 200,
+            "body": {
+              "access_token": "t2",
+              "token_type": "Bearer",
+              "expires_in": 3600
+            }
+          }
+        },
+        {
+          "request": "GET /schedules",
+          "token": "t2",
+          "reply": {
+            "status": 401,
+            "headers": {},
+            "body": {
+              "error": "unauthorized",
+              "message": "No.",
+              "request_id": "r1"
+            }
+          }
+        }
+      ],
+      "calls": [
+        {
+          "operation": "classes.list",
+          "expect": {
+            "error": {
+              "status": 401,
+              "code": "unauthorized",
+              "request_id": "r1",
+              "may_have_been_applied": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "429 on a read: waits Retry-After and repeats",
+      "waits": [
+        12
+      ],
+      "exchanges": [
+        {
+          "request": "POST /token",
+          "reply": {
+            "status": 200,
+            "body": {
+              "access_token": "t1",
+              "token_type": "Bearer",
+              "expires_in": 3600
+            }
+          }
+        },
+        {
+          "request": "GET /schedules",
+          "token": "t1",
+          "reply": {
+            "status": 429,
+            "headers": {
+              "Retry-After": "12"
+            },
+            "body": {
+              "error": "e",
+              "message": "m",
+              "request_id": "r"
+            }
+          }
+        },
+        {
+          "request": "GET /schedules",
+          "token": "t1",
+          "reply": {
+            "status": 200,
+            "body": {
+              "total": 1,
+              "page": 0,
+              "page_size": 1000,
+              "data": [
+                {
+                  "id": 1
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "calls": [
+        {
+          "operation": "classes.list",
+          "expect": {
+            "result": {
+              "total": 1,
+              "page": 0,
+              "page_size": 1000,
+              "data": [
+                {
+                  "id": 1
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "429 on a write: waits Retry-After and repeats, because it never ran",
+      "waits": [
+        3
+      ],
+      "exchanges": [
+        {
+          "request": "POST /token",
+          "reply": {
+            "status": 200,
+            "body": {
+              "access_token": "t1",
+              "token_type": "Bearer",
+              "expires_in": 3600
+            }
+          }
+        },
+        {
+          "request": "POST /payments",
+          "token": "t1",
+          "reply": {
+            "status": 429,
+            "headers": {
+              "Retry-After": "3"
+            },
+            "body": {
+              "error": "e",
+              "message": "m",
+              "request_id": "r"
+            }
+          }
+        },
+        {
+          "request": "POST /payments",
+          "token": "t1",
+          "reply": {
+            "status": 200,
+            "body": []
+          }
+        }
+      ],
+      "calls": [
+        {
+          "operation": "payments.recordMany",
+          "body": [
+            {
+              "registration_id": 1,
+              "amount": 10
+            }
+          ],
+          "expect": {
+            "result": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "429 with a wait over the limit fails at once",
+      "exchanges": [
+        {
+          "request": "POST /token",
+          "reply": {
+            "status": 200,
+            "body": {
+              "access_token": "t1",
+              "token_type": "Bearer",
+              "expires_in": 3600
+            }
+          }
+        },
+        {
+          "request": "GET /schedules",
+          "token": "t1",
+          "reply": {
+            "status": 429,
+            "headers": {
+              "Retry-After": "40000"
+            },
+            "body": {
+              "error": "rate_limited",
+              "message": "m",
+              "request_id": "r2"
+            }
+          }
+        }
+      ],
+      "calls": [
+        {
+          "operation": "classes.list",
+          "expect": {
+            "error": {
+              "status": 429,
+              "code": "rate_limited",
+              "request_id": "r2",
+              "may_have_been_applied": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "500 on a read: repeats with growing waits",
+      "waits": [
+        1,
+        2
+      ],
+      "exchanges": [
+        {
+          "request": "POST /token",
+          "reply": {
+            "status": 200,
+            "body": {
+              "access_token": "t1",
+              "token_type": "Bearer",
+              "expires_in": 3600
+            }
+          }
+        },
+        {
+          "request": "GET /schedules",
+          "token": "t1",
+          "reply": {
+            "status": 500,
+            "headers": {},
+            "body": {
+              "error": "e",
+              "message": "m",
+              "request_id": "r"
+            }
+          }
+        },
+        {
+          "request": "GET /schedules",
+          "token": "t1",
+          "reply": {
+            "status": 500,
+            "headers": {},
+            "body": {
+              "error": "e",
+              "message": "m",
+              "request_id": "r"
+            }
+          }
+        },
+        {
+          "request": "GET /schedules",
+          "token": "t1",
+          "reply": {
+            "status": 200,
+            "body": {
+              "total": 1,
+              "page": 0,
+              "page_size": 1000,
+              "data": [
+                {
+                  "id": 1
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "calls": [
+        {
+          "operation": "classes.list",
+          "expect": {
+            "result": {
+              "total": 1,
+              "page": 0,
+              "page_size": 1000,
+              "data": [
+                {
+                  "id": 1
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "503 on a read: repeats with growing waits",
+      "waits": [
+        1,
+        2
+      ],
+      "exchanges": [
+        {
+          "request": "POST /token",
+          "reply": {
+            "status": 200,
+            "body": {
+              "access_token": "t1",
+              "token_type": "Bearer",
+              "expires_in": 3600
+            }
+          }
+        },
+        {
+          "request": "GET /schedules",
+          "token": "t1",
+          "reply": {
+            "status": 503,
+            "headers": {},
+            "body": {
+              "error": "e",
+              "message": "m",
+              "request_id": "r"
+            }
+          }
+        },
+        {
+          "request": "GET /schedules",
+          "token": "t1",
+          "reply": {
+            "status": 503,
+            "headers": {},
+            "body": {
+              "error": "e",
+              "message": "m",
+              "request_id": "r"
+            }
+          }
+        },
+        {
+          "request": "GET /schedules",
+          "token": "t1",
+          "reply": {
+            "status": 200,
+            "body": {
+              "total": 1,
+              "page": 0,
+              "page_size": 1000,
+              "data": [
+                {
+                  "id": 1
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "calls": [
+        {
+          "operation": "classes.list",
+          "expect": {
+            "result": {
+              "total": 1,
+              "page": 0,
+              "page_size": 1000,
+              "data": [
+                {
+                  "id": 1
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "504 on a read: repeats with growing waits",
+      "waits": [
+        1,
+        2
+      ],
+      "exchanges": [
+        {
+          "request": "POST /token",
+          "reply": {
+            "status": 200,
+            "body": {
+              "access_token": "t1",
+              "token_type": "Bearer",
+              "expires_in": 3600
+            }
+          }
+        },
+        {
+          "request": "GET /schedules",
+          "token": "t1",
+          "reply": {
+            "status": 504,
+            "headers": {},
+            "body": {
+              "error": "e",
+              "message": "m",
+              "request_id": "r"
+            }
+          }
+        },
+        {
+          "request": "GET /schedules",
+          "token": "t1",
+          "reply": {
+            "status": 504,
+            "headers": {},
+            "body": {
+              "error": "e",
+              "message": "m",
+              "request_id": "r"
+            }
+          }
+        },
+        {
+          "request": "GET /schedules",
+          "token": "t1",
+          "reply": {
+            "status": 200,
+            "body": {
+              "total": 1,
+              "page": 0,
+              "page_size": 1000,
+              "data": [
+                {
+                  "id": 1
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "calls": [
+        {
+          "operation": "classes.list",
+          "expect": {
+            "result": {
+              "total": 1,
+              "page": 0,
+              "page_size": 1000,
+              "data": [
+                {
+                  "id": 1
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "a dropped connection on a read: repeats",
+      "waits": [
+        1
+      ],
+      "exchanges": [
+        {
+          "request": "POST /token",
+          "reply": {
+            "status": 200,
+            "body": {
+              "access_token": "t1",
+              "token_type": "Bearer",
+              "expires_in": 3600
+            }
+          }
+        },
+        {
+          "request": "GET /schedules",
+          "token": "t1",
+          "reply": {
+            "drop": true
+          }
+        },
+        {
+          "request": "GET /schedules",
+          "token": "t1",
+          "reply": {
+            "status": 200,
+            "body": {
+              "total": 1,
+              "page": 0,
+              "page_size": 1000,
+              "data": [
+                {
+                  "id": 1
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "calls": [
+        {
+          "operation": "classes.list",
+          "expect": {
+            "result": {
+              "total": 1,
+              "page": 0,
+              "page_size": 1000,
+              "data": [
+                {
+                  "id": 1
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "a read gives up after three repeats",
+      "waits": [
+        1,
+        2,
+        4
+      ],
+      "exchanges": [
+        {
+          "request": "POST /token",
+          "reply": {
+            "status": 200,
+            "body": {
+              "access_token": "t1",
+              "token_type": "Bearer",
+              "expires_in": 3600
+            }
+          }
+        },
+        {
+          "request": "GET /schedules",
+          "token": "t1",
+          "reply": {
+            "status": 503,
+            "headers": {},
+            "body": {
+              "error": "e",
+              "message": "m",
+              "request_id": "r"
+            }
+          }
+        },
+        {
+          "request": "GET /schedules",
+          "token": "t1",
+          "reply": {
+            "status": 503,
+            "headers": {},
+            "body": {
+              "error": "e",
+              "message": "m",
+              "request_id": "r"
+            }
+          }
+        },
+        {
+          "request": "GET /schedules",
+          "token": "t1",
+          "reply": {
+            "status": 503,
+            "headers": {},
+            "body": {
+              "error": "e",
+              "message": "m",
+              "request_id": "r"
+            }
+          }
+        },
+        {
+          "request": "GET /schedules",
+          "token": "t1",
+          "reply": {
+            "status": 503,
+            "headers": {},
+            "body": {
+              "error": "e",
+              "message": "m",
+              "request_id": "r"
+            }
+          }
+        }
+      ],
+      "calls": [
+        {
+          "operation": "classes.list",
+          "expect": {
+            "error": {
+              "status": 503,
+              "may_have_been_applied": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "500 on a write: sent once, may have been applied",
+      "exchanges": [
+        {
+          "request": "POST /token",
+          "reply": {
+            "status": 200,
+            "body": {
+              "access_token": "t1",
+              "token_type": "Bearer",
+              "expires_in": 3600
+            }
+          }
+        },
+        {
+          "request": "POST /payments",
+          "token": "t1",
+          "reply": {
+            "status": 500,
+            "headers": {},
+            "body": {
+              "error": "e",
+              "message": "m",
+              "request_id": "r"
+            }
+          }
+        }
+      ],
+      "calls": [
+        {
+          "operation": "payments.recordMany",
+          "body": [
+            {
+              "registration_id": 1,
+              "amount": 10
+            }
+          ],
+          "expect": {
+            "error": {
+              "status": 500,
+              "may_have_been_applied": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "503 on a write: sent once, may have been applied",
+      "exchanges": [
+        {
+          "request": "POST /token",
+          "reply": {
+            "status": 200,
+            "body": {
+              "access_token": "t1",
+              "token_type": "Bearer",
+              "expires_in": 3600
+            }
+          }
+        },
+        {
+          "request": "POST /payments",
+          "token": "t1",
+          "reply": {
+            "status": 503,
+            "headers": {},
+            "body": {
+              "error": "e",
+              "message": "m",
+              "request_id": "r"
+            }
+          }
+        }
+      ],
+      "calls": [
+        {
+          "operation": "payments.recordMany",
+          "body": [
+            {
+              "registration_id": 1,
+              "amount": 10
+            }
+          ],
+          "expect": {
+            "error": {
+              "status": 503,
+              "may_have_been_applied": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "504 on a write: sent once, may have been applied",
+      "exchanges": [
+        {
+          "request": "POST /token",
+          "reply": {
+            "status": 200,
+            "body": {
+              "access_token": "t1",
+              "token_type": "Bearer",
+              "expires_in": 3600
+            }
+          }
+        },
+        {
+          "request": "POST /payments",
+          "token": "t1",
+          "reply": {
+            "status": 504,
+            "headers": {},
+            "body": {
+              "error": "e",
+              "message": "m",
+              "request_id": "r"
+            }
+          }
+        }
+      ],
+      "calls": [
+        {
+          "operation": "payments.recordMany",
+          "body": [
+            {
+              "registration_id": 1,
+              "amount": 10
+            }
+          ],
+          "expect": {
+            "error": {
+              "status": 504,
+              "may_have_been_applied": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "a dropped connection on a write: sent once, may have been applied",
+      "exchanges": [
+        {
+          "request": "POST /token",
+          "reply": {
+            "status": 200,
+            "body": {
+              "access_token": "t1",
+              "token_type": "Bearer",
+              "expires_in": 3600
+            }
+          }
+        },
+        {
+          "request": "POST /payments",
+          "token": "t1",
+          "reply": {
+            "drop": true
+          }
+        }
+      ],
+      "calls": [
+        {
+          "operation": "payments.recordMany",
+          "body": [
+            {
+              "registration_id": 1,
+              "amount": 10
+            }
+          ],
+          "expect": {
+            "error": {
+              "status": null,
+              "may_have_been_applied": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "an unreadable answer to a write: may have been applied",
+      "exchanges": [
+        {
+          "request": "POST /token",
+          "reply": {
+            "status": 200,
+            "body": {
+              "access_token": "t1",
+              "token_type": "Bearer",
+              "expires_in": 3600
+            }
+          }
+        },
+        {
+          "request": "POST /payments",
+          "token": "t1",
+          "reply": {
+            "status": 200,
+            "text": "<html>"
+          }
+        }
+      ],
+      "calls": [
+        {
+          "operation": "payments.recordMany",
+          "body": [
+            {
+              "registration_id": 1,
+              "amount": 10
+            }
+          ],
+          "expect": {
+            "error": {
+              "status": 200,
+              "may_have_been_applied": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "400 request error: code from the body, request id from the header",
+      "exchanges": [
+        {
+          "request": "POST /token",
+          "reply": {
+            "status": 200,
+            "body": {
+              "access_token": "t1",
+              "token_type": "Bearer",
+              "expires_in": 3600
+            }
+          }
+        },
+        {
+          "request": "GET /registrations/5",
+          "token": "t1",
+          "reply": {
+            "status": 400,
+            "headers": {
+              "X-Request-Id": "h1"
+            },
+            "body": {
+              "errors": [
+                {
+                  "0065": "Resource not found - Registration"
+                }
+              ],
+              "request_valid": false
+            }
+          }
+        }
+      ],
+      "calls": [
+        {
+          "operation": "registrations.get",
+          "ids": [
+            5
+          ],
+          "expect": {
+            "error": {
+              "status": 400,
+              "code": "0065",
+              "request_id": "h1",
+              "may_have_been_applied": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "422: every validation problem is on the error",
+      "exchanges": [
+        {
+          "request": "POST /token",
+          "reply": {
+            "status": 200,
+            "body": {
+              "access_token": "t1",
+              "token_type": "Bearer",
+              "expires_in": 3600
+            }
+          }
+        },
+        {
+          "request": "PUT /schedules/5",
+          "token": "t1",
+          "reply": {
+            "status": 422,
+            "headers": {},
+            "body": {
+              "error": "validation_failed",
+              "message": "m",
+              "request_id": "r3",
+              "errors": [
+                {
+                  "location": "body",
+                  "path": "/capacity",
+                  "code": "type_invalid",
+                  "message": "Expected an integer."
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "calls": [
+        {
+          "operation": "classes.update",
+          "ids": [
+            5
+          ],
+          "body": {
+            "capacity": "x"
+          },
+          "expect": {
+            "error": {
+              "status": 422,
+              "code": "validation_failed",
+              "request_id": "r3",
+              "may_have_been_applied": false,
+              "problems": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "listAll reads every page",
+      "exchanges": [
+        {
+          "request": "POST /token",
+          "reply": {
+            "status": 200,
+            "body": {
+              "access_token": "t1",
+              "token_type": "Bearer",
+              "expires_in": 3600
+            }
+          }
+        },
+        {
+          "request": "GET /schedules?page=0&page_size=2",
+          "token": "t1",
+          "reply": {
+            "status": 200,
+            "body": {
+              "total": 3,
+              "page": 0,
+              "page_size": 2,
+              "data": [
+                {
+                  "id": 1
+                },
+                {
+                  "id": 2
+                }
+              ]
+            }
+          }
+        },
+        {
+          "request": "GET /schedules?page=1&page_size=2",
+          "token": "t1",
+          "reply": {
+            "status": 200,
+            "body": {
+              "total": 3,
+              "page": 1,
+              "page_size": 2,
+              "data": [
+                {
+                  "id": 3
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "calls": [
+        {
+          "operation": "classes.listAll",
+          "query": {
+            "page_size": 2
+          },
+          "expect": {
+            "result": [
+              {
+                "id": 1
+              },
+              {
+                "id": 2
+              },
+              {
+                "id": 3
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "listAll fails when fewer records arrive than total promises",
+      "exchanges": [
+        {
+          "request": "POST /token",
+          "reply": {
+            "status": 200,
+            "body": {
+              "access_token": "t1",
+              "token_type": "Bearer",
+              "expires_in": 3600
+            }
+          }
+        },
+        {
+          "request": "GET /schedules?page=0&page_size=2",
+          "token": "t1",
+          "reply": {
+            "status": 200,
+            "body": {
+              "total": 3,
+              "page": 0,
+              "page_size": 2,
+              "data": [
+                {
+                  "id": 1
+                },
+                {
+                  "id": 2
+                }
+              ]
+            }
+          }
+        },
+        {
+          "request": "GET /schedules?page=1&page_size=2",
+          "token": "t1",
+          "reply": {
+            "status": 200,
+            "body": {
+              "total": 3,
+              "page": 1,
+              "page_size": 2,
+              "data": []
+            }
+          }
+        }
+      ],
+      "calls": [
+        {
+          "operation": "classes.listAll",
+          "query": {
+            "page_size": 2
+          },
+          "expect": {
+            "error": {
+              "status": 200,
+              "code": "incomplete_list",
+              "may_have_been_applied": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "listAll with a capped total reads on until a short page",
+      "exchanges": [
+        {
+          "request": "POST /token",
+          "reply": {
+            "status": 200,
+            "body": {
+              "access_token": "t1",
+              "token_type": "Bearer",
+              "expires_in": 3600
+            }
+          }
+        },
+        {
+          "request": "GET /attendance?page=0&page_size=2",
+          "token": "t1",
+          "reply": {
+            "status": 200,
+            "body": {
+              "total": 2,
+              "page": 0,
+              "page_size": 2,
+              "data": [
+                {
+                  "id": 1
+                },
+                {
+                  "id": 2
+                }
+              ],
+              "total_capped": true
+            }
+          }
+        },
+        {
+          "request": "GET /attendance?page=1&page_size=2",
+          "token": "t1",
+          "reply": {
+            "status": 200,
+            "body": {
+              "total": 2,
+              "page": 1,
+              "page_size": 2,
+              "data": [
+                {
+                  "id": 3
+                },
+                {
+                  "id": 4
+                }
+              ],
+              "total_capped": true
+            }
+          }
+        },
+        {
+          "request": "GET /attendance?page=2&page_size=2",
+          "token": "t1",
+          "reply": {
+            "status": 200,
+            "body": {
+              "total": 2,
+              "page": 2,
+              "page_size": 2,
+              "data": [
+                {
+                  "id": 5
+                }
+              ],
+              "total_capped": true
+            }
+          }
+        }
+      ],
+      "calls": [
+        {
+          "operation": "attendance.listAll",
+          "query": {
+            "page_size": 2
+          },
+          "expect": {
+            "result": [
+              {
+                "id": 1
+              },
+              {
+                "id": 2
+              },
+              {
+                "id": 3
+              },
+              {
+                "id": 4
+              },
+              {
+                "id": 5
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "listAll of registrations reads `results`, and the fixed parameter is filled in",
+      "exchanges": [
+        {
+          "request": "POST /token",
+          "reply": {
+            "status": 200,
+            "body": {
+              "access_token": "t1",
+              "token_type": "Bearer",
+              "expires_in": 3600
+            }
+          }
+        },
+        {
+          "request": "GET /registrations?advanced_search=1&page=0&page_size=2",
+          "token": "t1",
+          "reply": {
+            "status": 200,
+            "body": {
+              "total": 3,
+              "total_capped": false,
+              "page": 0,
+              "offset": 0,
+              "results": [
+                {
+                  "id": 1
+                },
+                {
+                  "id": 2
+                }
+              ]
+            }
+          }
+        },
+        {
+          "request": "GET /registrations?advanced_search=1&page=1&page_size=2",
+          "token": "t1",
+          "reply": {
+            "status": 200,
+            "body": {
+              "total": 3,
+              "total_capped": false,
+              "page": 1,
+              "offset": 2,
+              "results": [
+                {
+                  "id": 3
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "calls": [
+        {
+          "operation": "registrations.listAll",
+          "query": {
+            "page_size": 2
+          },
+          "expect": {
+            "result": [
+              {
+                "id": 1
+              },
+              {
+                "id": 2
+              },
+              {
+                "id": 3
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "an id that could change the path is refused before anything is sent",
+      "exchanges": [],
+      "calls": [
+        {
+          "operation": "classes.get",
+          "ids": [
+            "../users"
+          ],
+          "expect": {
+            "refused": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "an empty id is refused before anything is sent",
+      "exchanges": [],
+      "calls": [
+        {
+          "operation": "sessions.update",
+          "ids": [
+            ""
+          ],
+          "body": {},
+          "expect": {
+            "refused": true
+          }
+        }
+      ]
+    }
+  ]
+}

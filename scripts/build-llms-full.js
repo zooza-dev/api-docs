@@ -9,6 +9,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { sdkMethods } = require('./lib/sdk-methods');
 
 const ROOT = path.resolve(__dirname, '..');
 const DOCS_DIR = path.join(ROOT, 'docs');
@@ -87,6 +88,9 @@ const PROSE_DOCS = [
   'api/mobile-apps/passkeys.md',
   'api/mobile-apps/push-notifications.md',
   'api/mobile-apps/push-troubleshooting.md',
+  'sdks/index.md',
+  'sdks/javascript.md',
+  'sdks/methods.md',
   'widgets/index.md',
   'widgets/embed-methods.md',
   'widgets/registration-widget.md',
@@ -156,6 +160,11 @@ const operationCostsMarkdown = () => {
   return rows.join('\n');
 };
 
+const sdkMethodsMarkdown = () =>
+  ['| Method | What it does | Request |', '|---|---|---|']
+    .concat(sdkMethods(doc).map((r) => `| \`${r.name}\`${r.all ? `, \`${r.all}\`` : ''} | ${cell(r.summary)} | ${r.method} /v3${r.path} |`))
+    .join('\n');
+
 const rateTiersMarkdown = () =>
   ['| Tier | Points per minute | Points per day |', '|---|---|---|']
     .concat(Object.entries(doc['x-zooza-tiers'] || {}).map(([name, t]) => `| ${name} | ${t.points_per_minute} | ${t.points_per_day} |`))
@@ -188,7 +197,7 @@ for (const relPath of PROSE_DOCS) {
   let content = fs.readFileSync(absPath, 'utf8');
   content = stripFrontmatter(content);
   content = stripMdxImports(content);
-  content = content.replace(/^<ErrorCodes \/>$/m, errorCodesMarkdown).replace(/^<OperationCosts \/>$/m, operationCostsMarkdown).replace(/^<RateTiers \/>$/m, rateTiersMarkdown)
+  content = content.replace(/^<ErrorCodes \/>$/m, errorCodesMarkdown).replace(/^<OperationCosts \/>$/m, operationCostsMarkdown).replace(/^<RateTiers \/>$/m, rateTiersMarkdown).replace(/^<SdkMethods \/>$/m, sdkMethodsMarkdown)
     .replace(/<ChatButton[^>]*>([^<]*)<\/ChatButton>/g, '$1: support@zooza.online')
     .replace(/^<ApiExample([^>]*)\/>$/gm, apiExampleMarkdown)
     .replace(/^<PreflightOperations \/>$/m, () => preflightOperationsMarkdown());

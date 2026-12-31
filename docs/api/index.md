@@ -30,6 +30,8 @@ see the [widget docs](../widgets/index.md).
 - show programmes and classes in your own website design, from data you cache on your server;
 - synchronise registrations, sessions or invoices with another system (CRM, accounting, ERP).
 
+In JavaScript or TypeScript, the [official SDK](../sdks/index.md) handles tokens, paging, retries and errors for you.
+
 The API is called from a **server**. Your key's secret must never reach a browser or a mobile app; see
 [Security](keys.md#security).
 
@@ -140,7 +142,7 @@ Facts:
 What I want to build:
 [describe your use case — e.g. "export this term's registrations to CSV", "show my classes on my website", "sync new registrations into my CRM"]
 
-Language: [Node.js / Python / PHP / other]`}</AiPrompt>
+Language: [Node.js / Python / PHP / other] (for Node.js, use the official SDK @zooza/api: https://docs.zooza.online/sdks/javascript)`}</AiPrompt>
 
 ## Next steps
 

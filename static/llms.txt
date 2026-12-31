@@ -73,6 +73,12 @@ for how each part works.
 - [OpenAPI document](https://api.zooza.app/v3/openapi.json): Machine-readable OpenAPI 3.0 reference (EU; UK: https://uk.api.zooza.app/v3/openapi.json, ASIA: https://asia.api.zooza.app/v3/openapi.json).
 - [Setup file for AI coding agents](https://docs.zooza.online/agent-setup.md): How a coding agent should authenticate, verify a key and handle writes when building a Zooza integration.
 
+## SDKs
+
+- [SDKs](https://docs.zooza.online/sdks/): What an official SDK does for you, available languages, when to call the API directly.
+- [JavaScript and TypeScript SDK](https://docs.zooza.online/sdks/javascript/): `npm install @zooza/api`; Node.js 22.12+ and Cloudflare Workers; connect, listAll, writes, ZoozaError, retries, options.
+- [SDK methods](https://docs.zooza.online/sdks/methods/): Every SDK method with the API operation it calls.
+
 ## Widgets
 
 - [Widget Overview](https://docs.zooza.online/widgets/): Installation options (WordPress, Wix, embed code), cookies, customer journey patterns.

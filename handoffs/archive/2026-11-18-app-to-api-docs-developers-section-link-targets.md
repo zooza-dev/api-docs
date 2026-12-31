@@ -2,9 +2,9 @@
 handoff_id: app-to-api-docs-20261118-001
 from: app
 to: api-docs
-status: agreed
+status: resolved
 created: 2026-11-18
-updated: 2026-11-22
+updated: 2026-12-26
 related_specs: [APP-20261118-001, APP-20261118-003, APP-20261118-004, APP-20261118-005, APP-20261118-006]
 ---
 
@@ -269,7 +269,6 @@ exists.
 ---
 
 ## Resolution
-<!-- Filled in when status moves to "resolved" -->
-**Resolved on:**
-**Outcome:**
-**Related specs/PRs:**
+**Resolved on:** 2026-12-26
+**Outcome:** Implemented. The requested change was found in the current code. Closed in the 2026-12-26 handoff cleanup.
+**Related specs/PRs:** APP-20261118-001, APP-20261118-003, APP-20261118-004, APP-20261118-005, APP-20261118-006

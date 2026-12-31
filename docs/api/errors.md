@@ -129,7 +129,8 @@ accepted, with no reason given). See [why a token request is refused](authentica
 | `503`, `504` | Yes, with increasing waits (e.g. 1 s, 2 s, 4 s). No points were charged. |
 
 Be careful when retrying writes (`POST`, `PUT`) after a `500` or `504`: the change may have been made. Read the record
-first to check.
+first to check. In the [reference](/api/reference), **Sending it twice** in each write's description says what a repeat
+does: nothing more, a second record, or another effect.
 
 ## In practice
 
@@ -143,8 +144,6 @@ What the recorded calls in the guides showed:
   [Change a registration](guides/change-a-registration.md#the-two-error-shapes).
 - **A `400` request error has no `request_id` in its body.** Take it from the `X-Request-Id` header when you contact
   support.
-- **Some required fields aren't in the schema**, so leaving one out is a `400` that doesn't name the field, not a
-  `422` `required_missing`. See [Set up a term](guides/set-up-a-term.md#6-when-a-write-fails).
 - **A `200` isn't always "done".** Some writes skip what they can't use without an error. Read the result back. See
   [Set up a term](guides/set-up-a-term.md#5-read-the-term-back).
 

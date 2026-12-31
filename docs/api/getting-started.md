@@ -12,6 +12,10 @@ import TabItem from '@theme/TabItem';
 This page takes you from nothing to a working call in four steps: get a key, request a token, check what the key
 can do, and list the company's programmes. Every step is read-only, so nothing in the company changes.
 
+:::tip Using JavaScript or TypeScript?
+The [official SDK](../sdks/javascript.md) does steps 2 to 4 for you. Create a key as in step 1, then continue there.
+:::
+
 You need:
 
 - a Zooza company, and an account with the **owner** role in it. New to Zooza? Sign up at

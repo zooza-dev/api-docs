@@ -52,6 +52,17 @@ What each area of the developer console does, with screenshots: https://docs.zoo
   manager), then stop. Do not work around it.
 - Only server-side code calls the API. Never put a key, secret or token into browser code or a mobile app.
 
+## Use the official SDK for JavaScript and TypeScript
+
+If the project's server code is JavaScript or TypeScript on Node.js 22.12 or newer, or Cloudflare Workers, install `@zooza/api`
+instead of writing your own client. It replaces the token code in step 1 and handles retries, paging and errors. Verify the
+key with `await zooza.key.get()`. The rules on secrets, and step 3 on writes, still apply.
+
+- How to use it: https://docs.zooza.online/sdks/javascript/
+- Every method: https://docs.zooza.online/sdks/methods/
+
+For any other language, follow the steps below.
+
 ## Step 1: get an access token
 
 `POST /v3/token` exchanges the key for a bearer token. `email` must belong to an **owner** of the key's company, and

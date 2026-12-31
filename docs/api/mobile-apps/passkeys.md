@@ -138,8 +138,8 @@ that you registered in Zooza against the domain's `assetlinks.json`. See Google'
 
 ## 4. Signing in
 
-Use the platforms' standard passkey APIs: `ASAuthorization` on iOS, Credential Manager on Android. You don't need a
-Zooza SDK.
+Use the platforms' standard passkey APIs: `ASAuthorization` on iOS, Credential Manager on Android. You don't need an
+SDK from Zooza in the app.
 
 1. **The user signs in once with a one-time code**, as today.
 2. **The app offers to create a passkey.** It asks Zooza for creation options

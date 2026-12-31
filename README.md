@@ -23,7 +23,7 @@ static/
   zooza_api_v3.json          The generated /v3 document (never edit by hand: npm run api:generate)
   agent-setup.md             Setup file for AI coding agents, served at /agent-setup.md
   llms.txt                   Index for LLMs (llms-full.txt is generated at build)
-openapi/                     Inputs of the /v3 document: api-v1 subset (pinned), gateway operations, patch, access
+openapi/                     Inputs of the /v3 document: api-v1 subset (pinned), gateway operations, patch, access, SDK names
 api/llm/tools.yaml           Agent tool catalogue: curated /v3 operations as named tools
 scripts/                     Build and API scripts
 src/                         React components, CSS, theme overrides
@@ -43,12 +43,14 @@ It is the published reference and also the gateway's routing, authorization and 
 |---|---|---|
 | `subset.json` + `subset.lock.json` | api-v1's subset, pinned by commit | `npm run api:update-subset -- <commit>` (reads `../api-v1`) |
 | `gateway.json` | `POST /token`, `GET /me`, the gateway's responses, headers and schemas | us, from facts the gateway sends |
-| `patch.json` | prose, examples, tags (RFC 7386 merge patch) | us |
+| `patch.json` | prose only (RFC 7386 merge patch); the generator refuses a patch that changes a type, `enum`, `required` or another fact | us |
 | `access.json` | which operations `/v3` exposes, access group, cost, tiers, token limits | API owner's approval (`CODEOWNERS`) |
+| `sdk.json` | the name of every callable operation in our SDKs, and its list style. A name can't change once an SDK is released with it | us |
+| `sdk-behaviour.json` | not part of the document: the cases every SDK must pass, copied into each SDK repo | us |
 
 - **Never edit `static/zooza_api_v3.json` by hand.** Change an input and run `npm run api:generate`. A pull request
-  fails if the file isn't exactly what the generator makes (`npm run api:check`).
-- **Opening an operation** to partners is one entry in `access.json`. An entry the subset doesn't have fails the
+  fails if the file isn't exactly what the generator makes (`npm run api:check`). `npm run api:test` tests the generator's SDK checks.
+- **Opening an operation** to partners is one entry in `access.json` and its name in `sdk.json`. An entry the subset doesn't have fails the
   generator, and so does anything the gateway would refuse at start-up.
 - **Releasing** to the gateway: `npm run api:tag` on an up-to-date `main` cuts `v3-doc-YYYY.MM.DD-N`; push the tag
   and tell the gateway. For access changes: tag, then the gateway's rollout, then the docs deploy.
