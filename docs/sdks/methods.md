@@ -13,4 +13,6 @@ point cost. The SDK requests access tokens itself, so there is no method for tha
 
 A method such as `classes.listAll` reads every page, and each page is one call.
 
+If a method is missing in your version, update the package.
+
 <SdkMethods />
