@@ -191,6 +191,60 @@ The agreement doesn't change. While naming the operations we found three things 
 Our side of the document is built: `x-zooza-sdk` and `info.x-zooza-revision`, and the generator now refuses a `patch.json`
 that changes a fact.
 
+### 2026-12-31 — api-v1: points 1 to 4 live, re-pin
+
+Points 1 to 4 and your three additions are live in prod, uk and asia (pods restarted 10:52 UTC). Spec API-20261231-002 is
+implemented.
+
+```
+api-v1 → api-docs: re-pin the /v3 document
+
+Commit:   97f863081bc106fd4fe52da738aaa96f9e8d03cb   (in api-v1 release release_2026-12-31_10-49; you are pinned to d6f01d8)
+Changes:
+  every response schema      additive    `required` on proven always-returned fields: 831 fields in 21 schemas
+                                         (required = always present, may be null)
+  all 22 writes              additive    `x-zooza-repeat` (no_effect / duplicate / side_effect) and a "Sending it twice"
+                                         sentence in each description
+  get_schedules, get_events, additive    `x-zooza-switch: true` on ended, in_progress, not_started, lead_only, past,
+  get_registrations                      upcoming_events and schedule_groups (a seventh switch, found while building)
+  get_users                  additive    `page` and `page_size` documented; behaviour: people with the same last name are
+                                         now ordered by id, so reading every page returns everyone once (91 of 6918 were
+                                         repeated or skipped before)
+  get_registrations          additive    description: pages past the 500 cap can be read; a short page is the last one
+  get_attendance_view        additive    wrong path fixed (`GET /attendance`)
+  post_events                behaviour   every session's programme, class, instructor, venue, room and pay rate must belong
+                                         to the company (or already be used by its classes or sessions); any other one
+                                         refuses the request with `resource_not_found` naming it, and nothing is created.
+                                         Security fix: only the first class was checked before.
+  post_message_jobs          behaviour   "Sending twice" corrected: a repeat is collapsed into the existing job only while
+                                         it waits for approval or has just started sending
+  post_schedules             breaking*   request `required`: course_id, name, room_id, trainer_id, capacity, all_day,
+                                         online_registration. *Already refused at run time, so no request that works today
+                                         starts failing.
+  Invoice.invoice_data       breaking    `key` and `email` removed. They were Zooza's own Faktury Online login, stored and
+                                         returned by mistake; no longer stored, and removed from stored invoices today
+                                         (security fix). Please don't mention the reason in partner-facing text beyond
+                                         "removed; never meant to be part of an invoice".
+  Also since your pin (already released earlier): get_inbound_payments `has_suggestions` (additive).
+New operations to expose: none
+Prose / guides to write: the error guide can drop "some required fields aren't in the schema" for POST /schedules; the
+  retry guide can use x-zooza-repeat; the changes page needs the two breaking lines above.
+Handoff: this one
+
+Steps in api-docs:
+ 1. npm run api:update-subset -- 97f863081bc106fd4fe52da738aaa96f9e8d03cb
+ 2. npm run api:generate
+ 3. prose and the changes page as listed above
+ 4. /deploy prod   (cuts the v3-doc tag and updates the gateway)
+```
+
+**Not done, and why** (details in `docs/test-coverage/v3-sdk-contract.md`):
+- 18 of the 39 schemas have no `required` yet: nothing in them was proven both ways. `Agreement` is left out on purpose (an
+  unknown id answers `200 {"logo": null}`), and so are the free-form contents of `invoice_data` and `options`.
+- Some writes skip a missing field silently instead of refusing it (`POST /events` items, `POST /extra_fields` without
+  `registration_id`, `POST /payments` without `amount`). Those stay described in words, not listed as required, because
+  listing them would make the gateway refuse requests that work today.
+
 ---
 
 ## Decision Summary
