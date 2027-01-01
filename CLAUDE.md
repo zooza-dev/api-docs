@@ -73,7 +73,7 @@ Build pipeline (via `npm run build`):
 Every change a partner can notice in the API or an SDK has a record (spec DOC-20261231-002). Not the changelog for Zooza's customers.
 - Records: `changelog/<year>/<id>.yaml`, one per thing a partner would recognise, not per difference. Keys and allowed values:
   `scripts/lib/changelog.js`. A published id is permanent. Partners never see `covers:` (the differences it records) and
-  `internal:` (our notes). Differences left out on purpose go in `changelog/omitted.yaml`, with a reason.
+  `internal:` (our notes). A type that only gets more exact, with the same answers, is `major`, not `breaking`. Differences left out on purpose go in `changelog/omitted.yaml`, with a reason.
 - After a re-pin or another change of the document: `npm run changelog:draft`, merge or split the drafts, add what api-v1's
   message says about behaviour (no comparison sees that), write the wording, delete `draft: true`, then `npm run changelog:check`.
 - `changelog/baseline/` is the last released document. Refresh it after each `v3-doc-*` tag with `npm run changelog:baseline`

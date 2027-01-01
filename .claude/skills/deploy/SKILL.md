@@ -428,7 +428,7 @@ pushed and what isn't.
   ```
   It opens a pull request with the change list and a suggested version. It publishes nothing. If a region is
   behind, don't start it: say which one. The workflow also runs every morning.
-- **SDK changelog entry (part of every SDK release):** one `sdk-js` entry per version, `changelog/<year>/<date>-sdk-js-<x-y-z>.yaml`.
+- **SDK changelog entry (part of every SDK release):** one `sdk-js` entry per version, `changelog/<year>/<date>-sdk-js-<x-y-z>.yaml`. A version without changes gets none.
   Draft it as soon as the update pull request is open:
   1. Read the change list: `gh pr list -R zooza-platform/zooza-sdk-js --state all --json number,title,headRefName`, then
      `gh pr view <number> -R zooza-platform/zooza-sdk-js --json body --jq .body`. Add what was changed by hand since the last

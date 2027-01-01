@@ -1,67 +1,22 @@
-id: 2026-12-31-sdk-names
-title: The API document has the method names of our SDKs
-impact: minor
-type: added
+id: 2026-12-31-more-exact-document
+title: The API document describes the answers more exactly
+impact: major
+type: changed
 product: api
 api_version: v3
 audience: [server]
 stage: stable
 announced: 2026-12-31
 effective: 2026-12-31
-operations:
-  - get_agreements_id
-  - get_attendance
-  - get_attendance_view
-  - get_billing_periods
-  - get_calendar
-  - get_courses
-  - get_courses_id
-  - get_customer_invoices
-  - get_customer_invoices_download
-  - get_customer_invoices_id
-  - get_customer_invoices_id_download
-  - get_events
-  - get_events_id
-  - get_inbound_payments
-  - get_inbound_payments_id
-  - get_me
-  - get_message_jobs
-  - get_message_jobs_id
-  - get_message_jobs_id_recipients
-  - get_payments
-  - get_payments_id
-  - get_payments_id_refunds
-  - get_places
-  - get_refund_requests
-  - get_refund_requests_id
-  - get_refunds
-  - get_registrations
-  - get_registrations_id
-  - get_scheduled_payments
-  - get_schedules
-  - get_schedules_id
-  - get_users
-  - post_courses
-  - post_customer_invoices
-  - post_events
-  - post_extra_fields
-  - post_message_jobs
-  - post_message_jobs_id_approve
-  - post_message_jobs_id_cancel
-  - post_payments
-  - post_schedules
-  - post_token
-  - put_courses_id
-  - put_events
-  - put_events_id
-  - put_extra_fields_id
-  - put_registrations_id
-  - put_schedules_id
 release: v3-doc-2026.12.31-1
 summary: >-
-  Every call that works with an API key now has `x-zooza-sdk`: the resource and the method that our SDKs use
-  for it, such as `classes` and `list`.
-details: /sdks/methods
+  Most schemas now list the fields that are always returned as `required`. Such a field can still be `null`. The type of
+  an extra field's `field_options` allows all its shapes, not only the age limit of a date of birth. `points` in
+  `GET /me` is marked as `null` when the budget cannot be determined. Every call that works with an API key also has
+  `x-zooza-sdk`, the name of its method in our SDKs.
+action: >-
+  If you generate types from our API document, generate them again and run your type check. Check that `points` is not
+  `null` before you read it, and which shape `field_options` has.
 covers:
   - get_agreements_id/x-zooza-sdk:none>270fb22b01
   - get_attendance/x-zooza-sdk:none>b39fd44fca
@@ -111,3 +66,29 @@ covers:
   - put_extra_fields_id/x-zooza-sdk:none>8dfba3dc47
   - put_registrations_id/x-zooza-sdk:none>268fc388bb
   - put_schedules_id/x-zooza-sdk:none>b2293544a7
+  - schema/AttendanceRecord/response/always-there:b2910c453e
+  - schema/BankTransaction/response/always-there:3e4bd04514
+  - schema/BillingPeriod/response/always-there:b7940b6a85
+  - schema/CalendarSession/response/always-there:3ad9d9d299
+  - schema/Class/response/always-there:6315001b63
+  - schema/ExtraField/response/always-there:4433b8c9ea
+  - schema/FeedbackQuestion/response/always-there:2d0594f5e1
+  - schema/Invoice/response/always-there:774b998d39
+  - schema/MessageJob/response/always-there:f758e443e6
+  - schema/MessageJobRecipient/response/always-there:aee4b17690
+  - schema/Payment/response/always-there:0a00c23e0b
+  - schema/PaymentRefund/response/always-there:ea55ef7f4e
+  - schema/Programme/response/always-there:8fb4920c5f
+  - schema/Refund/response/always-there:30f7748f3d
+  - schema/RefundRequest/response/always-there:b53382443a
+  - schema/Registration/response/always-there:a4f7a63475
+  - schema/RegistrationDetail/response/always-there:ab0c438046
+  - schema/ScheduledPayment/response/always-there:c16d849b30
+  - schema/Session/response/always-there:c5282691cd
+  - schema/User/response/always-there:33c3ba87df
+  - schema/Venue/response/always-there:3fdf2d772b
+internal: >-
+  One entry for everything that only makes the document more exact. Major, not breaking: the owner decided on 2027-01-01
+  that a stricter type alone is not a breaking change. The second release of the day has the types of field_options and
+  points, and more schemas; those differences are in changelog/omitted.yaml and point here. Whether the API already
+  returned null for points before is not known.

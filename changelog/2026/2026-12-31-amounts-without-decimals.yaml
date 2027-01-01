@@ -23,5 +23,5 @@ summary: >-
 action: Send whole numbers in these currencies.
 internal: >-
   Seen only in the descriptions. Whether the API refused fractions before is not known: the re-pin message
-  does not mention it. If it did not, this is a major change. The description of POST /events does not state
+  does not mention it. Minor, because no company uses such a currency (owner, 2027-01-01). The description of POST /events does not state
   the rule, so the call is not listed; whether it applies there too, as for PUT /events/{ID}, is not known.

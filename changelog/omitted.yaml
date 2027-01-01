@@ -10,61 +10,73 @@
   release: v3-doc-2026.12.02-1
 - difference: schema/Agreement/response/always-there:68e03ea1bd
   reason: >-
-    More schemas list their fields that are always returned. 2026-12-31-fields-always-there says so, for the release
+    More schemas list their fields that are always returned. 2026-12-31-more-exact-document says so, for the release
     before on the same day.
   release: v3-doc-2026.12.31-2
 - difference: schema/Me/response/always-there:fc78e5b52b
   reason: >-
-    More schemas list their fields that are always returned. 2026-12-31-fields-always-there says so, for the release
+    More schemas list their fields that are always returned. 2026-12-31-more-exact-document says so, for the release
     before on the same day.
   release: v3-doc-2026.12.31-2
 - difference: schema/Me/response/operations/[]/always-there:ad7e95258a
   reason: >-
-    More schemas list their fields that are always returned. 2026-12-31-fields-always-there says so, for the release
+    More schemas list their fields that are always returned. 2026-12-31-more-exact-document says so, for the release
     before on the same day.
   release: v3-doc-2026.12.31-2
 - difference: schema/Me/response/points/always-there:f4a8dd18af
   reason: >-
-    More schemas list their fields that are always returned. 2026-12-31-fields-always-there says so, for the release
+    More schemas list their fields that are always returned. 2026-12-31-more-exact-document says so, for the release
     before on the same day.
   release: v3-doc-2026.12.31-2
 - difference: schema/Me/response/token/always-there:expires_at
   reason: >-
-    More schemas list their fields that are always returned. 2026-12-31-fields-always-there says so, for the release
+    More schemas list their fields that are always returned. 2026-12-31-more-exact-document says so, for the release
     before on the same day.
   release: v3-doc-2026.12.31-2
 - difference: schema/Passkey/response/always-there:bb63bfae5d
   reason: >-
-    More schemas list their fields that are always returned. 2026-12-31-fields-always-there says so, for the release
+    More schemas list their fields that are always returned. 2026-12-31-more-exact-document says so, for the release
     before on the same day.
   release: v3-doc-2026.12.31-2
 - difference: schema/PaymentRequest/response/always-there:ab8204ca99
   reason: >-
-    More schemas list their fields that are always returned. 2026-12-31-fields-always-there says so, for the release
+    More schemas list their fields that are always returned. 2026-12-31-more-exact-document says so, for the release
     before on the same day.
   release: v3-doc-2026.12.31-2
 - difference: schema/ProductOrder/response/always-there:499c404e9e
   reason: >-
-    More schemas list their fields that are always returned. 2026-12-31-fields-always-there says so, for the release
+    More schemas list their fields that are always returned. 2026-12-31-more-exact-document says so, for the release
     before on the same day.
   release: v3-doc-2026.12.31-2
 - difference: schema/PushDevice/response/always-there:0e697927a1
   reason: >-
-    More schemas list their fields that are always returned. 2026-12-31-fields-always-there says so, for the release
+    More schemas list their fields that are always returned. 2026-12-31-more-exact-document says so, for the release
     before on the same day.
   release: v3-doc-2026.12.31-2
 - difference: schema/RegistrationExtraFields/response/always-there:3d9fe144d7
   reason: >-
-    More schemas list their fields that are always returned. 2026-12-31-fields-always-there says so, for the release
+    More schemas list their fields that are always returned. 2026-12-31-more-exact-document says so, for the release
     before on the same day.
   release: v3-doc-2026.12.31-2
 - difference: schema/SessionAttendance/response/always-there:ad4422d36e
   reason: >-
-    More schemas list their fields that are always returned. 2026-12-31-fields-always-there says so, for the release
+    More schemas list their fields that are always returned. 2026-12-31-more-exact-document says so, for the release
     before on the same day.
   release: v3-doc-2026.12.31-2
 - difference: schema/UserRole/response/always-there:2b76df4849
   reason: >-
-    More schemas list their fields that are always returned. 2026-12-31-fields-always-there says so, for the release
+    More schemas list their fields that are always returned. 2026-12-31-more-exact-document says so, for the release
     before on the same day.
+  release: v3-doc-2026.12.31-2
+- difference: schema/ExtraField/response/field_options/option-added:array
+  reason: >-
+    2026-12-31-more-exact-document says so, for the release before on the same day.
+  release: v3-doc-2026.12.31-2
+- difference: schema/ExtraField/response/field_options/option-added:object
+  reason: >-
+    2026-12-31-more-exact-document says so, for the release before on the same day.
+  release: v3-doc-2026.12.31-2
+- difference: schema/Me/response/points/nullable
+  reason: >-
+    2026-12-31-more-exact-document says so, for the release before on the same day.
   release: v3-doc-2026.12.31-2

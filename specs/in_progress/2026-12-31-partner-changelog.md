@@ -61,7 +61,8 @@ details: /api/changes#paired-automatically-integer   # optional: a page of this 
 ```
 
 - **Impact answers "do I have to care?"**
-  - `breaking`: working code can stop working or compiling. Needs an `action`.
+  - `breaking`: working code can stop working. Needs an `action`. A type that only gets more exact in the API document, while the answers
+    stay the same, is `major` (decided 2027-01-01).
   - `major`: something new you'd want to know about, or a call that behaves differently.
   - `minor`: everything else, such as a new optional field or a clearer description.
 - **"Upcoming" is not a field.** It follows from the dates, so an entry never has to be moved.
