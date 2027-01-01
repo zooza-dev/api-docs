@@ -1,0 +1,1414 @@
+{
+ "openapi": "3.0.0",
+ "info": {
+  "title": "Zooza API",
+  "version": "3.0.0"
+ },
+ "paths": {
+  "/attendance": {
+   "get": {
+    "operationId": "get_attendance",
+    "parameters": [
+     {
+      "name": "from",
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "format": "date"
+      }
+     },
+     {
+      "name": "to",
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "format": "date"
+      }
+     },
+     {
+      "name": "registration_id",
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "pattern": "^[0-9]+(\\|[0-9]+)*$"
+      }
+     },
+     {
+      "name": "schedule_id",
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "pattern": "^[0-9]+(\\|[0-9]+)*$"
+      }
+     },
+     {
+      "name": "course_id",
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "pattern": "^[0-9]+(\\|[0-9]+)*$"
+      }
+     },
+     {
+      "name": "user_id",
+      "in": "query",
+      "schema": {
+       "type": "integer",
+       "minimum": 0
+      }
+     },
+     {
+      "in": "query",
+      "name": "attendance",
+      "schema": {
+       "type": "string",
+       "pattern": "^(going|attended|noshow|canceled|canceled_late|waitlist|hold|ignore|deleted)(\\|(going|attended|noshow|canceled|canceled_late|waitlist|hold|ignore|deleted))*$"
+      }
+     },
+     {
+      "in": "query",
+      "name": "type",
+      "schema": {
+       "type": "string",
+       "pattern": "^(regular|make_up|free_event|additional_session|waitlist)(\\|(regular|make_up|free_event|additional_session|waitlist))*$"
+      }
+     },
+     {
+      "in": "query",
+      "name": "modified_from",
+      "schema": {
+       "type": "string",
+       "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}( [0-9]{2}:[0-9]{2}:[0-9]{2})?$"
+      }
+     },
+     {
+      "in": "query",
+      "name": "sort_by",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "created_desc",
+        "created_asc",
+        "date_asc",
+        "date_desc",
+        "modified_asc",
+        "modified_desc"
+       ],
+       "default": "created_desc"
+      }
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "schema": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 9999999
+      }
+     },
+     {
+      "name": "page_size",
+      "in": "query",
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "default": 200
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "total": {
+           "type": "integer"
+          },
+          "total_capped": {
+           "type": "boolean"
+          },
+          "page": {
+           "type": "integer",
+           "nullable": true
+          },
+          "page_size": {
+           "type": "integer",
+           "nullable": true
+          },
+          "settings": {},
+          "data": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/AttendanceRecord"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "x-zooza-access": {
+     "groups": [
+      "core_read"
+     ],
+     "cost": 2
+    }
+   }
+  },
+  "/attendance/view": {
+   "get": {
+    "operationId": "get_attendance_view",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "event_id",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/SessionAttendance"
+         }
+        }
+       }
+      }
+     }
+    },
+    "x-zooza-access": {
+     "groups": [
+      "core_read"
+     ],
+     "cost": 2
+    }
+   }
+  }
+ },
+ "components": {
+  "schemas": {
+   "AttendanceRecord": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer"
+     },
+     "event_id": {
+      "type": "integer"
+     },
+     "company_id": {
+      "$ref": "#/components/schemas/CompanyId"
+     },
+     "registration_id": {
+      "type": "integer"
+     },
+     "credit_id": {
+      "type": "integer"
+     },
+     "replacement_for": {
+      "type": "integer"
+     },
+     "capacity_type": {
+      "type": "integer"
+     },
+     "is_free_event": {
+      "type": "boolean"
+     },
+     "notification_sent": {
+      "type": "boolean"
+     },
+     "created": {
+      "type": "string",
+      "nullable": false,
+      "format": "date-time"
+     },
+     "modified": {
+      "type": "string",
+      "nullable": false,
+      "format": "date-time"
+     },
+     "attendance": {
+      "type": "string",
+      "nullable": false,
+      "enum": [
+       "going",
+       "attended",
+       "noshow",
+       "canceled",
+       "canceled_late",
+       "waitlist",
+       "hold",
+       "ignore",
+       "deleted"
+      ]
+     },
+     "notification_sent_at": {
+      "type": "string",
+      "nullable": true,
+      "format": "date-time"
+     },
+     "cancellation_reason": {
+      "type": "string",
+      "nullable": true
+     },
+     "type": {
+      "type": "string",
+      "nullable": true,
+      "enum": [
+       "regular",
+       "make_up",
+       "free_event",
+       "additional_session",
+       "waitlist",
+       null
+      ]
+     },
+     "registration": {
+      "$ref": "#/components/schemas/RegistrationDetail"
+     },
+     "event": {
+      "$ref": "#/components/schemas/Session"
+     }
+    }
+   },
+   "CompanyId": {
+    "type": "integer"
+   },
+   "RegistrationDetail": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer"
+     },
+     "company_id": {
+      "$ref": "#/components/schemas/CompanyId"
+     },
+     "course_id": {
+      "type": "integer"
+     },
+     "schedule_id": {
+      "type": "integer"
+     },
+     "user_id": {
+      "type": "integer"
+     },
+     "slots": {
+      "type": "integer"
+     },
+     "billing_period_id": {
+      "type": "integer"
+     },
+     "parent": {
+      "type": "integer"
+     },
+     "preferred_payment_schedule": {
+      "type": "integer"
+     },
+     "payment_schedule_id": {
+      "type": "integer"
+     },
+     "guest_id": {
+      "type": "integer"
+     },
+     "__calc__guest_user_id": {
+      "type": "integer"
+     },
+     "extra_replacements_limit": {
+      "type": "integer"
+     },
+     "payments_managed_by": {
+      "type": "integer"
+     },
+     "vat_level": {
+      "type": "integer"
+     },
+     "__calc__buyer_person_id": {
+      "type": "integer"
+     },
+     "__calc__customer_person_id": {
+      "type": "integer"
+     },
+     "next": {
+      "type": "integer"
+     },
+     "previous": {
+      "type": "integer"
+     },
+     "after_trial_course_id": {
+      "type": "integer"
+     },
+     "after_trial_schedule_id": {
+      "type": "integer"
+     },
+     "awaiting_payment_reason": {
+      "type": "integer"
+     },
+     "__calc__scheduled_payments__total_payments": {
+      "type": "integer"
+     },
+     "__calc__scheduled_payments__processed_payments": {
+      "type": "integer"
+     },
+     "deleted_by_user_id": {
+      "type": "integer"
+     },
+     "__calc__remaining_events": {
+      "type": "integer"
+     },
+     "status": {
+      "type": "string",
+      "nullable": true,
+      "enum": [
+       "pre_insert",
+       "pre_registered",
+       "registered",
+       "trial_not_started",
+       "pre_trial_not_started",
+       "trial_started",
+       "pre_trial_started",
+       "trial_ended",
+       "trial_won",
+       "trial_lost",
+       "waitlist",
+       "pre_waitlist",
+       "pre_late",
+       "late",
+       "canceled",
+       "deleted",
+       null
+      ]
+     },
+     "created": {
+      "type": "string",
+      "nullable": true,
+      "format": "date-time"
+     },
+     "updated": {
+      "type": "string",
+      "nullable": true,
+      "format": "date-time"
+     },
+     "note": {
+      "type": "string",
+      "nullable": true
+     },
+     "public_note": {
+      "type": "string",
+      "nullable": true
+     },
+     "company_note": {
+      "type": "string",
+      "nullable": true
+     },
+     "payment_method": {
+      "type": "string",
+      "nullable": true
+     },
+     "payment_status": {
+      "type": "string",
+      "nullable": true,
+      "enum": [
+       "no_debt",
+       "unpaid",
+       "partially_paid",
+       "paid",
+       "overpaid",
+       "downpayment_unpaid",
+       "downpayment_partially_paid",
+       "downpayment_paid",
+       "final_payment_unpaid",
+       "final_payment_partially_paid",
+       "final_payment_paid",
+       "final_payment_overpaid",
+       "awaiting_payment",
+       null
+      ]
+     },
+     "__users__full_name": {
+      "type": "string",
+      "nullable": true
+     },
+     "__users__first_name": {
+      "type": "string",
+      "nullable": true
+     },
+     "__users__last_name": {
+      "type": "string",
+      "nullable": true
+     },
+     "__users__phone": {
+      "type": "string",
+      "nullable": true
+     },
+     "__users__email": {
+      "type": "string",
+      "nullable": true,
+      "format": "email"
+     },
+     "notify_alternate_email": {
+      "type": "string",
+      "nullable": true
+     },
+     "__calc__guest_email": {
+      "type": "string",
+      "nullable": true,
+      "format": "email"
+     },
+     "attendance_management": {
+      "type": "string",
+      "nullable": true,
+      "enum": [
+       "default",
+       "king_of_schedule",
+       "limited",
+       null
+      ]
+     },
+     "iban": {
+      "type": "string",
+      "nullable": true
+     },
+     "iban_account_holder": {
+      "type": "string",
+      "nullable": true
+     },
+     "swift": {
+      "type": "string",
+      "nullable": true
+     },
+     "origin": {
+      "type": "string",
+      "nullable": true
+     },
+     "__courses__name": {
+      "type": "string",
+      "nullable": true
+     },
+     "__courses__get_extra_fields_from": {
+      "type": "string",
+      "nullable": true
+     },
+     "__schedules__name": {
+      "type": "string",
+      "nullable": true
+     },
+     "__calc__order_summary": {
+      "type": "string",
+      "nullable": true
+     },
+     "trial_started": {
+      "type": "string",
+      "nullable": true
+     },
+     "trial_ended": {
+      "type": "string",
+      "nullable": true
+     },
+     "trial_lost": {
+      "type": "string",
+      "nullable": true
+     },
+     "trial_won": {
+      "type": "string",
+      "nullable": true
+     },
+     "booking_link_sent": {
+      "type": "string",
+      "nullable": true
+     },
+     "first_followup_sent": {
+      "type": "string",
+      "nullable": true
+     },
+     "second_followup_sent": {
+      "type": "string",
+      "nullable": true
+     },
+     "trial_lost_confirmation_sent": {
+      "type": "string",
+      "nullable": true
+     },
+     "__events__first_event": {
+      "type": "string",
+      "nullable": true
+     },
+     "currency": {
+      "type": "string",
+      "nullable": true
+     },
+     "__extra_fields__full_name": {
+      "type": "string",
+      "nullable": true
+     },
+     "downpayment_due": {
+      "type": "string",
+      "nullable": true
+     },
+     "retention_notification_sent": {
+      "type": "string",
+      "nullable": true
+     },
+     "status_change_scheduled_at": {
+      "type": "string",
+      "nullable": true
+     },
+     "scheduled_status": {
+      "type": "string",
+      "nullable": true
+     },
+     "trial_ends": {
+      "type": "string",
+      "nullable": true
+     },
+     "awaiting_payment_until": {
+      "type": "string",
+      "nullable": true
+     },
+     "awaiting_payment_source": {
+      "type": "string",
+      "nullable": true,
+      "enum": [
+       "default",
+       "scheduled_payment",
+       "manual",
+       null
+      ]
+     },
+     "awaiting_payment_note": {
+      "type": "string",
+      "nullable": true
+     },
+     "__payment_schedules_templates__name": {
+      "type": "string",
+      "nullable": true
+     },
+     "__calc__scheduled_payments__next_payment": {
+      "type": "string",
+      "nullable": true
+     },
+     "deleted_at": {
+      "type": "string",
+      "nullable": true
+     },
+     "status_before_delete": {
+      "type": "string",
+      "nullable": true
+     },
+     "__calc__unpaid_since": {
+      "type": "string",
+      "nullable": true
+     },
+     "__calc__payments__last_received_at": {
+      "type": "string",
+      "nullable": true
+     },
+     "cancellation_reason": {
+      "type": "string",
+      "nullable": true,
+      "enum": [
+       "not_paid_default",
+       "dissatisfied_default",
+       "schedule_or_logistics_default",
+       "personal_default",
+       "price_default",
+       "other_default",
+       "admin_correction_default",
+       "automation_unpaid",
+       "network_transfer",
+       null
+      ]
+     },
+     "nudge_state": {
+      "type": "string",
+      "nullable": true
+     },
+     "cancellation_category": {
+      "type": "string",
+      "nullable": true,
+      "enum": [
+       "not_paid",
+       "dissatisfied",
+       "schedule_or_logistics",
+       "personal",
+       "price",
+       "other",
+       "admin_correction",
+       "transfer",
+       "unknown",
+       null
+      ]
+     },
+     "cancellation_reason_label": {
+      "type": "string",
+      "nullable": true
+     },
+     "canceled_by_name": {
+      "type": "string",
+      "nullable": true
+     },
+     "canceled_at": {
+      "type": "string",
+      "nullable": true
+     },
+     "utm_source": {
+      "type": "string",
+      "nullable": true
+     },
+     "utm_medium": {
+      "type": "string",
+      "nullable": true
+     },
+     "utm_campaign": {
+      "type": "string",
+      "nullable": true
+     },
+     "utm_term": {
+      "type": "string",
+      "nullable": true
+     },
+     "utm_content": {
+      "type": "string",
+      "nullable": true
+     },
+     "cancellation_reason_id": {
+      "type": "integer",
+      "nullable": true
+     },
+     "canceled_by_user_id": {
+      "type": "integer",
+      "nullable": true
+     },
+     "notify": {
+      "default": true,
+      "type": "boolean"
+     },
+     "notify_about_upcoming_events": {
+      "type": "boolean"
+     },
+     "business_order": {
+      "type": "boolean"
+     },
+     "notify_alternate_email_only": {
+      "type": "boolean"
+     },
+     "__calc__guest_notify": {
+      "type": "boolean"
+     },
+     "offline_charge_available": {
+      "type": "boolean"
+     },
+     "process_course_trial_automation": {
+      "type": "boolean"
+     },
+     "in_retention": {
+      "type": "boolean"
+     },
+     "__calc__has_segments": {
+      "type": "boolean"
+     },
+     "__calc__has_payment_schedule": {
+      "type": "boolean"
+     },
+     "__calc__has_any_payment_schedule": {
+      "type": "boolean"
+     },
+     "replacement_rules_exempt": {
+      "type": "boolean"
+     },
+     "value": {
+      "format": "float",
+      "type": "number"
+     },
+     "__calc__debt": {
+      "format": "float",
+      "type": "number"
+     },
+     "__calc__paid": {
+      "format": "float",
+      "type": "number"
+     },
+     "__calc__balance": {
+      "format": "float",
+      "type": "number"
+     },
+     "__calc__course_payment": {
+      "type": "number"
+     },
+     "__calc__registration_fee": {
+      "type": "number"
+     },
+     "currency_rate": {
+      "type": "number"
+     },
+     "downpayment": {
+      "type": "number"
+     },
+     "__calc__scheduled_debt": {
+      "type": "number"
+     },
+     "__calc__current_value": {
+      "type": "number"
+     },
+     "__calc__additional_debt": {
+      "type": "number"
+     },
+     "__calc__additional_balance": {
+      "type": "number"
+     },
+     "extra_fields": {
+      "$ref": "#/components/schemas/RegistrationExtraFields"
+     },
+     "role": {
+      "$ref": "#/components/schemas/UserRole"
+     },
+     "linked_registrations": {
+      "type": "object",
+      "properties": {
+       "total": {
+        "type": "integer"
+       },
+       "page": {
+        "type": "integer"
+       },
+       "page_size": {
+        "type": "integer"
+       },
+       "settings": {
+        "type": "object"
+       },
+       "data": {
+        "type": "array",
+        "items": {}
+       }
+      }
+     },
+     "schedule": {
+      "type": "object",
+      "nullable": true
+     },
+     "course": {
+      "type": "object",
+      "nullable": true
+     },
+     "buyer": {
+      "type": "object",
+      "nullable": true
+     },
+     "customer": {
+      "type": "object",
+      "nullable": true
+     },
+     "user": {
+      "type": "object",
+      "nullable": true
+     },
+     "pending_identity_claim": {},
+     "application": {
+      "type": "object",
+      "nullable": true
+     },
+     "refund_requests": {
+      "type": "array",
+      "nullable": true
+     },
+     "billing": {
+      "type": "object",
+      "nullable": true
+     }
+    }
+   },
+   "RegistrationExtraFields": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer"
+     },
+     "registration_id": {
+      "type": "integer"
+     },
+     "dob": {
+      "type": "string",
+      "nullable": true
+     },
+     "full_name": {
+      "type": "string",
+      "nullable": true
+     },
+     "address": {
+      "type": "string",
+      "nullable": true
+     },
+     "business_name": {
+      "type": "string",
+      "nullable": true
+     },
+     "business_address": {
+      "type": "string",
+      "nullable": true
+     },
+     "business_id": {
+      "type": "string",
+      "nullable": true
+     },
+     "tax_id": {
+      "type": "string",
+      "nullable": true
+     },
+     "vat": {
+      "type": "string",
+      "nullable": true
+     },
+     "created": {
+      "type": "string",
+      "nullable": true
+     },
+     "updated": {
+      "type": "string",
+      "nullable": true
+     },
+     "identification_number": {
+      "type": "string",
+      "nullable": true
+     },
+     "extra_field_1": {
+      "type": "string",
+      "nullable": true
+     },
+     "extra_field_2": {
+      "type": "string",
+      "nullable": true
+     },
+     "extra_field_3": {
+      "type": "string",
+      "nullable": true
+     },
+     "extra_field_4": {
+      "type": "string",
+      "nullable": true
+     },
+     "extra_field_5": {
+      "type": "string",
+      "nullable": true
+     },
+     "extra_field_6": {
+      "type": "string",
+      "nullable": true
+     },
+     "extra_field_7": {
+      "type": "string",
+      "nullable": true
+     },
+     "extra_field_8": {
+      "type": "string",
+      "nullable": true
+     },
+     "extra_field_9": {
+      "type": "string",
+      "nullable": true
+     },
+     "extra_field_10": {
+      "type": "string",
+      "nullable": true
+     },
+     "extra_field_11": {
+      "type": "string",
+      "nullable": true
+     },
+     "extra_field_12": {
+      "type": "string",
+      "nullable": true
+     },
+     "extra_field_13": {
+      "type": "string",
+      "nullable": true
+     },
+     "extra_field_14": {
+      "type": "string",
+      "nullable": true
+     },
+     "extra_field_15": {
+      "type": "string",
+      "nullable": true
+     },
+     "citizenship": {
+      "type": "string",
+      "nullable": true
+     },
+     "address_structured": {}
+    }
+   },
+   "UserRole": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer"
+     },
+     "company_id": {
+      "$ref": "#/components/schemas/CompanyId"
+     },
+     "user_id": {
+      "type": "integer"
+     },
+     "role": {
+      "type": "string",
+      "enum": [
+       "owner",
+       "main_member",
+       "member",
+       "external_member",
+       "assistant",
+       "receptionist",
+       "customer",
+       "inactive",
+       "inactive_customer"
+      ]
+     },
+     "created": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "updated": {
+      "type": "string",
+      "format": "date-time"
+     }
+    }
+   },
+   "Session": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer"
+     },
+     "company_id": {
+      "$ref": "#/components/schemas/CompanyId"
+     },
+     "course_id": {
+      "type": "integer"
+     },
+     "schedule_id": {
+      "type": "integer"
+     },
+     "trainer_id": {
+      "$ref": "#/components/schemas/InstructorId"
+     },
+     "place_id": {
+      "type": "integer"
+     },
+     "room_id": {
+      "type": "integer"
+     },
+     "summary_filled_by": {
+      "type": "integer"
+     },
+     "summary_public_filled_by": {
+      "type": "integer"
+     },
+     "summary_public_unlocked_by": {
+      "type": "integer"
+     },
+     "trainer_rate_type_id": {
+      "type": "integer"
+     },
+     "__calc__attendance__going": {
+      "type": "integer"
+     },
+     "__calc__attendance__canceled": {
+      "type": "integer"
+     },
+     "__calc__attendance__waitlist": {
+      "type": "integer"
+     },
+     "__calc__attendance__noshow": {
+      "type": "integer"
+     },
+     "__calc__attendance__attended": {
+      "type": "integer"
+     },
+     "__calc__attendance__ignore": {
+      "type": "integer"
+     },
+     "__calc__attendance__deleted": {
+      "type": "integer"
+     },
+     "__calc__attendance__hold": {
+      "type": "integer"
+     },
+     "duration": {
+      "type": "integer"
+     },
+     "__calc__event_number": {
+      "type": "integer"
+     },
+     "replaced_by": {
+      "type": "integer"
+     },
+     "replacement_for": {
+      "type": "integer"
+     },
+     "canceled_by": {
+      "type": "integer"
+     },
+     "rescheduled_by": {
+      "type": "integer"
+     },
+     "live_stream": {
+      "type": "integer"
+     },
+     "video_expires_in": {
+      "type": "integer"
+     },
+     "original_trainer_id": {
+      "type": "integer"
+     },
+     "deleted_by_user_id": {
+      "type": "integer"
+     },
+     "__calc__effective_capacity": {
+      "type": "integer",
+      "nullable": true
+     },
+     "name": {
+      "type": "string",
+      "nullable": true
+     },
+     "summary": {
+      "type": "string",
+      "nullable": true
+     },
+     "summary_public": {
+      "type": "string",
+      "nullable": true
+     },
+     "status": {
+      "type": "string",
+      "nullable": true,
+      "enum": [
+       "scheduled",
+       "unplanned",
+       null
+      ]
+     },
+     "date": {
+      "type": "string",
+      "nullable": true,
+      "format": "date-time"
+     },
+     "created": {
+      "type": "string",
+      "nullable": true,
+      "format": "date-time"
+     },
+     "updated": {
+      "type": "string",
+      "nullable": true,
+      "format": "date-time"
+     },
+     "summary_filled_at": {
+      "type": "string",
+      "nullable": true
+     },
+     "summary_public_filled_at": {
+      "type": "string",
+      "nullable": true,
+      "format": "date-time"
+     },
+     "__calc__event_trainer": {
+      "type": "string",
+      "nullable": true
+     },
+     "__calc__event_place": {
+      "type": "string",
+      "nullable": true
+     },
+     "video_expiry": {
+      "type": "string",
+      "nullable": true
+     },
+     "canceled_at": {
+      "type": "string",
+      "nullable": true
+     },
+     "cancellation_reasoning": {
+      "type": "string",
+      "nullable": true
+     },
+     "cancellation_reasoning_public": {
+      "type": "string",
+      "nullable": true
+     },
+     "__schedule_segments__name": {
+      "type": "string",
+      "nullable": true
+     },
+     "__schedule_segments__id": {
+      "type": "string",
+      "nullable": true
+     },
+     "original_date": {
+      "type": "string",
+      "nullable": true
+     },
+     "deleted_at": {
+      "type": "string",
+      "nullable": true
+     },
+     "status_before_delete": {
+      "type": "string",
+      "nullable": true
+     },
+     "__calc__glue_key": {
+      "type": "string",
+      "nullable": true
+     },
+     "is_custom_replacement_event": {
+      "type": "boolean"
+     },
+     "summary_public_locked": {
+      "type": "boolean"
+     },
+     "billable": {
+      "type": "boolean"
+     },
+     "substituted": {
+      "type": "boolean"
+     },
+     "trainer_payout_percentage": {
+      "type": "number"
+     },
+     "course": {
+      "type": "object",
+      "nullable": true
+     },
+     "schedule": {},
+     "__calc__replacement_for__date": {},
+     "__calc__replaced_by__date": {},
+     "__calc__canceled_by__full_name": {},
+     "event_credit_applied": {
+      "type": "boolean",
+      "nullable": true
+     },
+     "event_debit_applied": {
+      "type": "boolean",
+      "nullable": true
+     },
+     "glue_key": {},
+     "glued_with": {
+      "type": "array",
+      "nullable": true
+     },
+     "is_glued": {
+      "type": "boolean",
+      "nullable": true
+     }
+    }
+   },
+   "InstructorId": {
+    "type": "integer"
+   },
+   "SessionAttendance": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer"
+     },
+     "event_id": {
+      "type": "integer"
+     },
+     "cancellation_reason": {
+      "type": "string",
+      "nullable": true
+     },
+     "replacement_for": {
+      "type": "integer"
+     },
+     "created": {
+      "type": "integer"
+     },
+     "modified": {
+      "type": "integer"
+     },
+     "attendance": {
+      "type": "string",
+      "nullable": true
+     },
+     "moved": {
+      "type": "boolean"
+     },
+     "replacement": {
+      "type": "boolean"
+     },
+     "credit_id": {
+      "type": "integer"
+     },
+     "is_free_event": {
+      "type": "boolean"
+     },
+     "type": {
+      "type": "string",
+      "nullable": true,
+      "enum": [
+       "regular",
+       "make_up",
+       "free_event",
+       "additional_session",
+       "waitlist",
+       null
+      ]
+     },
+     "waitlist_credit_id": {
+      "type": "integer"
+     },
+     "user_id": {
+      "type": "integer"
+     },
+     "full_name": {
+      "type": "string",
+      "nullable": true
+     },
+     "email": {
+      "type": "string",
+      "nullable": true
+     },
+     "phone": {
+      "type": "string",
+      "nullable": true
+     },
+     "company_id": {
+      "type": "integer",
+      "$ref": "#/components/schemas/CompanyId"
+     },
+     "registration_id": {
+      "type": "integer"
+     },
+     "note": {
+      "type": "string",
+      "nullable": true
+     },
+     "paid": {
+      "type": "integer",
+      "format": "float"
+     },
+     "slots": {
+      "type": "integer"
+     },
+     "attendance_management": {
+      "type": "string",
+      "nullable": true
+     },
+     "registration_status": {
+      "type": "string",
+      "nullable": true
+     },
+     "calc__unused_replacements": {
+      "type": "integer"
+     },
+     "payment_balance": {
+      "type": "integer",
+      "nullable": true
+     },
+     "payment_debt": {
+      "type": "integer",
+      "nullable": true
+     },
+     "payment_paid": {
+      "type": "integer",
+      "nullable": true
+     },
+     "__calc__paid": {
+      "type": "integer",
+      "nullable": true
+     },
+     "payment_status": {
+      "type": "string",
+      "nullable": true
+     },
+     "currency": {
+      "type": "string",
+      "nullable": true
+     },
+     "currency_rate": {
+      "type": "number",
+      "nullable": true
+     },
+     "__calc__buyer_person_id": {
+      "type": "integer"
+     },
+     "__calc__customer_person_id": {
+      "type": "integer"
+     },
+     "ef_dob": {
+      "type": "string",
+      "nullable": true
+     },
+     "ef_full_name": {
+      "type": "string",
+      "nullable": true
+     },
+     "ef_address": {
+      "type": "string",
+      "nullable": true
+     },
+     "replacement_in": {
+      "type": "integer"
+     },
+     "internal_note": {
+      "type": "string",
+      "nullable": true
+     },
+     "email_verified": {
+      "type": "boolean",
+      "nullable": true
+     },
+     "email_rejected": {
+      "type": "boolean",
+      "nullable": true
+     },
+     "phone_verified": {
+      "type": "boolean",
+      "nullable": true
+     },
+     "extra_fields": {
+      "type": "object",
+      "nullable": true
+     },
+     "buyer": {
+      "type": "object",
+      "nullable": true
+     },
+     "customer": {
+      "type": "object",
+      "nullable": true
+     },
+     "trial_event_ids": {
+      "type": "array",
+      "nullable": true
+     },
+     "other_company_attendance": {
+      "type": "array",
+      "nullable": true,
+      "items": {}
+     },
+     "entrance_voucher": {
+      "type": "object",
+      "nullable": true
+     },
+     "video_statistic": {
+      "type": "array",
+      "nullable": true,
+      "items": {}
+     },
+     "google_forms_summary": {}
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,6 @@
+# Differences of the API document that are left out of the changelog on purpose (npm run changelog:check).
+#
+# - difference: get_events/x-zooza-sdk:none>270fb22b01   # the key that changelog:check prints
+#   reason: Why a partner doesn't need to know.
+#   release: v3-doc-2026.12.31-2                         # add it once the document is released
+[]
