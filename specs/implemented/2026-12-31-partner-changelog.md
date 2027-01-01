@@ -1,7 +1,7 @@
 ---
 spec_id: DOC-20261231-002
 title: "Partner changelog: one record per change, published as a page and a feed"
-status: in_progress
+status: implemented
 created: 2026-12-31
 updated: 2027-01-01
 author: api-docs
@@ -12,7 +12,7 @@ depends_on: [DOC-20261120-001, DOC-20261231-001]
 related_handoffs: []
 tags: [api, v3, sdk, widgets, changelog, notifications]
 feature_branch: feature-partner-changelog
-changelog: ""
+changelog: "exclude"
 changelog_version: ""
 changelog_date: ""
 docs_version: ""
@@ -150,16 +150,17 @@ service on top reads that feed and keeps its own state.
 ## Acceptance Criteria
 
 Phase 1:
-- [ ] A changed document with an unrecorded difference fails the build, and the message names it.
-- [ ] An enum value that is renamed or removed is reported as breaking. The 15 December document is the test case.
-- [ ] A `breaking` entry without `action`, a duplicate id, or an unknown value fails the build.
-- [ ] A published id can't be removed or renamed.
-- [ ] The page filters by impact, product, API version, audience and stage, searches titles and texts, and keeps the filters in the address.
-- [ ] The page is usable without JavaScript, by keyboard and on a phone.
-- [ ] The page and the feed are tried with 5,000 generated entries.
-- [ ] The JSON feed, its yearly files and both Atom feeds are valid and contain nothing from `internal:`. The wording check covers them.
-- [ ] Every document tag since 2026-11-22 and every SDK release has its entries, including `GET /attendance` on 2 December.
-- [ ] Links into `/api/changes` still work.
+- [x] A changed document with an unrecorded difference fails the build, and the message names it.
+- [x] An enum value that is renamed or removed is reported as breaking. The 15 December document is the test case.
+- [x] A `breaking` entry without `action`, a duplicate id, or an unknown value fails the build.
+- [x] A published id can't be removed or renamed. (Takes effect for the first 32 entries with the next `v3-doc-*` tag, when the
+  baseline records their ids.)
+- [x] The page filters by impact, product, API version, audience and stage, searches titles and texts, and keeps the filters in the address.
+- [x] The page is usable without JavaScript, by keyboard and on a phone.
+- [x] The page and the feed are tried with 5,000 generated entries.
+- [x] The JSON feed, its yearly files and both Atom feeds are valid and contain nothing from `internal:`. The wording check covers them.
+- [x] Every document tag since 2026-11-22 and every SDK release has its entries, including `GET /attendance` on 2 December.
+- [x] Links into `/api/changes` still work.
 
 ## Project Context
 
@@ -179,3 +180,6 @@ publish. A security fix is described by what changed for the caller, not as a se
 1. Phase 2: where its state lives (proposal in section 4, api-v1 has to agree) and who gets emails by default.
 2. Phase 3: what notice we promise.
 3. Widgets: which releases count, and who writes their entries? Needs `widgets-v1`.
+
+- 2027-01-01: phase 1 is live with 32 entries. Phases 2 (notifications) and 3 (advance notice) get their own specs. Excluded from the
+  changelog for customers on purpose: this one is for partners.
