@@ -144,6 +144,13 @@ What I want to build:
 
 Language: [Node.js / Python / PHP / other] (for Node.js, use the official SDK @zooza/api: https://docs.zooza.online/sdks/javascript)`}</AiPrompt>
 
+## What changed
+
+The [changelog](/changelog) lists every change to the API and the SDKs, newest first. You can filter it, search it, or
+subscribe to its feeds: [every change](pathname:///changelog/atom.xml), or
+[breaking and major changes only](pathname:///changelog/breaking-and-major.xml). Programs can read it as
+[JSON](pathname:///changelog.json). When a change needs longer instructions, they are on [API changes](changes.md).
+
 ## Next steps
 
 - [Getting started](getting-started.md): key → token → first call
@@ -155,6 +162,7 @@ Language: [Node.js / Python / PHP / other] (for Node.js, use the official SDK @z
   [Set up a term](guides/set-up-a-term.md)
 - Mobile apps: [Passkeys](mobile-apps/passkeys.md), [Push notifications](mobile-apps/push-notifications.md),
   [Push troubleshooting](mobile-apps/push-troubleshooting.md)
+- [Changelog](/changelog): what changed in the API and the SDKs
 - [Keys](keys.md): creating, rotating and revoking keys, and security practices
 - [API reference](/api/reference): every operation
 

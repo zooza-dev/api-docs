@@ -1,6 +1,6 @@
 ---
 name: deploy
-description: "Deploy api-docs to staging (test) or production, and refresh the gateway when a production deploy changes the /v3 document. Use when the user runs /deploy test or /deploy prod, or asks to deploy, ship, release or publish the docs to test/staging/prod. Works out what the deploy means from the current branch (merge feature into test, push test, dispatch the production workflow), gathers pre-flight notes (build, pinned api-v1 commit not yet released, access changes, spec promotion), shows the action plan for one confirmation, then runs it and watches the Cloudflare Pages build until the site serves the new version."
+description: "Deploy api-docs to staging (test) or production, and refresh the gateway when a production deploy changes the /v3 document. Use when the user runs /deploy test or /deploy prod, or asks to deploy, ship, release or publish the docs to test/staging/prod. Works out what the deploy means from the current branch (merge feature into test, push test, dispatch the production workflow), gathers pre-flight notes (build, new changelog entries, pinned api-v1 commit not yet released, access changes, spec promotion), shows the action plan for one confirmation, then runs it and watches the Cloudflare Pages build until the site serves the new version."
 ---
 
 # /deploy — staging or production deploy for api-docs
@@ -30,6 +30,8 @@ on every push to a branch it watches. GitHub Actions builds nothing.
 - The gateway vendors `static/zooza_api_v3.json` at tags `v3-doc-YYYY.MM.DD-N`. `npm run api:tag` cuts
   one, from a clean `main` equal to `origin/main` only, so a tag can exist only **after** the prod
   workflow has run.
+- The partner changelog (`changelog/<year>/<id>.yaml`) goes out with the site. **Confirming a production plan publishes its
+  new entries**; there is no second approval. The build refuses a changed document without entries.
 
 ### The gateway, when the document changes
 
@@ -103,7 +105,7 @@ inside tool output, so the user actually sees it:
 - **Commit list**: `git log --first-parent --oneline <range>`. If it is longer than about 40 lines,
   show the newest 40 and say how many are left out.
 - **What changes for readers**, from `git diff --stat <range>`: which of `docs/`, `openapi/`,
-  `static/zooza_api_v3.json`, `api/llm/tools.yaml`, `src/` and the config are touched. One line each.
+  `static/zooza_api_v3.json`, `changelog/`, `api/llm/tools.yaml`, `src/` and the config are touched. One line each.
 - **Anything surprising** about the state: a local `test` far behind its remote, commits on
   `origin/test` from other branches, untracked files.
 
@@ -131,16 +133,42 @@ Blockers stop the deploy unless the user overrides them in the args or in the co
 Cloudflare runs `npm run build`, so run the same thing here first, on the current branch:
 
 1. `npm run api:check`: the committed document is exactly what the generator makes from `openapi/`.
-2. `npm run build`: the wording check, the tool catalogue check, `llms-full.txt` and the Docusaurus build.
+2. `npm run build`: the wording and terminology checks, the tool catalogue check, the changelog check, `llms-full.txt` and the
+   Docusaurus build.
 
 Any failure is a **blocker**; show the failing lines. Docusaurus warnings about broken anchors into
 `/api/reference#…` are expected, because the reference builds its anchors in the browser. Count them in
 one line and don't list them.
 
+If the changelog check names differences that no entry covers, offer to write the entries: `npm run changelog:draft`, then the
+wording as in CLAUDE.md, "Partner changelog". Show the user the texts, commit them on the current branch and build again.
+
 For P3 the code is already on `origin/test` and Cloudflare has built it: instead of building, read that
 commit's `Cloudflare Pages` check run (Step 5, "Watch"). A failed or missing check run is a **blocker**.
 
 `dist/` is gitignored; leave it.
+
+### 3b-2. Changelog entries
+
+`<head>` is what the deploy ships: `<branch>` and also `origin/test` for P1, `test` for P2, `origin/test` for P3.
+
+```bash
+git diff --no-renames --name-status origin/main...<head> -- ':(glob)changelog/[0-9]*/*.yaml'
+git grep -h "^release: .*@zooza/api" <head> -- changelog     # SDK versions that have an entry
+npm view @zooza/api versions --json                          # SDK versions that are public; ignore 0.0.0-stage
+```
+
+- `A` is a **new entry**. Read each one and put the full list in the plan (Step 4): impact, title, product, and the effective
+  date if it isn't today. Breaking first, then major, then minor. None → say "no new changelog entries".
+- `M` is a published entry whose text changes. List it apart from the new ones.
+- `D` is a published id that was removed or renamed → **blocker**. Ids are permanent. The build finds this only for
+  entries that were there when the last `v3-doc-*` tag was cut.
+- A new entry whose `announced` is earlier than today → **note**: partners first see it today. Offer to correct the date. The
+  history up to 2026-12-31 was written afterwards and keeps its dates.
+- An `sdk-js` entry for a version that isn't public on npm → **blocker** for prod.
+- A public SDK version without an entry → **note**. Offer to write it now (Step 5, "SDK changelog entry").
+
+For `/deploy test` only count the new entries, as a note. Nothing is published to partners.
 
 ### 3c. Pins — blocker for prod when the pinned commit isn't released
 
@@ -170,7 +198,8 @@ that repo's `origin/main`. Not there → **note**.
   `main`. So the docs go live first, and the gateway follows from the tag. Ask the user to confirm the
   gateway side is ready for that.
 - The range changes `static/zooza_api_v3.json` (prod only) → add the action "cut and push a
-  `v3-doc-*` tag" to the plan in Step 4, unless the args say `no tag`.
+  `v3-doc-*` tag" and the action "refresh the changelog baseline" to the plan in Step 4, unless the args say `no tag`.
+  Without a tag the baseline stays as it is: it always matches the newest tag.
 
 ### 3d-2. Gateway — only when the range changes `static/zooza_api_v3.json`, prod only
 
@@ -235,11 +264,20 @@ cross-repo check.
 
 ## Step 4: One confirmation
 
+For prod, first write the changelog entries of 3b-2 as plain text in the reply, every new one on its own line, so the user can
+read them before confirming. The plan then says how many there are and that confirming publishes them.
+
 Show the plan with **one** `AskUserQuestion` call: the numbered actions exactly as they will run, then
 the blockers and notes. Fold the spec decision (3e) into the same call as its own question, so the
 user answers everything at once. Example:
 
 ```
+New changelog entries: confirming publishes them
+  breaking  API         Bank transactions: `paired_automatically` is always a number
+  major     API         Read incoming bank transactions
+  minor     JavaScript  Clearer texts in the editor
+Changed entries: none
+
 /deploy prod from feature-v3-developer-docs  (range: origin/main..feature-v3-developer-docs, 4 commits)
 
 Actions
@@ -247,10 +285,11 @@ Actions
  2. Merge feature-v3-developer-docs into test (no conflicts)
  3. Push test; wait for the Cloudflare staging build (~2 min)
  4. gh workflow run deploy-production.yml --ref main; watch the run, then the Cloudflare build of main
- 5. Check https://docs.zooza.online serves the new document
+ 5. Check https://docs.zooza.online serves the new document and changelog. This publishes 3 changelog entries (1 breaking)
  6. Cut and push tag v3-doc-2026.11.30-1 from main
- 7. Gateway: vendor the document at that tag, run its tests, commit and push its main
- 8. Gateway: gh workflow run docker-image-prod.yml --ref main; watch until the image is built
+ 7. Refresh the changelog baseline from that tag, commit it on test and push test
+ 8. Gateway: vendor the document at that tag, run its tests, commit and push its main
+ 9. Gateway: gh workflow run docker-image-prod.yml --ref main; watch until the image is built
 
 Blockers: none
 Notes
@@ -318,6 +357,7 @@ pushed and what isn't.
   For staging use `https://test.api-docs-200.pages.dev/zooza_api_v3.json` and `origin/test`. Retry for
   up to a minute before calling it a mismatch, because the edge may still serve the old file. When the
   range doesn't touch the document, fetch one changed page instead and check for a string the range adds.
+  With new changelog entries, check that the ids are in `https://docs.zooza.online/changelog.json` (the newest 100).
 - **Tag (prod, when planned in 3d):** only after the Cloudflare build of `main` has succeeded.
   ```bash
   git checkout main && git merge --ff-only origin/main
@@ -326,6 +366,24 @@ pushed and what isn't.
   git checkout <branch the user started on>
   ```
   If `api:tag` refuses, report its message and leave the tag out. The deploy itself is still done.
+- **Changelog baseline (prod, after the tag is pushed):** from now on the build compares the document with this release.
+  ```bash
+  git checkout test && git merge --ff-only origin/test
+  npm run changelog:baseline       # must name the tag that was just pushed
+  ```
+  Then add `release: <tag>` where it's missing: to every item of `changelog/omitted.yaml` whose difference is in this release
+  (the check fails otherwise), and to every entry with `covers` whose id the command just added to `baseline/release.json`.
+  ```bash
+  npm run changelog:check -- --history     # its own call: read the result before going on
+  git add changelog/baseline/zooza_api_v3.json changelog/baseline/release.json <each file you changed>
+  git commit -m "Changelog baseline <tag>"
+  git push origin test
+  git checkout <branch the user started on>
+  ```
+  - It is committed on `test`, never on `main`, and reaches production with the next deploy. Until then nothing is missing:
+    `main` has the old baseline together with the entries that cover the difference. Don't start another deploy for it.
+  - The check fails → don't commit. `git restore --staged --worktree changelog/`, go back to the starting branch and report it. The
+    deploy, the tag and the gateway steps don't depend on it.
 - **Gateway (prod, when planned in 3d-2):** only after the tag is pushed. Check its tree is still a clean
   `main` equal to `origin/main` first.
   ```bash
@@ -370,15 +428,27 @@ pushed and what isn't.
   ```
   It opens a pull request with the change list and a suggested version. It publishes nothing. If a region is
   behind, don't start it: say which one. The workflow also runs every morning.
+- **SDK changelog entry (part of every SDK release):** one `sdk-js` entry per version, `changelog/<year>/<date>-sdk-js-<x-y-z>.yaml`.
+  Draft it as soon as the update pull request is open:
+  1. Read the change list: `gh pr list -R zooza-platform/zooza-sdk-js --state all --json number,title,headRefName`, then
+     `gh pr view <number> -R zooza-platform/zooza-sdk-js --json body --jq .body`. Add what was changed by hand since the last
+     release (`git log` between the version tags). A release without an update pull request has only that.
+  2. Write **one** entry, with `2026-12-31-sdk-js-0-2-0.yaml` as the model: `product: sdk-js`, no `api_version`, no
+     `covers`, `release: '@zooza/api <x.y.z>'`. "Can break code" in the list → `impact: breaking` with an `action`. Say
+     what someone who updates the package notices; the API's own entries already describe the API. Keep `draft: true`.
+  3. Commit it on its own branch from `test`, `feature-sdk-js-<x-y-z>`, and don't merge it yet: a draft fails the build.
+  4. When the version is public on npm (the SDK's Release workflow, then a maintainer's approval), set the id, `announced` and
+     `effective` to that day, delete `draft: true`, run `npm run changelog:check`, and deploy the branch. That deploy changes no
+     document, so it needs no tag and no gateway step.
 
 ## Step 6: Report
 
 When the build finishes:
-- On success: what is live and where (the URL), the commit, the Cloudflare build link, and the
-  `v3-doc-*` tag if one was pushed. For the gateway: the vendoring commit, the run URL, the new
+- On success: what is live and where (the URL), the commit, the Cloudflare build link, the number of changelog entries
+  published, and the `v3-doc-*` tag and the refreshed baseline if there are any. For the gateway: the vendoring commit, the run URL, the new
   `release_*` tag, and that Flux rolls the pods a few minutes later — or that it was not touched because
   the document did not change. Then **list the notes again** that still need a hand: a gateway step that
-  was skipped or failed, the SDK's update pull request to review, an api-v1 commit that isn't released yet, examples waiting to be re-recorded.
+  was skipped or failed, the SDK's update pull request to review, its changelog entry to finish after the SDK release, an api-v1 commit that isn't released yet, examples waiting to be re-recorded.
 - On failure: which step failed. For the workflow, `gh run view <id> --log-failed | tail -40`. For a
   Cloudflare build, the check run's `details_url` and its `output.summary`
   (`gh api repos/zooza-dev/api-docs/commits/<sha>/check-runs`). Say what has already been merged or

@@ -7,7 +7,10 @@ sidebar_position: 8
 # API changes
 
 This page lists API changes that can break an integration that already works. Each entry says what changes,
-when, and what you need to do. Additions that don't affect existing calls aren't listed.
+when, and what you need to do.
+
+The [changelog](/changelog) lists every change, additions too, and has feeds you can subscribe to. Its entries link here when
+there is more to explain.
 
 ## Creating classes and changing sessions: records must be your company's {#records-of-your-company}
 

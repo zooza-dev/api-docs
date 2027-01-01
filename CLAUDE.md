@@ -31,8 +31,10 @@ Build pipeline (via `npm run build`):
    code spans) uses `make_up`/`makeup`/`makeUp` or a case variant. The code word is `replacement`; "make-up" stays
    fine in prose, and the page slug `make-up-sessions` stays (handoff api-v1-to-api-docs-20261215-001).
 3. `node scripts/check-tool-catalogue.js` — fails if `api/llm/tools.yaml` points at an operation not in the document
-4. `node scripts/build-llms-full.js` — generates `static/llms-full.txt`
-5. `docusaurus build --out-dir dist` — builds the static site
+4. `node scripts/check-changelog.js` — fails if the `/v3` document differs from the last release in a way no changelog
+   record covers, or a record is wrong or unfinished
+5. `node scripts/build-llms-full.js` — generates `static/llms-full.txt`
+6. `docusaurus build --out-dir dist` — builds the static site
 
 ## API reference (`/v3` only)
 - The docs describe **only the `/v3` API**. The older REST API is never mentioned, not even as legacy. Developers
@@ -67,6 +69,20 @@ Build pipeline (via `npm run build`):
 - Agent tool catalogue: `api/llm/tools.yaml` (curated `/v3` operations as tools; groups/costs come from the
   document's `x-zooza-access`).
 
+## Partner changelog
+Every change a partner can notice in the API or an SDK has a record (spec DOC-20261231-002). Not the changelog for Zooza's customers.
+- Records: `changelog/<year>/<id>.yaml`, one per thing a partner would recognise, not per difference. Keys and allowed values:
+  `scripts/lib/changelog.js`. A published id is permanent. Partners never see `covers:` (the differences it records) and
+  `internal:` (our notes). Differences left out on purpose go in `changelog/omitted.yaml`, with a reason.
+- After a re-pin or another change of the document: `npm run changelog:draft`, merge or split the drafts, add what api-v1's
+  message says about behaviour (no comparison sees that), write the wording, delete `draft: true`, then `npm run changelog:check`.
+- `changelog/baseline/` is the last released document. Refresh it after each `v3-doc-*` tag with `npm run changelog:baseline`
+  (`/deploy prod` does it); never edit it by hand. `npm run changelog:check -- --history` checks every release (needs the tags).
+- An SDK release gets one `sdk-js` record, written from the change list of the SDK's update pull request.
+- Confirming `/deploy prod` publishes the new records. `plugins/changelog` makes `/changelog`, a page per record,
+  `/changelog.json` (a contract: it changes only by addition) and two Atom feeds. `npm run changelog:test` runs the tests.
+- Long instructions stay on `docs/api/changes.md`; the record links there with `details`. Never change its anchors.
+
 ## Branch Strategy
 - Feature branches → `test` (auto-deploys to staging via GitHub Actions)
 - **Do not merge `test` → `main` by hand.** The production workflow performs that
@@ -90,7 +106,9 @@ GitHub Actions.
 - `src/` — React components, CSS, theme overrides
 - `static/` — Static assets (images, generated `/v3` API document, llms.txt, agent-setup.md, robots.txt)
 - `openapi/` — Inputs of the generated `/v3` document (subset + lock, gateway, patch, access, SDK names and behaviour cases, examples + lock)
-- `scripts/` — Build and API scripts (`build-llms-full.js`, `generate-api-doc.js`, `update-subset.js`, `update-examples.js`, `tag-api-doc.js`, `check-api-wording.js`, `check-terminology.js`, `check-tool-catalogue.js`)
+- `changelog/` — Partner changelog records, `omitted.yaml` and `baseline/` (the last released document)
+- `plugins/changelog/` — Publishes the changelog pages and feeds
+- `scripts/` — Build and API scripts (`build-llms-full.js`, `generate-api-doc.js`, `update-subset.js`, `update-examples.js`, `tag-api-doc.js`, `check-api-wording.js`, `check-terminology.js`, `check-tool-catalogue.js`, `check-changelog.js`, `draft-changelog.js`, `changelog-baseline.js`)
 - `api/llm/tools.yaml` — agent tool catalogue
 - `dist/` — Built output (gitignored)
 - `.github/workflows/` — CI/CD pipelines
