@@ -1,0 +1,22 @@
+id: 2026-12-31-read-every-user
+title: Read the list of users page by page
+impact: minor
+type: added
+product: api
+api_version: v3
+audience: [server]
+stage: stable
+announced: 2026-12-31
+effective: 2026-12-31
+operations:
+  - get_registrations
+  - get_users
+release: v3-doc-2026.12.31-1
+summary: >-
+  `GET /users` has the parameters `page` and `page_size`, and the order is fixed, so that pages never overlap.
+  For `GET /registrations`, the reference now says that you can read past the 500 that `total` counts to:
+  continue until a page has fewer registrations than `page_size`.
+covers:
+  - get_users/query/page/added
+  - get_users/query/page_size/added
+internal: Whether `page` already worked on GET /users before it was documented is not known.

@@ -1,0 +1,23 @@
+id: 2026-12-31-invoice-data-key-email
+title: 'Invoices: `key` and `email` removed from `invoice_data`'
+impact: breaking
+type: removed
+product: api
+api_version: v3
+audience: [server]
+stage: stable
+announced: 2026-12-31
+effective: 2026-12-31
+operations:
+  - get_customer_invoices
+  - get_customer_invoices_id
+  - post_customer_invoices
+release: v3-doc-2026.12.31-1
+summary: >-
+  `invoice_data` no longer has `key` and `email`. They were never meant to be part of an invoice. The client's
+  own details have not changed.
+action: If you read `invoice_data.key` or `invoice_data.email`, stop. Nothing replaces them.
+details: /api/changes#invoice-data-key-email
+covers:
+  - schema/Invoice/response/invoice_data/email/removed
+  - schema/Invoice/response/invoice_data/key/removed

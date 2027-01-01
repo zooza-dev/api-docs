@@ -1,0 +1,33 @@
+id: 2026-12-15-error-codes
+title: New error codes `0373` to `0386` and `0389`
+impact: minor
+type: added
+product: api
+api_version: v3
+audience: [server]
+stage: stable
+announced: 2026-12-15
+effective: 2026-12-15
+release: v3-doc-2026.12.15-1
+summary: >-
+  They cover payment plan instalments, email templates and follow-up emails, the app logo, chat conversations,
+  bookings prepared in the chat, and numbers outside the allowed range. The code `0180` now has a value next
+  to its message.
+details: /api/error-codes
+covers:
+  - document/error-code/0180/value:none>alongside
+  - document/error-code/0373/added
+  - document/error-code/0374/added
+  - document/error-code/0375/added
+  - document/error-code/0376/added
+  - document/error-code/0377/added
+  - document/error-code/0378/added
+  - document/error-code/0379/added
+  - document/error-code/0380/added
+  - document/error-code/0381/added
+  - document/error-code/0382/added
+  - document/error-code/0383/added
+  - document/error-code/0384/added
+  - document/error-code/0385/added
+  - document/error-code/0386/added
+  - document/error-code/0389/added

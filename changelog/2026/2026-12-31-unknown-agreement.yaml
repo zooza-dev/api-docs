@@ -1,0 +1,17 @@
+id: 2026-12-31-unknown-agreement
+title: An unknown agreement id is refused
+impact: major
+type: changed
+product: api
+api_version: v3
+audience: [server]
+stage: stable
+announced: 2026-12-31
+effective: 2026-12-31
+operations:
+  - get_agreements_id
+release: v3-doc-2026.12.31-2
+summary: '`GET /agreements/{ID}` refuses an id that does not exist with the error `resource_not_found` (`0065`).'
+internal: >-
+  Seen only in the description. Before, such a call was answered with 200 and an almost empty object,
+  according to handoff api-docs-to-api-v1-20261231; no document said so, so the text does not either.

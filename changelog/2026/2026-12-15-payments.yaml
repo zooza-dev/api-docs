@@ -1,0 +1,40 @@
+id: 2026-12-15-payments
+title: Payments, bank transactions and refunds
+impact: major
+type: added
+product: api
+api_version: v3
+audience: [server]
+stage: stable
+announced: 2026-12-15
+effective: 2026-12-15
+operations:
+  - get_inbound_payments
+  - get_inbound_payments_id
+  - get_payments
+  - get_payments_id
+  - get_payments_id_refunds
+  - get_refund_requests
+  - get_refund_requests_id
+  - get_refunds
+  - get_scheduled_payments
+  - post_payments
+release: v3-doc-2026.12.15-2
+summary: >-
+  Ten new calls. Read the payments of a company, its incoming bank transactions and how they were matched to
+  bookings, refunds, the refunds clients asked for, and the instalments still to be charged. Record payments,
+  charges, discounts and refunds with `POST /payments`. Keys use the access groups they already have.
+action: >-
+  Keys with the access group `core_read` can read this data, and keys with `core_write` can record payments.
+  Give an integration only the groups it needs.
+covers:
+  - get_inbound_payments/added
+  - get_inbound_payments_id/added
+  - get_payments/added
+  - get_payments_id/added
+  - get_payments_id_refunds/added
+  - get_refund_requests/added
+  - get_refund_requests_id/added
+  - get_refunds/added
+  - get_scheduled_payments/added
+  - post_payments/added

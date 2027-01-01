@@ -1,0 +1,27 @@
+id: 2026-12-31-invoice-data-free-form
+title: 'Invoices: the contents of `invoice_data` are no longer documented'
+impact: breaking
+type: changed
+product: api
+api_version: v3
+audience: [server]
+stage: stable
+announced: 2026-12-31
+effective: 2026-12-31
+operations:
+  - get_customer_invoices
+  - get_customer_invoices_id
+  - post_customer_invoices
+release: v3-doc-2026.12.31-2
+summary: >-
+  `invoice_data` is a record of what was sent to the invoicing provider. Its fields depend on the provider and
+  can change, so the reference no longer lists them. The API still returns the same data.
+action: >-
+  Use the invoice's own fields, such as `invoice_no`, `currency` and the totals. If you generate types from
+  our API document, `invoice_data` is now an object without named fields.
+details: /api/changes#invoice-data-free-form
+covers:
+  - schema/Invoice/response/invoice_data/d/removed
+  - schema/Invoice/response/invoice_data/f/removed
+  - schema/Invoice/response/invoice_data/o/removed
+  - schema/Invoice/response/invoice_data/p/removed

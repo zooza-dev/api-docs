@@ -1,0 +1,94 @@
+id: 2026-12-31-more-exact-document
+title: The API document describes the answers more exactly
+impact: major
+type: changed
+product: api
+api_version: v3
+audience: [server]
+stage: stable
+announced: 2026-12-31
+effective: 2026-12-31
+release: v3-doc-2026.12.31-1
+summary: >-
+  Most schemas now list the fields that are always returned as `required`. Such a field can still be `null`. The type of
+  an extra field's `field_options` allows all its shapes, not only the age limit of a date of birth. `points` in
+  `GET /me` is marked as `null` when the budget cannot be determined. Every call that works with an API key also has
+  `x-zooza-sdk`, the name of its method in our SDKs.
+action: >-
+  If you generate types from our API document, generate them again and run your type check. Check that `points` is not
+  `null` before you read it, and which shape `field_options` has.
+covers:
+  - get_agreements_id/x-zooza-sdk:none>270fb22b01
+  - get_attendance/x-zooza-sdk:none>b39fd44fca
+  - get_attendance_view/x-zooza-sdk:none>fd4b50a9f4
+  - get_billing_periods/x-zooza-sdk:none>898a22c6c2
+  - get_calendar/x-zooza-sdk:none>16a7a03d2e
+  - get_courses/x-zooza-sdk:none>09d6d5e4d6
+  - get_courses_id/x-zooza-sdk:none>85da8ad050
+  - get_customer_invoices/x-zooza-sdk:none>602f2d9a9c
+  - get_customer_invoices_download/x-zooza-sdk:none>b0cfd877e7
+  - get_customer_invoices_id/x-zooza-sdk:none>5df73a5400
+  - get_customer_invoices_id_download/x-zooza-sdk:none>316de8ebbd
+  - get_events/x-zooza-sdk:none>80d07dbcbd
+  - get_events_id/x-zooza-sdk:none>7113daeb8f
+  - get_inbound_payments/x-zooza-sdk:none>d016af7586
+  - get_inbound_payments_id/x-zooza-sdk:none>e55d7396d3
+  - get_me/x-zooza-sdk:none>da70ae0b97
+  - get_message_jobs/x-zooza-sdk:none>62d1b3304a
+  - get_message_jobs_id/x-zooza-sdk:none>a683c752a5
+  - get_message_jobs_id_recipients/x-zooza-sdk:none>64c99498bf
+  - get_payments/x-zooza-sdk:none>d0b34937f6
+  - get_payments_id/x-zooza-sdk:none>35c2dc821d
+  - get_payments_id_refunds/x-zooza-sdk:none>c7b92e0b27
+  - get_places/x-zooza-sdk:none>3ede3c0c6f
+  - get_refund_requests/x-zooza-sdk:none>c13bbf5c38
+  - get_refund_requests_id/x-zooza-sdk:none>5f7b12b6ba
+  - get_refunds/x-zooza-sdk:none>1b2120beb8
+  - get_registrations/x-zooza-sdk:none>6409c0de59
+  - get_registrations_id/x-zooza-sdk:none>9f88eacd66
+  - get_scheduled_payments/x-zooza-sdk:none>8109420ef5
+  - get_schedules/x-zooza-sdk:none>bfcb5ce761
+  - get_schedules_id/x-zooza-sdk:none>790d36c574
+  - get_users/x-zooza-sdk:none>70372bcff2
+  - post_courses/x-zooza-sdk:none>2ba668ed10
+  - post_customer_invoices/x-zooza-sdk:none>f519570693
+  - post_events/x-zooza-sdk:none>2cc0e0cfd1
+  - post_extra_fields/x-zooza-sdk:none>a24f6e79f4
+  - post_message_jobs/x-zooza-sdk:none>76ee9714f2
+  - post_message_jobs_id_approve/x-zooza-sdk:none>5039ac2127
+  - post_message_jobs_id_cancel/x-zooza-sdk:none>1769180392
+  - post_payments/x-zooza-sdk:none>f9c8f09169
+  - post_schedules/x-zooza-sdk:none>fe93ac7950
+  - post_token/x-zooza-sdk:none>055cb054b4
+  - put_courses_id/x-zooza-sdk:none>74deb19db2
+  - put_events/x-zooza-sdk:none>0b8054420e
+  - put_events_id/x-zooza-sdk:none>7589140999
+  - put_extra_fields_id/x-zooza-sdk:none>8dfba3dc47
+  - put_registrations_id/x-zooza-sdk:none>268fc388bb
+  - put_schedules_id/x-zooza-sdk:none>b2293544a7
+  - schema/AttendanceRecord/response/always-there:b2910c453e
+  - schema/BankTransaction/response/always-there:3e4bd04514
+  - schema/BillingPeriod/response/always-there:b7940b6a85
+  - schema/CalendarSession/response/always-there:3ad9d9d299
+  - schema/Class/response/always-there:6315001b63
+  - schema/ExtraField/response/always-there:4433b8c9ea
+  - schema/FeedbackQuestion/response/always-there:2d0594f5e1
+  - schema/Invoice/response/always-there:774b998d39
+  - schema/MessageJob/response/always-there:f758e443e6
+  - schema/MessageJobRecipient/response/always-there:aee4b17690
+  - schema/Payment/response/always-there:0a00c23e0b
+  - schema/PaymentRefund/response/always-there:ea55ef7f4e
+  - schema/Programme/response/always-there:8fb4920c5f
+  - schema/Refund/response/always-there:30f7748f3d
+  - schema/RefundRequest/response/always-there:b53382443a
+  - schema/Registration/response/always-there:a4f7a63475
+  - schema/RegistrationDetail/response/always-there:ab0c438046
+  - schema/ScheduledPayment/response/always-there:c16d849b30
+  - schema/Session/response/always-there:c5282691cd
+  - schema/User/response/always-there:33c3ba87df
+  - schema/Venue/response/always-there:3fdf2d772b
+internal: >-
+  One entry for everything that only makes the document more exact. Major, not breaking: the owner decided on 2027-01-01
+  that a stricter type alone is not a breaking change. The second release of the day has the types of field_options and
+  points, and more schemas; those differences are in changelog/omitted.yaml and point here. Whether the API already
+  returned null for points before is not known.

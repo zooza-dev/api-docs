@@ -172,6 +172,10 @@ Keys act on the company's **live data**. There is no sandbox.
   - ASIA: https://asia.api.zooza.app/v3/openapi.json
 
   Check field names against it before relying on them.
+- **What changed**, machine-readable: https://docs.zooza.online/changelog.json has the newest 100 changes to the API and the
+  SDKs, and links to one file per year. When you work on an integration that already exists, or a call stopped working,
+  read the entries since it was written. `impact: "breaking"` can stop working code, and `action` says what to do. To read it
+  as a page: https://docs.zooza.online/changelog/
 - **Guide pages:**
   - [Developer console](https://docs.zooza.online/developer-console/): where keys, widget keys, mobile apps and
     the MCP connector are

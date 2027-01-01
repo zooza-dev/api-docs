@@ -118,6 +118,7 @@ Every failed call throws a `ZoozaError`.
 | `problems` | On a `422`: everything that was wrong with the request. See [Errors](../api/errors.md) |
 | `requestId` | Quote it when you contact support |
 | `mayHaveBeenApplied` | `true` when a write failed but the change may have been made |
+| `repeat` | On a failed write: what sending it again would do if the first one went through. `no_effect`, `duplicate` (a second record) or `side_effect` (such as another email) |
 | `retryAfter` | On a `429`: how many seconds to wait |
 
 ## What it repeats

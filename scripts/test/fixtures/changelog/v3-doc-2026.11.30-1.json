@@ -1,0 +1,245 @@
+{
+ "openapi": "3.0.0",
+ "info": {
+  "title": "Zooza API",
+  "version": "3.0.0"
+ },
+ "paths": {
+  "/attendance": {
+   "get": {
+    "operationId": "get_attendance",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "event_id",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/SessionAttendance"
+         }
+        }
+       }
+      }
+     }
+    },
+    "x-zooza-access": {
+     "groups": [
+      "core_read"
+     ],
+     "cost": 2
+    }
+   }
+  }
+ },
+ "components": {
+  "schemas": {
+   "SessionAttendance": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer"
+     },
+     "event_id": {
+      "type": "integer"
+     },
+     "cancellation_reason": {
+      "type": "string",
+      "nullable": true
+     },
+     "replacement_for": {
+      "type": "integer"
+     },
+     "created": {
+      "type": "integer"
+     },
+     "modified": {
+      "type": "integer"
+     },
+     "attendance": {
+      "type": "string",
+      "nullable": true
+     },
+     "moved": {
+      "type": "boolean"
+     },
+     "replacement": {
+      "type": "boolean"
+     },
+     "credit_id": {
+      "type": "integer"
+     },
+     "is_free_event": {
+      "type": "boolean"
+     },
+     "type": {
+      "type": "string",
+      "nullable": true,
+      "enum": [
+       "regular",
+       "make_up",
+       "free_event",
+       "additional_session",
+       "waitlist"
+      ]
+     },
+     "waitlist_credit_id": {
+      "type": "integer"
+     },
+     "user_id": {
+      "type": "integer"
+     },
+     "full_name": {
+      "type": "string",
+      "nullable": true
+     },
+     "email": {
+      "type": "string",
+      "nullable": true
+     },
+     "phone": {
+      "type": "string",
+      "nullable": true
+     },
+     "company_id": {
+      "type": "integer",
+      "$ref": "#/components/schemas/CompanyId"
+     },
+     "registration_id": {
+      "type": "integer"
+     },
+     "note": {
+      "type": "string",
+      "nullable": true
+     },
+     "paid": {
+      "type": "integer",
+      "format": "float"
+     },
+     "slots": {
+      "type": "integer"
+     },
+     "attendance_management": {
+      "type": "string",
+      "nullable": true
+     },
+     "registration_status": {
+      "type": "string",
+      "nullable": true
+     },
+     "calc__unused_replacements": {
+      "type": "integer"
+     },
+     "payment_balance": {
+      "type": "integer",
+      "nullable": true
+     },
+     "payment_debt": {
+      "type": "integer",
+      "nullable": true
+     },
+     "payment_paid": {
+      "type": "integer",
+      "nullable": true
+     },
+     "__calc__paid": {
+      "type": "integer",
+      "nullable": true
+     },
+     "payment_status": {
+      "type": "string",
+      "nullable": true
+     },
+     "currency": {
+      "type": "string",
+      "nullable": true
+     },
+     "currency_rate": {
+      "type": "number",
+      "nullable": true
+     },
+     "__calc__buyer_person_id": {
+      "type": "integer"
+     },
+     "__calc__customer_person_id": {
+      "type": "integer"
+     },
+     "ef_dob": {
+      "type": "string",
+      "nullable": true
+     },
+     "ef_full_name": {
+      "type": "string",
+      "nullable": true
+     },
+     "ef_address": {
+      "type": "string",
+      "nullable": true
+     },
+     "replacement_in": {
+      "type": "integer"
+     },
+     "internal_note": {
+      "type": "string",
+      "nullable": true
+     },
+     "email_verified": {
+      "type": "boolean",
+      "nullable": true
+     },
+     "email_rejected": {
+      "type": "boolean",
+      "nullable": true
+     },
+     "phone_verified": {
+      "type": "boolean",
+      "nullable": true
+     },
+     "extra_fields": {
+      "type": "object",
+      "nullable": true
+     },
+     "buyer": {
+      "type": "object",
+      "nullable": true
+     },
+     "customer": {
+      "type": "object",
+      "nullable": true
+     },
+     "trial_event_ids": {
+      "type": "array",
+      "nullable": true
+     },
+     "other_company_attendance": {
+      "type": "array",
+      "nullable": true,
+      "items": {}
+     },
+     "entrance_voucher": {
+      "type": "object",
+      "nullable": true
+     },
+     "video_statistic": {
+      "type": "array",
+      "nullable": true,
+      "items": {}
+     },
+     "google_forms_summary": {}
+    }
+   },
+   "CompanyId": {
+    "type": "integer"
+   }
+  }
+ }
+}

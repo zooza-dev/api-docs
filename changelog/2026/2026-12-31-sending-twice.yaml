@@ -1,0 +1,61 @@
+id: 2026-12-31-sending-twice
+title: The reference says what sending a change twice does
+impact: minor
+type: added
+product: api
+api_version: v3
+audience: [server]
+stage: stable
+announced: 2026-12-31
+effective: 2026-12-31
+operations:
+  - delete_user_id_passkeys_id
+  - delete_user_id_push_devices_id
+  - post_courses
+  - post_customer_invoices
+  - post_events
+  - post_extra_fields
+  - post_message_jobs
+  - post_message_jobs_id_approve
+  - post_message_jobs_id_cancel
+  - post_payments
+  - post_schedules
+  - post_user_id_passkeys
+  - post_user_id_passkeys_registration_options
+  - post_user_id_push_devices
+  - put_courses_id
+  - put_events
+  - put_events_id
+  - put_extra_fields_id
+  - put_registrations_id
+  - put_schedules_id
+  - put_user_id_passkeys_id
+  - put_user_id_passkeys_prompt
+release: v3-doc-2026.12.31-1
+summary: >-
+  Every call that changes something now says what happens when you send it again: nothing more (`no_effect`),
+  a second record (`duplicate`), or something else, such as another email (`side_effect`). The API document
+  has it as `x-zooza-repeat`. Use it to decide what to do when no answer arrives.
+covers:
+  - delete_user_id_passkeys_id/x-zooza-repeat:none>no_effect
+  - delete_user_id_push_devices_id/x-zooza-repeat:none>no_effect
+  - post_courses/x-zooza-repeat:none>duplicate
+  - post_customer_invoices/x-zooza-repeat:none>side_effect
+  - post_events/x-zooza-repeat:none>duplicate
+  - post_extra_fields/x-zooza-repeat:none>no_effect
+  - post_message_jobs/x-zooza-repeat:none>side_effect
+  - post_message_jobs_id_approve/x-zooza-repeat:none>no_effect
+  - post_message_jobs_id_cancel/x-zooza-repeat:none>no_effect
+  - post_payments/x-zooza-repeat:none>side_effect
+  - post_schedules/x-zooza-repeat:none>duplicate
+  - post_user_id_passkeys/x-zooza-repeat:none>no_effect
+  - post_user_id_passkeys_registration_options/x-zooza-repeat:none>duplicate
+  - post_user_id_push_devices/x-zooza-repeat:none>no_effect
+  - put_courses_id/x-zooza-repeat:none>no_effect
+  - put_events/x-zooza-repeat:none>side_effect
+  - put_events_id/x-zooza-repeat:none>side_effect
+  - put_extra_fields_id/x-zooza-repeat:none>no_effect
+  - put_registrations_id/x-zooza-repeat:none>side_effect
+  - put_schedules_id/x-zooza-repeat:none>no_effect
+  - put_user_id_passkeys_id/x-zooza-repeat:none>no_effect
+  - put_user_id_passkeys_prompt/x-zooza-repeat:none>no_effect

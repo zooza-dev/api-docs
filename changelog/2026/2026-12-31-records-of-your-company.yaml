@@ -1,0 +1,29 @@
+id: 2026-12-31-records-of-your-company
+title: 'Creating classes and changing sessions: records must be your company''s'
+impact: breaking
+type: changed
+product: api
+api_version: v3
+audience: [server]
+stage: stable
+announced: 2026-12-31
+effective: 2026-12-31
+operations:
+  - post_events
+  - post_schedules
+  - put_events
+  - put_events_id
+release: v3-doc-2026.12.31-2
+summary: >-
+  `POST /schedules`, `POST /events` and `PUT /events/{ID}` refuse a record that does not belong to your
+  company, such as an instructor, venue or session, with a `400` and the code `0065`. `PUT /events` still
+  answers `200`, with `updated: false` for a session that is not your company's. An instructor, venue or room
+  that your classes or sessions already use is accepted too.
+action: >-
+  If you only send ids you read from the API for the same company, nothing changes for you. If you keep ids
+  for several companies, check that you send each company its own. After `PUT /events`, check `updated` on
+  every result.
+details: /api/changes#records-of-your-company
+internal: >-
+  Seen only in the descriptions. POST /events has it since v3-doc-2026.12.31-1, the others since
+  v3-doc-2026.12.31-2, both on the same day.

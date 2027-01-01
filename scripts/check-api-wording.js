@@ -7,6 +7,8 @@
  * "Payment gateway" and "SMS gateway" are real product terms and are allowed. The widget loader path
  * /widgets/v1/ is a widget URL, not the retired REST API, and is allowed too.
  *
+ * Changelog records (changelog/) are checked as partners will see them: notes in `internal:` may say anything.
+ *
  * The rules live in scripts/lib/api-wording.js. The generator applies the same rules before it writes
  * static/zooza_api_v3.json, so a finding there means the file was edited by hand: regenerate it.
  *
@@ -19,6 +21,7 @@ const path = require('path');
 const ROOT = path.resolve(__dirname, '..');
 
 const { scanText, scanJson } = require('./lib/api-wording');
+const { loadChangelog, forPublishing } = require('./lib/changelog');
 
 // Developer-facing Markdown/MDX. Widget pages are included: they must not describe the retired REST API either.
 const MD_DIRS = ['docs'];
@@ -42,6 +45,10 @@ for (const abs of files) {
   scanText(path.relative(ROOT, abs), fs.readFileSync(abs, 'utf8'), findings);
 }
 
+// Records that can't be read are changelog:check's to report.
+const records = loadChangelog(path.join(ROOT, 'changelog')).entries;
+for (const { file, entry } of records) scanJson(file, forPublishing(entry), '', findings);
+
 const docFindings = [];
 const openapiAbs = path.join(ROOT, OPENAPI_FILE);
 if (fs.existsSync(openapiAbs)) {
@@ -50,7 +57,7 @@ if (fs.existsSync(openapiAbs)) {
 
 if (findings.length || docFindings.length) {
   if (findings.length) {
-    console.error(`[check-api-wording] ${findings.length} problem(s) in our pages:\n  ` + findings.join('\n  '));
+    console.error(`[check-api-wording] ${findings.length} problem(s) in our pages and changelog:\n  ` + findings.join('\n  '));
   }
   if (docFindings.length) {
     console.error(
@@ -60,4 +67,4 @@ if (findings.length || docFindings.length) {
   }
   process.exit(1);
 }
-console.log(`[check-api-wording] OK (${files.length} pages + ${OPENAPI_FILE})`);
+console.log(`[check-api-wording] OK (${files.length} pages + ${records.length} changelog records + ${OPENAPI_FILE})`);

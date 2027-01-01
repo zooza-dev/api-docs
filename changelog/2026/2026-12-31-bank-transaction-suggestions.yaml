@@ -1,0 +1,22 @@
+id: 2026-12-31-bank-transaction-suggestions
+title: Bank transactions show the bookings they may belong to
+impact: minor
+type: added
+product: api
+api_version: v3
+audience: [server]
+stage: stable
+announced: 2026-12-31
+effective: 2026-12-31
+operations:
+  - get_inbound_payments
+  - get_inbound_payments_id
+release: v3-doc-2026.12.31-1
+summary: >-
+  A bank transaction that waits to be matched lists likely bookings in `suggestions`, best first, with the
+  reason why it was not matched automatically. Filter with `has_suggestions`. The new field `paired_by_name`
+  is `true` when Zooza matched a transaction by the payer's name.
+covers:
+  - get_inbound_payments/query/has_suggestions/added
+  - schema/BankTransaction/response/paired_by_name/added
+  - schema/BankTransaction/response/suggestions/added

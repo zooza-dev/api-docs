@@ -13,6 +13,7 @@
  *  - api/llm/tools.yaml keys and ids (the `purpose` prose is skipped)
  *  - our JSON inputs (openapi/*.json) and the generated /v3 document: keys and values, except prose
  *    fields (description, summary, title)
+ *  - changelog records, only what is published: code spans in the texts, every other value as a whole
  *  - Markdown pages: code spans and code blocks only (that's where wire values appear)
  *
  * Not checked: the public page slug `make-up-sessions` (a URL that stays, spec Open Question 1), prose.
@@ -22,6 +23,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { loadChangelog, forPublishing } = require('./lib/changelog');
 
 const ROOT = path.resolve(__dirname, '..');
 const SELF = path.relative(ROOT, __filename);
@@ -42,6 +44,7 @@ function walk(dir, re) {
   return out;
 }
 
+const codeSpans = (text) => [...text.matchAll(/`([^`]+)`/g)].map((m) => m[1]);
 const rel = (abs) => path.relative(ROOT, abs);
 const findings = [];
 
@@ -119,12 +122,24 @@ for (const f of mdFiles) {
       inFence = !inFence;
       return;
     }
-    const code = inFence ? [line] : [...line.matchAll(/`([^`]+)`/g)].map((m) => m[1]);
+    const code = inFence ? [line] : codeSpans(line);
     for (const c of code) {
       const m = c.match(OLD);
       if (m) findings.push(`${rel(f)}:${i + 1}: "${m[0]}" in code: ${c.slice(0, 120)}`);
     }
   });
+}
+
+// Changelog. The record of the rename names the old value on purpose, as the change notice does.
+const records = loadChangelog(path.join(ROOT, 'changelog')).entries.filter(({ entry }) => entry.id !== '2026-12-15-attendance-type-replacement');
+for (const { file, entry } of records) {
+  for (const [k, v] of Object.entries(forPublishing(entry))) {
+    const code = ['title', 'summary', 'action'].includes(k) ? codeSpans(String(v)) : [v].flat().map(String);
+    for (const c of code) {
+      const m = c.match(OLD);
+      if (m) findings.push(`${file}: "${m[0]}" in ${k}: ${c.slice(0, 120)}`);
+    }
+  }
 }
 
 if (findings.length) {
@@ -134,4 +149,4 @@ if (findings.length) {
   );
   process.exit(1);
 }
-console.log(`[check-terminology] OK (${jsFiles.length + cssFiles.length + jsonFiles.length + mdFiles.length + 1} files)`);
+console.log(`[check-terminology] OK (${jsFiles.length + cssFiles.length + jsonFiles.length + mdFiles.length + records.length + 1} files)`);

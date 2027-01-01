@@ -1,7 +1,7 @@
 # Zooza API Documentation
 
 Documentation site for the [Zooza](https://zooza.online) platform, built with [Docusaurus v3](https://docusaurus.io/).
-It covers the `/v3` API, the widgets and the AI assistants.
+It covers the `/v3` API, the widgets and the AI assistants, and has the changelog for partners.
 
 ---
 
@@ -25,6 +25,8 @@ static/
   llms.txt                   Index for LLMs (llms-full.txt is generated at build)
 openapi/                     Inputs of the /v3 document: api-v1 subset (pinned), gateway operations, patch, access, SDK names
 api/llm/tools.yaml           Agent tool catalogue: curated /v3 operations as named tools
+changelog/                   Partner changelog: one record per change, and a copy of the last released document
+plugins/changelog/           Publishes the changelog as pages and feeds
 scripts/                     Build and API scripts
 src/                         React components, CSS, theme overrides
 .github/workflows/           /v3 document check on pull requests; production promotion
@@ -68,6 +70,12 @@ the build.
 costs are read from the document, never copied. `npm run api:check-tools` validates the catalogue and prints it
 with groups and costs. The build fails if a tool points at an operation that no longer exists.
 
+## The changelog
+
+Every change a partner can notice has a record, `changelog/<year>/<id>.yaml`, published at `/changelog` and in its feeds
+(spec DOC-20261231-002). After a change of the document, `npm run changelog:draft` writes drafts; finish their wording, and
+`npm run changelog:check` passes. The build runs that check.
+
 ---
 
 ## Build pipeline
@@ -77,6 +85,7 @@ with groups and costs. The build fails if a tool points at an operation that no 
 ```
 check-api-wording     pages + /v3 document must not mention internals or the retired API
 check-tool-catalogue  api/llm/tools.yaml must match operations in the document
+check-changelog       every change of the document since the last release must be in changelog/
 build-llms-full       generates static/llms-full.txt
 docusaurus build      compiles the site → dist/
 ```

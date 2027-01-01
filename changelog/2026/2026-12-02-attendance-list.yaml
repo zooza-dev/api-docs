@@ -1,0 +1,43 @@
+id: 2026-12-02-attendance-list
+title: '`GET /attendance` returns an object with attendance records, no longer a list'
+impact: breaking
+type: changed
+product: api
+api_version: v3
+audience: [server]
+stage: stable
+announced: 2026-12-02
+effective: 2026-12-02
+operations:
+  - get_attendance
+  - get_attendance_view
+release: v3-doc-2026.12.02-1
+summary: >-
+  `GET /attendance` now lists the attendance records of the whole company, page by page, with filters such as
+  dates, class, client and status. The records are in `data`, next to `total`, `page` and `page_size`. The
+  register of one session, a plain list, has its own call: `GET /attendance/view`.
+action: >-
+  To read the register of one session, call `GET /attendance/view` with `event_id`. If you generate types from
+  our API document, the answer of `GET /attendance` changes from a list to an object, and it no longer has the
+  parameter `event_id`.
+covers:
+  - get_attendance/200/type:array>object
+  - get_attendance/query/attendance/added
+  - get_attendance/query/course_id/added
+  - get_attendance/query/event_id/removed
+  - get_attendance/query/from/added
+  - get_attendance/query/modified_from/added
+  - get_attendance/query/page/added
+  - get_attendance/query/page_size/added
+  - get_attendance/query/registration_id/added
+  - get_attendance/query/schedule_id/added
+  - get_attendance/query/sort_by/added
+  - get_attendance/query/to/added
+  - get_attendance/query/type/added
+  - get_attendance/query/user_id/added
+  - get_attendance_view/added
+internal: >-
+  Not on /api/changes at the time; this record is its first mention as a breaking change. `GET
+  /attendance?event_id=` was still answered with the register when this was released (handoff
+  api-v1-to-api-docs-20261202, constraint agreed). The reference leaves that out on purpose, so the text does
+  not say that old calls fail, and does not promise that they work.

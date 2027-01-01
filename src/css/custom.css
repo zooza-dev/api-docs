@@ -114,6 +114,23 @@ body {
   letter-spacing: -0.01em;
 }
 
+.navbar__item {
+  white-space: nowrap;
+}
+
+/* The whole menu needs about 1300px; below 997px it's the mobile menu. In between, leave out what's also in the footer. */
+@media (min-width: 997px) and (max-width: 1299px) {
+  .navbar__item.navbar-external {
+    display: none;
+  }
+}
+@media (min-width: 997px) and (max-width: 1140px) {
+  .navbar .DocSearch-Button-Keys,
+  .navbar .DocSearch-Button-Placeholder {
+    display: none;
+  }
+}
+
 /* ── Sidebar ── */
 .menu__link--active {
   color: var(--ifm-color-primary);

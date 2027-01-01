@@ -1,0 +1,18 @@
+id: 2026-12-15-reminder-scheduled-time
+title: See when a session reminder was scheduled
+impact: minor
+type: added
+product: api
+api_version: v3
+audience: [server]
+stage: stable
+announced: 2026-12-15
+effective: 2026-12-15
+operations:
+  - get_attendance
+release: v3-doc-2026.12.15-1
+summary: >-
+  Attendance records have a new field, `notification_queued_at`: when the reminder of the session was
+  scheduled for sending. It is set a few minutes before `notification_sent_at`.
+covers:
+  - schema/AttendanceRecord/response/notification_queued_at/added

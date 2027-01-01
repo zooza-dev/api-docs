@@ -1,0 +1,23 @@
+id: 2026-12-02-replacement-rules-exempt
+title: Exempt a registration from the rules for booking make-up sessions
+impact: minor
+type: added
+product: api
+api_version: v3
+audience: [server]
+stage: stable
+announced: 2026-12-02
+effective: 2026-12-02
+operations:
+  - get_registrations_id
+  - put_registrations_id
+release: v3-doc-2026.12.02-1
+summary: >-
+  With `replacement_rules_exempt`, the client can use the make-up credits earned on a registration even when
+  the company's rules on who may book a make-up session online would refuse them. You can set it and read it
+  back. The new error code `0372` says that a client must be enrolled in a current or upcoming class to book a
+  make-up session.
+covers:
+  - document/error-code/0372/added
+  - put_registrations_id/request/replacement_rules_exempt/added
+  - schema/RegistrationDetail/response/replacement_rules_exempt/added

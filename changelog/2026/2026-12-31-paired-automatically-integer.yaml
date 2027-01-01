@@ -1,0 +1,21 @@
+id: 2026-12-31-paired-automatically-integer
+title: 'Bank transactions: `paired_automatically` is always a number'
+impact: breaking
+type: changed
+product: api
+api_version: v3
+audience: [server]
+stage: stable
+announced: 2026-12-31
+effective: 2026-12-31
+operations:
+  - get_inbound_payments
+  - get_inbound_payments_id
+release: v3-doc-2026.12.31-2
+summary: It is now always `1`, `0` or `null`. It was documented as a string, and the API returned a mix of both.
+action: >-
+  If you compare it with `"1"` or `"0"`, compare it with `1` or `0` instead. If you generate types from our
+  API document, its type changes from string to integer.
+details: /api/changes#paired-automatically-integer
+covers:
+  - schema/BankTransaction/response/paired_automatically/type:string>integer

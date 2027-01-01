@@ -1,0 +1,27 @@
+id: 2026-12-31-amounts-without-decimals
+title: Whole amounts in currencies without decimals
+impact: minor
+type: changed
+product: api
+api_version: v3
+audience: [server]
+stage: stable
+announced: 2026-12-31
+effective: 2026-12-31
+operations:
+  - post_courses
+  - post_payments
+  - post_schedules
+  - put_courses_id
+  - put_events_id
+  - put_registrations_id
+  - put_schedules_id
+release: v3-doc-2026.12.31-1
+summary: >-
+  The reference now says that amounts in JPY, KRW, VND, CLP, KMF, XOF and BIF must be whole numbers. An amount
+  with a fraction is refused with the error `invalid_value`, which names the field.
+action: Send whole numbers in these currencies.
+internal: >-
+  Seen only in the descriptions. Whether the API refused fractions before is not known: the re-pin message
+  does not mention it. Minor, because no company uses such a currency (owner, 2027-01-01). The description of POST /events does not state
+  the rule, so the call is not listed; whether it applies there too, as for PUT /events/{ID}, is not known.

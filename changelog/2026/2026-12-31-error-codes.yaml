@@ -1,0 +1,20 @@
+id: 2026-12-31-error-codes
+title: New error codes `0405`, `0406`, `0426` and `0427`
+impact: minor
+type: added
+product: api
+api_version: v3
+audience: [server]
+stage: stable
+announced: 2026-12-31
+effective: 2026-12-31
+release: v3-doc-2026.12.31-1
+summary: >-
+  `0405` and `0406` are about matching bank payments to bookings. `0426` and `0427` are about exports of
+  attendance and product sales.
+details: /api/error-codes
+covers:
+  - document/error-code/0405/added
+  - document/error-code/0406/added
+  - document/error-code/0426/added
+  - document/error-code/0427/added

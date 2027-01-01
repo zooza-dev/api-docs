@@ -1,0 +1,30 @@
+id: 2026-11-30-billable-sessions
+title: '`billable` alone decides whether a session is charged for'
+impact: major
+type: changed
+product: api
+api_version: v3
+audience: [server]
+stage: stable
+announced: 2026-11-30
+effective: 2026-11-30
+operations:
+  - get_calendar
+  - get_events
+  - get_events_id
+  - post_events
+  - put_events
+  - put_events_id
+release: v3-doc-2026.11.30-1
+summary: >-
+  Prices count the sessions of a class that have `billable` set to `true`, on every class. Before, it was used
+  together with the number of billable sessions set on the class, and when no session was marked, all of them
+  counted. A session created without `billable` is billable. Cancelling a session does not change its
+  `billable`.
+action: >-
+  Send `billable: false` when you create a session that should not be charged for, or cancel one that should
+  no longer be.
+internal: >-
+  Seen only in the descriptions, so the comparison has no difference to cover. Handoff
+  api-v1-to-api-docs-20261130-001 says the default for new sessions was false before; the earlier document did
+  not state a default, so the text does not claim one.

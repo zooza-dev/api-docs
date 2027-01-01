@@ -93,6 +93,12 @@ const sidebars = {
         'api/keys',
         'api/changes',
         {
+          // Made from changelog/ by plugins/changelog.
+          type: 'link',
+          label: 'Changelog',
+          href: '/changelog',
+        },
+        {
           type: 'category',
           label: 'Guides',
           collapsed: false,
