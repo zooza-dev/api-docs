@@ -1,0 +1,18 @@
+id: 2026-12-31-available-currencies
+title: The currencies clients can pay a programme in
+impact: minor
+type: added
+product: api
+api_version: v3
+audience: [server]
+stage: stable
+announced: 2026-12-31
+effective: 2026-12-31
+operations:
+  - get_courses
+release: v3-doc-2026.12.31-2
+summary: >-
+  In lists, a programme that offers other currencies has `available_currencies`: each currency with its
+  exchange rate and the billing profile it is invoiced from. Programmes without other currencies leave it out.
+covers:
+  - schema/Programme/response/available_currencies/added

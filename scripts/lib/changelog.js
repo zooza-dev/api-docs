@@ -3,6 +3,7 @@
  *   - loadChangelog   reads and validates the records and changelog/omitted.yaml
  *   - checkChangelog  also finds differences between the last released document and the current one that no record
  *                     covers, and published ids that are gone
+ *   - checkHistory    the same for every released document, each against the one before it
  *   - forPublishing   the record as partners may see it. Everything published must go through it.
  *
  * Also in changelog/:
@@ -21,6 +22,7 @@ const BASELINE_RELEASE = 'release.json';
 const ID = /^(\d{4})-\d{2}-\d{2}(-[a-z0-9]+)+$/;
 const DOC_TAG = /^v3-doc-(\d{4})\.(\d{2})\.(\d{2})-(\d+)$/;
 const SDK_RELEASE = /^@zooza\/api \d+\.\d+\.\d+$/;
+const PAGE = /^(\/[a-z0-9-]+)+(#[a-z0-9-]+)?$/;
 const IMPACTS = ['breaking', 'major', 'minor'];
 const TYPES = ['added', 'changed', 'deprecated', 'removed', 'fixed'];
 const PRODUCTS = ['api', 'sdk-js', 'widgets', 'mcp', 'webhooks', 'console'];
@@ -59,8 +61,12 @@ const FIELDS = {
   release: { public: true, check: line },
   summary: { public: true, required: true, check: text },
   action: { public: true, check: text },
+  // A page of this site with more about the change, such as its instructions on /api/changes.
+  details: { public: true, check: (v) => (typeof v === 'string' && PAGE.test(v) ? undefined : 'must be a page of this site, such as /api/changes#invoice-data') },
   covers: { check: listOf(line) },
   internal: { check: text },
+  // Set by changelog:draft. Any value is refused, so a draft can't be released.
+  draft: { check: () => 'is still there: finish the wording, then delete that line' },
 };
 
 function isDate(v) {
@@ -179,6 +185,15 @@ function loadOmitted(file, errors) {
   });
 }
 
+/** What's wrong with a record's `details`: the page or its heading isn't in docs/. */
+function detailsProblem(link, docs) {
+  const [page, anchor] = link.split('#');
+  const file = [`${page}.md`, `${page}.mdx`, `${page}/index.md`].map((f) => path.join(docs, f)).find((f) => fs.existsSync(f));
+  if (!file) return `details: there is no page ${page}`;
+  if (anchor && !fs.readFileSync(file, 'utf8').includes(`{#${anchor}}`)) return `details: ${page} has no heading {#${anchor}}`;
+  return undefined;
+}
+
 /** The record as partners may see it: known public keys only, so `internal`, `covers` and anything new stay out. */
 function forPublishing(entry) {
   return Object.fromEntries(Object.entries(FIELDS).filter(([k, f]) => f.public && entry[k] !== undefined).map(([k]) => [k, entry[k]]));
@@ -195,19 +210,25 @@ function readBaseline(dir) {
 }
 
 /**
- * Checks the whole changelog against the current document. Returns { errors, entries, differences }.
+ * Checks the whole changelog against the current document. Returns { errors, entries, omitted, differences, missing };
+ * `missing` has the differences nothing explains. With `docs`, the folder of the pages, links to them are checked too.
  *
  * Only what's new since the baseline can explain a difference. A record or an omission of an earlier release has
  * explained its own, and the same difference can come back later.
  */
-function checkChangelog(dir, doc) {
+function checkChangelog(dir, doc, { docs } = {}) {
   let baseline;
   try {
     baseline = readBaseline(dir);
   } catch (e) {
-    return { errors: [`changelog/baseline: can't be read (${e.message}). Restore it, or run npm run changelog:baseline`], entries: [], differences: [] };
+    return { errors: [`changelog/baseline: can't be read (${e.message}). Restore it, or run npm run changelog:baseline`], entries: [], omitted: [], differences: [], missing: [] };
   }
   const { entries, omitted, errors } = loadChangelog(dir, { operations: [...baseline.operations, ...operationIds(baseline.doc), ...operationIds(doc)] });
+
+  for (const { file, entry } of docs ? entries : []) {
+    const wrong = typeof entry.details === 'string' && PAGE.test(entry.details) && detailsProblem(entry.details, docs);
+    if (wrong) errors.push(`${file}: ${wrong}`);
+  }
 
   const ids = new Set(entries.map(({ entry }) => entry.id));
   for (const id of baseline.entries) {
@@ -230,7 +251,43 @@ function checkChangelog(dir, doc) {
 
   const missing = differences.filter((d) => !explained.has(d.key));
   for (const d of missing) errors.push(`not in the changelog: ${d.key}${d.breaking ? ' (breaking)' : ''}: ${d.text}`);
-  return { errors, entries, differences, missing };
+  return { errors, entries, omitted, differences, missing };
 }
 
-module.exports = { loadChangelog, checkChangelog, entryProblems, forPublishing, readBaseline, compareTags, DOC_TAG, BASELINE_DOC, BASELINE_RELEASE };
+/**
+ * Checks every released document against the one before it. Returns { errors, differences }, the number of them.
+ *
+ *   releases   [{ tag, doc, records }], oldest first; `records` are the ids in the repo at that tag
+ *
+ * A record belongs to the release it names, or else to the first one that has it. In none yet: checkChangelog's job.
+ */
+function checkHistory({ entries, omitted }, releases) {
+  const errors = [];
+  const explained = new Map(releases.map(({ tag }) => [tag, []]));
+  const explain = (file, release, keys) => {
+    if (!release) return;
+    if (!explained.has(release)) errors.push(`${file}: there is no release ${release}`);
+    else explained.get(release).push(...keys.map((key) => ({ file, key })));
+  };
+  for (const { file, entry } of entries) {
+    if (entry.product !== 'api') continue;
+    const first = releases.find((r) => (r.records || []).includes(entry.id));
+    explain(file, entry.release || (first && first.tag), Array.isArray(entry.covers) ? entry.covers : []);
+  }
+  for (const o of omitted) explain('changelog/omitted.yaml', o.release, [o.difference]);
+
+  let differences = 0;
+  releases.forEach(({ tag, doc }, i) => {
+    const found = i ? compareApiDocs(releases[i - 1].doc, doc) : [];
+    const keys = new Set(found.map((d) => d.key));
+    const named = new Set(explained.get(tag).map(({ key }) => key));
+    differences += found.length;
+    for (const { file, key } of explained.get(tag)) {
+      if (!keys.has(key)) errors.push(`${file}: "${key}" isn't a difference of ${tag}${i ? ` from ${releases[i - 1].tag}` : ', the first release'}`);
+    }
+    for (const d of found) if (!named.has(d.key)) errors.push(`${tag}: not in the changelog: ${d.key}${d.breaking ? ' (breaking)' : ''}: ${d.text}`);
+  });
+  return { errors, differences };
+}
+
+module.exports = { loadChangelog, checkChangelog, checkHistory, entryProblems, forPublishing, readBaseline, compareTags, DOC_TAG, BASELINE_DOC, BASELINE_RELEASE };

@@ -1,0 +1,47 @@
+id: 2026-11-30-session-budget
+title: '`events_budget` replaces `billable_events` on classes and programmes'
+impact: major
+type: deprecated
+product: api
+api_version: v3
+audience: [server]
+stage: stable
+announced: 2026-11-30
+effective: 2026-11-30
+operations:
+  - get_courses
+  - get_courses_id
+  - get_schedules
+  - get_schedules_id
+  - post_courses
+  - post_schedules
+  - put_courses_id
+  - put_schedules_id
+release: v3-doc-2026.11.30-1
+summary: >-
+  The number of sessions a class is planned to have is now called `events_budget`. It does not affect prices.
+  `billable_events` is deprecated: it still works and holds the same value. The class filters `under_billable`
+  and `over_billable` are deprecated too, in favour of `under_budget` and `over_budget`. The old and the new names
+  filter the same way: `under_budget` compares the budget with the sessions already held, and `over_budget` with all
+  scheduled sessions. Cancelled sessions do not count.
+action: Use the new names. When you send both `events_budget` and `billable_events`, `events_budget` is used.
+internal: >-
+  The earlier document described the filters only as fewer or more sessions than the billable count. Whether cancelled
+  and future sessions counted then is not known, so the text says only what the filters do now.
+covers:
+  - get_schedules/query/over_budget/added
+  - get_schedules/query/under_budget/added
+  - parameter/Over_Billable/deprecated:none>true
+  - parameter/Under_Billable/deprecated:none>true
+  - post_schedules/request/billable_events/deprecated:none>true
+  - post_schedules/request/events_budget/added
+  - put_courses_id/request/billable_events/deprecated:none>true
+  - put_courses_id/request/events_budget/added
+  - put_schedules_id/request/billable_events/deprecated:none>true
+  - put_schedules_id/request/events_budget/added
+  - schema/Class/response/__courses__billable_events/deprecated:none>true
+  - schema/Class/response/__courses__events_budget/added
+  - schema/Class/response/billable_events/deprecated:none>true
+  - schema/Class/response/events_budget/added
+  - schema/Programme/response/billable_events/deprecated:none>true
+  - schema/Programme/response/events_budget/added

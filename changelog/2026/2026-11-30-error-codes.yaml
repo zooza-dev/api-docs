@@ -1,0 +1,19 @@
+id: 2026-11-30-error-codes
+title: New error codes `0369` to `0371`
+impact: minor
+type: added
+product: api
+api_version: v3
+audience: [server]
+stage: stable
+announced: 2026-11-30
+effective: 2026-11-30
+release: v3-doc-2026.11.30-1
+summary: >-
+  `0369`: invoicing is paused after a failed invoicing setup. `0370`: a discount code cannot be used for this
+  booking. `0371`: a saved view was changed by someone else in the meantime.
+details: /api/error-codes
+covers:
+  - document/error-code/0369/added
+  - document/error-code/0370/added
+  - document/error-code/0371/added

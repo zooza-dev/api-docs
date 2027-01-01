@@ -1,0 +1,38 @@
+id: 2026-12-31-cancel-with-accommodation
+title: Cancelling a registration that has an accommodation room
+impact: minor
+type: added
+product: api
+api_version: v3
+audience: [server]
+stage: stable
+announced: 2026-12-31
+effective: 2026-12-31
+operations:
+  - put_registrations_id
+release: v3-doc-2026.12.31-1
+summary: >-
+  When you cancel a registration with a room, `decisions` in `PUT /registrations/{ID}` says for each room
+  whether to release it and what happens with its price. A preflight check lists the rooms in `affected`. The
+  new error codes `0407` to `0425` are about accommodation.
+covers:
+  - document/error-code/0407/added
+  - document/error-code/0408/added
+  - document/error-code/0409/added
+  - document/error-code/0410/added
+  - document/error-code/0411/added
+  - document/error-code/0412/added
+  - document/error-code/0413/added
+  - document/error-code/0414/added
+  - document/error-code/0415/added
+  - document/error-code/0416/added
+  - document/error-code/0417/added
+  - document/error-code/0418/added
+  - document/error-code/0419/added
+  - document/error-code/0420/added
+  - document/error-code/0421/added
+  - document/error-code/0422/added
+  - document/error-code/0423/added
+  - document/error-code/0424/added
+  - document/error-code/0425/added
+  - put_registrations_id/request/decisions/added

@@ -1,0 +1,33 @@
+id: 2026-12-15-reschedule-window
+title: Settings for how far a session can be moved
+impact: minor
+type: added
+product: api
+api_version: v3
+audience: [server]
+stage: stable
+announced: 2026-12-15
+effective: 2026-12-15
+operations:
+  - get_courses
+  - get_courses_id
+  - post_courses
+  - put_courses_id
+release: v3-doc-2026.12.15-1
+summary: >-
+  A programme has four new settings: the size of the window a client may move a session within
+  (`reschedule_window_value` and `reschedule_window_unit`), how many days ahead a client may start
+  (`reschedule_max_days_ahead`), and whether instructors are held to the same limits
+  (`enforce_reschedule_window_on_trainers`). The new error codes `0387` and `0388` say that an instructor
+  moved a session outside those limits.
+covers:
+  - document/error-code/0387/added
+  - document/error-code/0388/added
+  - put_courses_id/request/enforce_reschedule_window_on_trainers/added
+  - put_courses_id/request/reschedule_max_days_ahead/added
+  - put_courses_id/request/reschedule_window_unit/added
+  - put_courses_id/request/reschedule_window_value/added
+  - schema/Programme/response/enforce_reschedule_window_on_trainers/added
+  - schema/Programme/response/reschedule_max_days_ahead/added
+  - schema/Programme/response/reschedule_window_unit/added
+  - schema/Programme/response/reschedule_window_value/added

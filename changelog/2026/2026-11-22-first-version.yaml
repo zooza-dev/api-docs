@@ -1,0 +1,49 @@
+id: 2026-11-22-first-version
+title: First version of the Zooza API
+impact: major
+type: added
+product: api
+api_version: v3
+audience: [server]
+stage: stable
+announced: 2026-11-22
+effective: 2026-11-22
+operations:
+  - get_agreements_id
+  - get_attendance
+  - get_billing_periods
+  - get_calendar
+  - get_courses
+  - get_courses_id
+  - get_customer_invoices
+  - get_customer_invoices_download
+  - get_customer_invoices_id
+  - get_customer_invoices_id_download
+  - get_events
+  - get_events_id
+  - get_me
+  - get_places
+  - get_registrations
+  - get_registrations_id
+  - get_schedules
+  - get_schedules_id
+  - get_users
+  - post_courses
+  - post_customer_invoices
+  - post_events
+  - post_extra_fields
+  - post_schedules
+  - post_token
+  - put_courses_id
+  - put_events
+  - put_events_id
+  - put_extra_fields_id
+  - put_registrations_id
+  - put_schedules_id
+release: v3-doc-2026.11.22-1
+summary: >-
+  31 calls to read and change the data of a Zooza company: programmes, classes, sessions, attendance, the
+  calendar, registrations, extra fields, invoices, billing periods, venues, users and agreements. You sign in
+  with an API key. What a key may call depends on its access groups, and each call costs points from a budget.
+details: /api/getting-started
+internal: The date is that of the document tag.

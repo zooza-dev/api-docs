@@ -1,0 +1,29 @@
+id: 2026-12-15-attendance-type-replacement
+title: Attendance type `make_up` becomes `replacement`
+impact: breaking
+type: changed
+product: api
+api_version: v3
+audience: [server]
+stage: stable
+announced: 2026-12-15
+effective: 2026-12-15
+operations:
+  - get_attendance
+  - get_attendance_view
+release: v3-doc-2026.12.15-1
+summary: >-
+  The `type` of an attendance record has a new value for a make-up session: `replacement` instead of
+  `make_up`. Older records were converted too. There was no transition period: the API no longer returns or
+  accepts `make_up`.
+action: >-
+  If you filter with `type=make_up`, send `type=replacement`. If your code compares `type` with `make_up`,
+  compare it with `replacement`, and convert the values you have stored.
+details: /api/changes#attendance-type-replacement
+covers:
+  - get_attendance/query/type/value-added:replacement
+  - get_attendance/query/type/value-removed:make_up
+  - schema/AttendanceRecord/response/type/value-added:replacement
+  - schema/AttendanceRecord/response/type/value-removed:make_up
+  - schema/SessionAttendance/response/type/value-added:replacement
+  - schema/SessionAttendance/response/type/value-removed:make_up

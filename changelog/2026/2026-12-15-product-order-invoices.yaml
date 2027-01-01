@@ -1,0 +1,19 @@
+id: 2026-12-15-product-order-invoices
+title: Create invoices for product orders
+impact: major
+type: added
+product: api
+api_version: v3
+audience: [server]
+stage: stable
+announced: 2026-12-15
+effective: 2026-12-15
+operations:
+  - post_customer_invoices
+release: v3-doc-2026.12.15-1
+summary: >-
+  `POST /customer_invoices` can now invoice a product order as well as a registration: send `order_type:
+  product` with the id of the order in `order_id`. Any order type other than `course` and `product` is
+  refused.
+covers:
+  - post_customer_invoices/request/order_type/value-added:product

@@ -1,0 +1,34 @@
+id: 2026-12-19-bulk-messages
+title: Send bulk messages by email, SMS and push
+impact: major
+type: added
+product: api
+api_version: v3
+audience: [server]
+stage: stable
+announced: 2026-12-19
+effective: 2026-12-19
+operations:
+  - get_message_jobs
+  - get_message_jobs_id
+  - get_message_jobs_id_recipients
+  - post_message_jobs
+  - post_message_jobs_id_approve
+  - post_message_jobs_id_cancel
+release: v3-doc-2026.12.19-1
+summary: >-
+  Six new calls. `POST /message_jobs` sends one message to many clients, chosen with the same filters as the
+  list of registrations. You can follow its progress, see what happened for each recipient, and approve or
+  cancel it. Large jobs wait for approval first. The new error codes `0400` to `0403` are about push
+  notifications that cannot be sent.
+covers:
+  - document/error-code/0400/added
+  - document/error-code/0401/added
+  - document/error-code/0402/added
+  - document/error-code/0403/added
+  - get_message_jobs/added
+  - get_message_jobs_id/added
+  - get_message_jobs_id_recipients/added
+  - post_message_jobs/added
+  - post_message_jobs_id_approve/added
+  - post_message_jobs_id_cancel/added

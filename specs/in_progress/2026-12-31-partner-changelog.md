@@ -57,6 +57,7 @@ operations: [get_inbound_payments, get_inbound_payments_id]
 release: v3-doc-2026.12.31-2          # or @zooza/api 0.2.0
 summary: It was documented as a string, and the API returned a mix of both.
 action: If you compare it with `"1"` or `"0"`, compare it with `1` or `0` instead.
+details: /api/changes#paired-automatically-integer   # optional: a page of this site with more
 ```
 
 - **Impact answers "do I have to care?"**

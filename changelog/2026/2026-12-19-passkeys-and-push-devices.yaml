@@ -1,0 +1,44 @@
+id: 2026-12-19-passkeys-and-push-devices
+title: Passkeys and push devices for mobile apps are in the reference
+impact: minor
+type: added
+product: api
+api_version: v3
+audience: [server]
+stage: stable
+announced: 2026-12-19
+effective: 2026-12-19
+operations:
+  - delete_user_id_passkeys_id
+  - delete_user_id_push_devices_id
+  - get_user_id_passkeys
+  - get_user_id_push_devices
+  - post_user_id_passkeys
+  - post_user_id_passkeys_registration_options
+  - post_user_id_push_devices
+  - put_user_id_passkeys_id
+  - put_user_id_passkeys_prompt
+release: v3-doc-2026.12.19-1
+summary: >-
+  Nine calls that a mobile app makes for its signed-in user: managing passkeys, and registering the device for
+  push notifications. They do not work with an API key. They are in the reference so that you can see the
+  whole flow. The new error codes `0394` to `0399` and `0404` are about passkeys, setting up a mobile app for
+  passkeys, and push notifications.
+details: /api/mobile-apps/passkeys
+covers:
+  - delete_user_id_passkeys_id/added
+  - delete_user_id_push_devices_id/added
+  - document/error-code/0394/added
+  - document/error-code/0395/added
+  - document/error-code/0396/added
+  - document/error-code/0397/added
+  - document/error-code/0398/added
+  - document/error-code/0399/added
+  - document/error-code/0404/added
+  - get_user_id_passkeys/added
+  - get_user_id_push_devices/added
+  - post_user_id_passkeys/added
+  - post_user_id_passkeys_registration_options/added
+  - post_user_id_push_devices/added
+  - put_user_id_passkeys_id/added
+  - put_user_id_passkeys_prompt/added

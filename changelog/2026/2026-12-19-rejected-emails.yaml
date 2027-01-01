@@ -1,0 +1,30 @@
+id: 2026-12-19-rejected-emails
+title: See why and when an email address was rejected
+impact: minor
+type: added
+product: api
+api_version: v3
+audience: [server]
+stage: stable
+announced: 2026-12-19
+effective: 2026-12-19
+operations:
+  - get_payments_id_refunds
+  - get_refund_requests
+  - get_refund_requests_id
+  - get_users
+release: v3-doc-2026.12.19-1
+summary: >-
+  Users have four new fields: when the email address was rejected (`email_rejected_at`), why
+  (`email_rejected_reason`), and whether and from when an admin may clear it (`email_rejected_clearable` and
+  `email_rejected_clearable_from`). The new error codes `0390` to `0393` are about sending to such an address
+  and clearing it.
+covers:
+  - document/error-code/0390/added
+  - document/error-code/0391/added
+  - document/error-code/0392/added
+  - document/error-code/0393/added
+  - schema/User/response/email_rejected_at/added
+  - schema/User/response/email_rejected_clearable/added
+  - schema/User/response/email_rejected_clearable_from/added
+  - schema/User/response/email_rejected_reason/added

@@ -1,0 +1,29 @@
+id: 2026-12-31-create-class-required-fields
+title: 'Creating a class: a missing field is now a `422`'
+impact: breaking
+type: changed
+product: api
+api_version: v3
+audience: [server]
+stage: stable
+announced: 2026-12-31
+effective: 2026-12-31
+operations:
+  - post_schedules
+release: v3-doc-2026.12.31-1
+summary: >-
+  The reference now lists the fields that `POST /schedules` requires: `course_id`, `name`, `room_id`,
+  `trainer_id`, `capacity`, `all_day` and `online_registration`. A request without one of them was already
+  refused, with a `400` that did not name the field. Now the answer is a `422` that names it.
+action: >-
+  If your code handles this `400`, handle the `422` too. If you generate types from our API document, these
+  fields are now required in the request.
+details: /api/changes#create-class-required-fields
+covers:
+  - post_schedules/request/all_day/required
+  - post_schedules/request/capacity/required
+  - post_schedules/request/course_id/required
+  - post_schedules/request/name/required
+  - post_schedules/request/online_registration/required
+  - post_schedules/request/room_id/required
+  - post_schedules/request/trainer_id/required

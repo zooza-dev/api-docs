@@ -21,6 +21,7 @@
     "check:terminology": "node scripts/check-terminology.js",
     "api:check-tools": "node scripts/check-tool-catalogue.js --print",
     "changelog:check": "node scripts/check-changelog.js",
+    "changelog:draft": "node scripts/draft-changelog.js",
     "changelog:baseline": "node scripts/changelog-baseline.js",
     "changelog:test": "node --test scripts/test/changelog.test.js"
   },

@@ -1,0 +1,31 @@
+id: 2026-12-31-filters-that-only-switch-on
+title: Filters that work as switches are marked
+impact: minor
+type: changed
+product: api
+api_version: v3
+audience: [server]
+stage: stable
+announced: 2026-12-31
+effective: 2026-12-31
+operations:
+  - get_events
+  - get_registrations
+  - get_schedules
+release: v3-doc-2026.12.31-1
+summary: >-
+  `past`, `upcoming_events`, `ended`, `in_progress`, `not_started`, `lead_only` and `schedule_groups` do not
+  read `false` as off: `past=false` filters like `past=true`. The API document now marks them with
+  `x-zooza-switch`. The filters themselves work as before.
+action: To switch one of these filters off, leave it out.
+covers:
+  - parameter/Ended/x-zooza-switch:none>true
+  - parameter/In_Progress/x-zooza-switch:none>true
+  - parameter/Lead_Only/x-zooza-switch:none>true
+  - parameter/Not_Started/x-zooza-switch:none>true
+  - parameter/Past/x-zooza-switch:none>true
+  - parameter/Schedule_Groups/x-zooza-switch:none>true
+  - parameter/Upcoming_Events/x-zooza-switch:none>true
+internal: >-
+  The comparison calls the mark breaking because the SDK types take only `true` since 0.2.0, which its own
+  record says. The type in the document is still boolean.

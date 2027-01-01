@@ -7,7 +7,8 @@ const os = require('os');
 const path = require('path');
 const yaml = require('js-yaml');
 const { compareApiDocs } = require('../lib/compare-api-doc');
-const { checkChangelog, entryProblems, forPublishing, compareTags } = require('../lib/changelog');
+const { checkChangelog, checkHistory, entryProblems, forPublishing, compareTags } = require('../lib/changelog');
+const { draftRecords } = require('../lib/changelog-draft');
 
 const released = (tag) => JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/changelog', `v3-doc-${tag}.json`), 'utf8'));
 const clone = (v) => JSON.parse(JSON.stringify(v));
@@ -203,6 +204,8 @@ for (const [name, change, expected] of [
   ['a breaking change with an empty action', (e) => Object.assign(e, { impact: 'breaking', action: '' }), /action must be a text/],
   ['an unknown operation', (e) => (e.operations = ['get_nothing']), /unknown operation "get_nothing"/],
   ['a wrong release', (e) => (e.release = '0.2.0'), /release must be a document tag/],
+  ['a link to another site', (e) => (e.details = 'https://example.com'), /details must be a page of this site/],
+  ['a draft', (e) => (e.draft = true), /draft is still there/],
   ['covers on another product', (e) => Object.assign(e, { product: 'mcp', covers: ['x'] }), /covers is only for product api/],
 ]) {
   test(`refuses ${name}`, () => {
@@ -236,7 +239,7 @@ const changed = makeDoc();
 get(changed).parameters.push({ name: 'q', in: 'query', schema: {} });
 
 /** Runs the check on a changelog with these files (objects are written as YAML). */
-function check(t, files, { doc = changed, release = {} } = {}) {
+function check(t, files, { doc = changed, release = {}, docs } = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'changelog-'));
   t.after(() => fs.rmSync(dir, { recursive: true }));
   const all = {
@@ -248,7 +251,7 @@ function check(t, files, { doc = changed, release = {} } = {}) {
     fs.mkdirSync(path.dirname(path.join(dir, name)), { recursive: true });
     fs.writeFileSync(path.join(dir, name), typeof content === 'string' ? content : yaml.dump(content));
   }
-  return checkChangelog(dir, clone(doc)).errors;
+  return checkChangelog(dir, clone(doc), { docs }).errors;
 }
 const file = (id = ID) => `2026/${id}.yaml`;
 
@@ -301,4 +304,87 @@ test('messages name the file', (t) => {
 test('an operation of a past document is known; a missing baseline is an error', (t) => {
   assert.deepEqual(check(t, { [file()]: { ...makeEntry(), operations: ['get_past'] } }, { doc: makeDoc() }), []);
   assert.match(check(t, { 'baseline/release.json': '' }).join('\n'), /baseline: can't be read/);
+});
+
+test('refuses a link to a page or a heading that does not exist', (t) => {
+  const docs = fs.mkdtempSync(path.join(os.tmpdir(), 'docs-'));
+  t.after(() => fs.rmSync(docs, { recursive: true }));
+  fs.mkdirSync(path.join(docs, 'api'));
+  fs.writeFileSync(path.join(docs, 'api/changes.md'), '## Sort {#sort}\n');
+  const errors = (details) => check(t, { [file()]: { ...makeEntry(), details } }, { doc: makeDoc(), docs });
+  assert.deepEqual(errors('/api/changes#sort'), []);
+  assert.match(errors('/api/changes#sorts').join(), /2026-12-31-new-sort\.yaml: details: \/api\/changes has no heading \{#sorts\}/);
+  assert.match(errors('/api/change').join(), /there is no page \/api\/change/);
+});
+
+// ---- history
+
+const TAGS = ['v3-doc-2026.12.01-1', 'v3-doc-2026.12.02-1'];
+const history = (entry, { omitted = [], records } = {}) =>
+  checkHistory({ entries: entry ? [{ file: 'f', entry }] : [], omitted }, [
+    { tag: TAGS[0], doc: makeDoc() },
+    { tag: TAGS[1], doc: changed, records },
+  ]).errors;
+
+test('history: every release is explained by its own records', () => {
+  const entry = { ...makeEntry(), covers: [KEY] };
+  assert.match(history().join(), /v3-doc-2026\.12\.02-1: not in the changelog: get_things\/query\/q\/added/);
+  assert.deepEqual(history({ ...entry, release: TAGS[1] }), []);
+  assert.match(history({ ...entry, release: TAGS[0] }).join('\n'), /isn't a difference of v3-doc-2026\.12\.01-1, the first release\n.*not in the changelog/);
+  assert.match(history({ ...entry, release: 'v3-doc-2026.12.03-1' }).join('\n'), /there is no release v3-doc-2026\.12\.03-1/);
+  assert.deepEqual(history(undefined, { omitted: [{ difference: KEY, reason: 'r', release: TAGS[1] }] }), []);
+});
+
+test('history: a record without a release belongs to the first one that has it', () => {
+  const entry = { ...makeEntry(), covers: [KEY] };
+  assert.equal(history(entry).length, 1);
+  assert.deepEqual(history(entry, { records: [ID] }), []);
+});
+
+// ---- drafts
+
+/** The drafts for the differences between two documents, read back from their YAML. */
+const drafts = (before, after, options) =>
+  draftRecords(compareApiDocs(before, after), [before, after], { date: '2026-12-31', ...options }).map(({ id, text }) => ({ id, text, entry: yaml.load(text, { schema: yaml.CORE_SCHEMA }) }));
+
+test('drafts cover every difference once, whatever characters its key has', () => {
+  for (const [a, b] of [['2026.11.30-1', '2026.12.02-1'], ['2026.12.02-1', '2026.12.15-1']]) {
+    const covers = drafts(released(a), released(b)).flatMap((d) => d.entry.covers);
+    assert.deepEqual(covers.sort(), compareApiDocs(released(a), released(b)).map((d) => d.key).sort());
+  }
+});
+
+test('drafts put one subject in one record', () => {
+  const after = makeDoc();
+  Object.assign(get(after), { tags: ['Nice things'] });
+  get(after).parameters.push({ name: 'q', in: 'query', schema: {} }, { name: 'r', in: 'query', schema: {} });
+  thing(after).properties.extra = {};
+  thing(after).properties.more = {};
+  after['x-zooza-error-codes'].push({ code: '0002', name: 'n' });
+  const found = drafts(makeDoc(), after);
+  assert.deepEqual(found.map((d) => [d.id, d.entry.covers.length]), [
+    ['2026-12-31-error-codes', 1],
+    ['2026-12-31-nice-things', 2],
+    ['2026-12-31-extra', 4],
+  ]);
+  assert.deepEqual(found[2].entry.operations, ['get_things', 'post_things']);
+});
+
+test('a draft covers its differences, but is refused until it is finished', (t) => {
+  const [{ id, text, entry }] = drafts(makeDoc(), changed);
+  const errors = check(t, { [file(id)]: text });
+  assert.deepEqual(errors, ['title must be a text on one line', 'summary must be a text', 'draft is still there: finish the wording, then delete that line'].map((e) => `changelog/2026/${id}.yaml: ${e}`));
+  const { draft, ...rest } = entry;
+  assert.deepEqual(check(t, { [file(id)]: { ...rest, title: 'Search', summary: 'You can search.' } }), []);
+});
+
+test('a breaking draft asks for an action', () => {
+  const after = makeDoc();
+  delete after.paths['/things'].post;
+  const [{ entry }] = drafts(makeDoc(), after);
+  assert.deepEqual([entry.impact, entry.type, entry.action], ['breaking', 'removed', '']);
+});
+
+test('a draft never takes an id that is in use', () => {
+  assert.equal(drafts(makeDoc(), changed, { taken: (id) => id === '2026-12-31-api' })[0].id, '2026-12-31-api-2');
 });

@@ -1,0 +1,20 @@
+id: 2026-12-31-key-points-can-be-null
+title: '`GET /me`: `points` can be `null`'
+impact: breaking
+type: changed
+product: api
+api_version: v3
+audience: [server]
+stage: stable
+announced: 2026-12-31
+effective: 2026-12-31
+operations:
+  - get_me
+release: v3-doc-2026.12.31-2
+summary: >-
+  `points`, the budget of your company, is `null` when the budget cannot be determined. The reference did not
+  say so before.
+action: Check that `points` is not `null` before you read what is left of the budget.
+covers:
+  - schema/Me/response/points/nullable
+internal: The documents do not show whether the API already returned null before. Not on /api/changes.

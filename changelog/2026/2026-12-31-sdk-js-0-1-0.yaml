@@ -1,0 +1,16 @@
+id: 2026-12-31-sdk-js-0-1-0
+title: First version of the SDK for JavaScript and TypeScript
+impact: major
+type: added
+product: sdk-js
+audience: [server]
+stage: stable
+announced: 2026-12-31
+effective: 2026-12-31
+release: '@zooza/api 0.1.0'
+summary: >-
+  Call the Zooza API from Node.js 22.12 or newer, or from Cloudflare Workers, with a typed method for every
+  call that works with an API key. The SDK gets access tokens, waits when the point budget runs out, repeats
+  reads after an outage and reads whole lists. It never repeats a change after an outage. Install it with `npm
+  install @zooza/api`.
+details: /sdks/javascript

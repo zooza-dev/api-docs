@@ -1,0 +1,20 @@
+id: 2026-12-31-sdk-js-0-2-0
+title: Stricter types, and every user in one call
+impact: breaking
+type: changed
+product: sdk-js
+audience: [server]
+stage: stable
+announced: 2026-12-31
+effective: 2026-12-31
+release: '@zooza/api 0.2.0'
+summary: >-
+  The types follow the changes of the API on the same day, so an update can show new type errors. Fields that
+  are always returned are no longer optional. New: `users.listAll()` reads every user,
+  `bankTransactions.list()` takes `has_suggestions`, and on a failed change `repeat` on the error says what
+  sending it again would do.
+action: >-
+  Update, run your type check and correct what it reports. `classes.create()` requires seven fields. Filters
+  such as `past` take only `true`, or are left out. `paired_automatically` is a number. `points` from
+  `key.get()` can be `null`. `invoice_data` has no named fields, and `field_options` can have other shapes.
+details: /sdks/javascript
