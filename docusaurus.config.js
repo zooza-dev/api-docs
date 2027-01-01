@@ -72,6 +72,8 @@ const config = {
   ],
 
   plugins: [
+    // /changelog, its entries and its feeds, from changelog/ (DOC-20261231-002)
+    './plugins/changelog',
     // /v3 API reference (DOC-20261118-001). Renders the generated /v3 document
     // (static/zooza_api_v3.json, made from openapi/ by `npm run api:generate`, spec DOC-20261120-001).
     [

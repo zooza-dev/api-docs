@@ -7,8 +7,11 @@ const os = require('os');
 const path = require('path');
 const yaml = require('js-yaml');
 const { compareApiDocs } = require('../lib/compare-api-doc');
-const { checkChangelog, checkHistory, entryProblems, forPublishing, compareTags } = require('../lib/changelog');
+const { checkChangelog, checkHistory, entryProblems, forPublishing, compareTags, VALUES, TYPES } = require('../lib/changelog');
 const { draftRecords } = require('../lib/changelog-draft');
+const { publishedEntries, buildFeeds } = require('../lib/changelog-feeds');
+const view = require('../lib/changelog-view');
+const changelogPlugin = require('../../plugins/changelog');
 
 const released = (tag) => JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/changelog', `v3-doc-${tag}.json`), 'utf8'));
 const clone = (v) => JSON.parse(JSON.stringify(v));
@@ -387,4 +390,204 @@ test('a breaking draft asks for an action', () => {
 
 test('a draft never takes an id that is in use', () => {
   assert.equal(drafts(makeDoc(), changed, { taken: (id) => id === '2026-12-31-api' })[0].id, '2026-12-31-api-2');
+});
+
+// ---- feeds
+
+const SITE = 'https://docs.example.com';
+const SECRET = 'note-for-ourselves';
+const manyEntries = (n, change = () => ({})) =>
+  Array.from({ length: n }, (_, i) => {
+    const date = new Date(Date.UTC(2026, 11, 31) - i * 86400000).toISOString().slice(0, 10);
+    return { ...makeEntry(), id: `${date}-e${i}`, announced: date, effective: date, internal: SECRET, covers: [SECRET], ...change(i) };
+  });
+const feedsOf = (records) => buildFeeds(publishedEntries(records, SITE), SITE);
+
+test('the JSON feed has the newest 100 entries and links to every year', () => {
+  const records = manyEntries(500);
+  const files = feedsOf([...records].reverse());
+  const feed = JSON.parse(files['changelog.json']);
+  assert.equal(feed.format_version, 1);
+  assert.deepEqual(feed.entries.map((e) => e.id), records.slice(0, 100).map((e) => e.id));
+  assert.deepEqual(feed.years, [
+    { year: 2026, entries: 365, url: `${SITE}/changelog/2026.json` },
+    { year: 2025, entries: 135, url: `${SITE}/changelog/2025.json` },
+  ]);
+  const yearly = feed.years.flatMap(({ year }) => JSON.parse(files[`changelog/${year}.json`]).entries);
+  assert.deepEqual(yearly.map((e) => e.id), records.map((e) => e.id));
+  assert.equal(yearly[0].url, `${SITE}/changelog/${records[0].id}/`);
+});
+
+test('links to our pages are absolute in the feed', () => {
+  const details = (link) => publishedEntries([{ ...makeEntry(), details: link }], SITE)[0].details;
+  assert.equal(details('/api/changes#invoice-data'), `${SITE}/api/changes/#invoice-data`);
+  assert.equal(details('/sdks/methods'), `${SITE}/sdks/methods/`);
+});
+
+/** Reads XML strictly enough for a feed: every tag closes, and no text has a loose < or &. Returns the elements. */
+function parseXml(xml) {
+  const text = (v) => {
+    assert.doesNotMatch(v, /&(?!(amp|lt|gt|quot);)/, 'loose &');
+    return v.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&');
+  };
+  const top = { name: '', children: [], text: '' };
+  const open = [top];
+  const body = xml.replace(/^<\?xml version="1\.0" encoding="utf-8"\?>\n/, '');
+  assert.notEqual(body, xml, 'XML declaration');
+  const token = /<(\/?)([a-z]+)((?: [a-z:]+="[^"<]*")*)(\/?)>|([^<]+)/gy;
+  let at = 0;
+  for (let m; at < body.length && (m = token.exec(body)); at = token.lastIndex) {
+    const [, end, name, attributes, empty, chars] = m;
+    if (chars !== undefined) open.at(-1).text += text(chars);
+    else if (end) assert.equal(open.pop().name, name);
+    else {
+      const attrs = Object.fromEntries([...attributes.matchAll(/ ([a-z:]+)="([^"]*)"/g)].map(([, k, v]) => [k, text(v)]));
+      const element = { name, attrs, children: [], text: '' };
+      open.at(-1).children.push(element);
+      if (!empty) open.push(element);
+    }
+  }
+  assert.equal(at, body.length, `not XML at: ${body.slice(at, at + 40)}`);
+  assert.equal(open.length, 1, 'an element is not closed');
+  return top.children[0];
+}
+const all = (element, name) => element.children.filter((c) => c.name === name);
+
+test('the Atom feeds are valid, one for all and one for breaking and major changes', () => {
+  const impacts = ['breaking', 'major', 'minor'];
+  const files = feedsOf(manyEntries(9, (i) => ({ impact: impacts[i % 3], action: 'Use `a<b>` & "c".', title: '`List<T>` & more' })));
+  for (const [path, count] of [['changelog/atom.xml', 9], ['changelog/breaking-and-major.xml', 6]]) {
+    const feed = parseXml(files[path]);
+    assert.equal(feed.attrs.xmlns, 'http://www.w3.org/2005/Atom');
+    assert.equal(all(feed, 'link').find((l) => l.attrs.rel === 'self').attrs.href, `${SITE}/${path}`);
+    assert.ok(all(feed, 'author')[0].children.some((c) => c.name === 'name' && c.text));
+    const entries = all(feed, 'entry');
+    assert.equal(entries.length, count);
+    for (const element of [feed, ...entries]) {
+      for (const name of ['id', 'title', 'updated']) assert.equal(all(element, name).length, 1, name);
+      assert.match(all(element, 'updated')[0].text, /^\d{4}-\d{2}-\d{2}T00:00:00Z$/);
+    }
+    assert.equal(new Set(entries.map((e) => all(e, 'id')[0].text)).size, count);
+    assert.equal(all(entries[0], 'title')[0].text, 'List<T> & more');
+    assert.match(all(entries[0], 'content')[0].text, /Use <code>a&lt;b&gt;<\/code> &amp; &quot;c&quot;\./);
+  }
+});
+
+test('without entries the feeds are still valid', () => {
+  const files = feedsOf([]);
+  assert.deepEqual(JSON.parse(files['changelog.json']).entries, []);
+  assert.equal(all(parseXml(files['changelog/atom.xml']), 'updated').length, 1);
+});
+
+// ---- what the plugin publishes
+
+/** Runs the plugin as a build does. Returns everything it gives to the pages, and the files it writes. */
+async function publish(t, records) {
+  const siteDir = fs.mkdtempSync(path.join(os.tmpdir(), 'changelog-site-'));
+  t.after(() => fs.rmSync(siteDir, { recursive: true, force: true }));
+  for (const r of records) {
+    const dir = path.join(siteDir, 'changelog', r.id.slice(0, 4));
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, `${r.id}.yaml`), yaml.dump(r));
+  }
+  fs.mkdirSync(path.join(siteDir, 'static'));
+  const doc = makeDoc();
+  get(doc).tags = ['Nice things'];
+  fs.writeFileSync(path.join(siteDir, 'static/zooza_api_v3.json'), JSON.stringify(doc));
+
+  const plugin = changelogPlugin({ siteDir, generatedFilesDir: path.join(siteDir, '.docusaurus'), siteConfig: { url: SITE, baseUrl: '/' } });
+  const content = plugin.loadContent();
+  const data = {};
+  const routes = [];
+  await plugin.contentLoaded({ content, actions: { addRoute: (r) => routes.push(r.path), createData: async (name, value) => ((data[name] = value), name) } });
+  const outDir = path.join(siteDir, 'dist');
+  plugin.postBuild({ outDir, content });
+  const files = {};
+  for (const f of fs.readdirSync(outDir, { recursive: true })) {
+    if (fs.statSync(path.join(outDir, f)).isFile()) files[f] = fs.readFileSync(path.join(outDir, f), 'utf8');
+  }
+  return { data, routes, files };
+}
+
+test('internal: and covers: are in no published output', async (t) => {
+  const { data, files } = await publish(t, manyEntries(3));
+  assert.deepEqual(Object.keys(files).sort(), ['changelog.json', 'changelog/2026.json', 'changelog/atom.xml', 'changelog/breaking-and-major.xml']);
+  assert.deepEqual(Object.keys(data), ['list.json', '2026-12.json']);
+  for (const [name, text] of [...Object.entries(files), ...Object.entries(data).map(([k, v]) => [k, JSON.stringify(v)])]) {
+    assert.doesNotMatch(text, new RegExp(`${SECRET}|\\b(internal|covers)\\b`), name);
+  }
+});
+
+test('the page starts with the newest entries and all that are upcoming; every entry has its page', async (t) => {
+  const records = manyEntries(60, (i) => (i === 59 ? { effective: '2999-01-01' } : {}));
+  const { data, routes } = await publish(t, records);
+  assert.deepEqual(data['list.json'].entries.map((e) => e.id), [records[59], ...records.slice(0, 50)].map((e) => e.id));
+  assert.equal(data['list.json'].total, 60);
+  assert.deepEqual(routes.sort(), ['/changelog/', ...records.map((r) => `/changelog/${r.id}/`)].sort());
+  assert.equal(data['2026-12.json'].entries[records[0].id].id, records[0].id);
+  assert.deepEqual(data['2026-12.json'].operations, { get_things: { method: 'GET', path: '/things', tag: 'Nice things' } });
+});
+
+test('npm start leaves out a draft; a build refuses it', async (t) => {
+  const records = manyEntries(2, (i) => (i ? { draft: true } : {}));
+  t.mock.method(console, 'warn', () => {});
+  const { data } = await publish(t, records);
+  assert.deepEqual(data['list.json'].entries.map((e) => e.id), [records[0].id]);
+
+  const was = process.env.NODE_ENV;
+  process.env.NODE_ENV = 'production';
+  t.after(() => (was === undefined ? delete process.env.NODE_ENV : (process.env.NODE_ENV = was)));
+  await assert.rejects(publish(t, records), /draft is still there/);
+});
+
+// ---- the page's filters and search
+
+test('the page has a word for every value', () => {
+  assert.deepEqual(Object.fromEntries(Object.entries(view.LABELS).map(([k, v]) => [k, Object.keys(v).sort()])), Object.fromEntries(Object.entries(VALUES).map(([k, v]) => [k, [...v].sort()])));
+  assert.deepEqual(Object.keys(view.TYPE_LABELS).sort(), [...TYPES].sort());
+});
+
+const LIST = [
+  { ...makeEntry(), id: 'a', impact: 'breaking', title: '`GET /things` is gone', summary: 'Nothing.', action: 'Use boxes.' },
+  { ...makeEntry(), id: 'b', impact: 'minor', product: 'sdk-js', api_version: undefined, audience: ['server', 'public'], title: 'Boxes', summary: 'New.', action: undefined },
+];
+const FILTERS = view.filtersFor(LIST);
+
+test('a filter with one value is left out', () => {
+  assert.deepEqual(FILTERS.map((f) => [f.key, f.values]), [['impact', ['breaking', 'minor']], ['product', ['api', 'sdk-js']], ['audience', ['server', 'public']]]);
+});
+
+test('filters and search find entries by value and by every word', () => {
+  const found = (query) => view.filterEntries(LIST, query).map((e) => e.id);
+  assert.deepEqual(found({}), ['a', 'b']);
+  assert.deepEqual(found({ impact: 'minor' }), ['b']);
+  assert.deepEqual(found({ audience: 'server' }), ['a', 'b']);
+  assert.deepEqual(found({ api_version: 'v3' }), ['a']);
+  assert.deepEqual(found({ q: 'BOXES' }), ['a', 'b']);
+  assert.deepEqual(found({ q: '`get /things` nothing' }), ['a']);
+  assert.deepEqual(found({ q: 'boxes', impact: 'breaking' }), ['a']);
+  assert.deepEqual(found({ q: 'boxes missing' }), []);
+});
+
+test('the address keeps the filters, the search and what others put there', () => {
+  const query = { q: 'a & b', impact: 'minor', product: '', audience: '' };
+  const search = view.writeQuery('?ref=mail&product=api', query);
+  assert.equal(search, '?ref=mail&q=a+%26+b&impact=minor');
+  assert.deepEqual(view.readQuery(search, FILTERS), query);
+  assert.deepEqual(view.readQuery('?impact=huge&stage=stable', FILTERS), { q: '', impact: '', product: '', audience: '' });
+  assert.equal(view.writeQuery('?q=x', { q: '' }), '');
+});
+
+test('upcoming: a later date, or none yet', () => {
+  const on = (effective) => view.isUpcoming({ effective }, '2026-12-31');
+  assert.deepEqual([on('2027-01-01'), on(null), on('2026-12-31')], [true, true, false]);
+  assert.deepEqual([{ id: 'x', announced: '1', effective: null }, { id: 'y', announced: '1', effective: '2027-01-01' }].sort(view.byEffective).map((e) => e.id), ['y', 'x']);
+});
+
+test('older years are read only as far as needed', () => {
+  const years = [{ year: 2027, entries: 20 }, { year: 2026, entries: 60 }, { year: 2025, entries: 10 }];
+  const known = manyEntries(50).map((e, i) => (i < 20 ? { ...e, announced: '2027-01-01' } : { ...e, announced: '2026-12-01' }));
+  assert.deepEqual(view.yearsToLoad(years, known, 50), [2026]);
+  assert.deepEqual(view.yearsToLoad(years, known, 20), []);
+  assert.deepEqual(view.yearsToLoad(years, known, Infinity), [2026, 2025]);
 });

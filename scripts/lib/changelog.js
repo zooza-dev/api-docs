@@ -31,6 +31,9 @@ const AUDIENCES = ['server', 'staff', 'customer', 'public'];
 const STAGES = ['edge', 'stable'];
 const VERSIONED = ['api', 'webhooks'];
 
+// What a partner can filter by.
+const VALUES = { impact: IMPACTS, product: PRODUCTS, api_version: API_VERSIONS, audience: AUDIENCES, stage: STAGES };
+
 const isText = (v) => typeof v === 'string' && v.trim() !== '';
 const text = (v) => (isText(v) ? undefined : 'must be a text');
 const line = (v) => (isText(v) && !v.trim().includes('\n') ? undefined : 'must be a text on one line');
@@ -290,4 +293,4 @@ function checkHistory({ entries, omitted }, releases) {
   return { errors, differences };
 }
 
-module.exports = { loadChangelog, checkChangelog, checkHistory, entryProblems, forPublishing, readBaseline, compareTags, DOC_TAG, BASELINE_DOC, BASELINE_RELEASE };
+module.exports = { loadChangelog, checkChangelog, checkHistory, entryProblems, forPublishing, readBaseline, compareTags, DOC_TAG, VALUES, TYPES, BASELINE_DOC, BASELINE_RELEASE };

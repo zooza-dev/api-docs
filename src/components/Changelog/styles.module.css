@@ -1,0 +1,182 @@
+/* Brand: teal = identity (headings), orange = action only (buttons, links), ink = text, as on the home page. */
+.page {
+  --changelog-teal: #0e7972;
+  --changelog-muted: #5f6256;
+  --changelog-border: #e0e4cc;
+  --changelog-field-border: #878a7a;
+  --changelog-breaking: #a83c00;
+  --changelog-on-badge: #ffffff;
+
+  max-width: 860px;
+  padding-top: 2.5rem;
+  padding-bottom: 5rem;
+  overflow-wrap: anywhere;
+}
+
+[data-theme='dark'] .page {
+  --changelog-teal: #5cc2bb;
+  --changelog-muted: #a3a795;
+  --changelog-border: #545550;
+  --changelog-field-border: #878a7a;
+  --changelog-breaking: #ff8c42;
+  --changelog-on-badge: #1e1f1c;
+}
+
+/* ── Filters ── */
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem;
+  margin: 1.5rem 0 1rem;
+}
+
+.controls label {
+  flex: 1 1 150px;
+  min-width: 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.controls .search {
+  flex: 2 1 240px;
+}
+
+/* 16px: a phone zooms in on a smaller field. */
+.controls input,
+.controls select {
+  display: block;
+  width: 100%;
+  height: 2.6rem;
+  margin-top: 0.25rem;
+  padding: 0 0.6rem;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 400;
+  color: var(--ifm-font-color-base);
+  background: var(--ifm-background-surface-color);
+  border: 1px solid var(--changelog-field-border);
+  border-radius: var(--ifm-global-radius);
+}
+
+.button {
+  height: 2.6rem;
+  padding: 0 1rem;
+  font: inherit;
+  font-weight: 600;
+  color: var(--ifm-font-color-base);
+  background: var(--ifm-background-surface-color);
+  border: 1px solid var(--ifm-color-primary);
+  border-radius: var(--ifm-button-border-radius);
+  cursor: pointer;
+}
+
+.controls input:focus-visible,
+.controls select:focus-visible,
+.button:focus-visible,
+.entry a:focus-visible,
+.more summary:focus-visible {
+  outline: 2px solid var(--changelog-teal);
+  outline-offset: 2px;
+}
+
+.status {
+  color: var(--changelog-muted);
+  font-size: 0.9rem;
+}
+
+/* ── Entries ── */
+.entry {
+  padding: 1.25rem 0;
+}
+
+.entry + .entry {
+  border-top: 1px solid var(--changelog-border);
+}
+
+.entry h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1.15rem;
+}
+
+.entry h3 a {
+  color: inherit;
+}
+
+.upcoming {
+  margin: 2rem 0;
+  padding: 0 1.25rem;
+  background: var(--ifm-background-surface-color);
+  border: 1px solid var(--changelog-teal);
+  border-radius: var(--ifm-card-border-radius);
+}
+
+.upcoming h2 {
+  margin-top: 1.25rem;
+  color: var(--changelog-teal);
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.75rem;
+}
+
+.badge {
+  padding: 0.1rem 0.5rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  border: 1px solid var(--changelog-field-border);
+  border-radius: var(--ifm-global-radius);
+}
+
+.breaking {
+  color: var(--changelog-on-badge);
+  background: var(--changelog-breaking);
+  border-color: var(--changelog-breaking);
+}
+
+.major {
+  color: var(--changelog-on-badge);
+  background: var(--changelog-teal);
+  border-color: var(--changelog-teal);
+}
+
+.dates {
+  margin-bottom: 0.75rem;
+  color: var(--changelog-muted);
+  font-size: 0.9rem;
+}
+
+.action {
+  margin-bottom: 1rem;
+  padding: 0.75rem 1rem;
+  background: var(--ifm-background-surface-color);
+  border-left: 3px solid var(--changelog-teal);
+  border-radius: var(--ifm-global-radius);
+}
+
+.action p:last-child {
+  margin-bottom: 0;
+}
+
+.operations {
+  margin-bottom: 1rem;
+  padding-left: 1.1rem;
+  font-size: 0.9rem;
+}
+
+.more {
+  margin-bottom: 1rem;
+}
+
+.more summary {
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.showMore {
+  margin-top: 1.5rem;
+}
